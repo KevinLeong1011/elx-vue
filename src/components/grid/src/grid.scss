@@ -1,0 +1,43 @@
+/* ---------- ElxGrid 网格布局 ---------- */
+
+.elx-grid {
+  display: grid;
+  /* 列轨由 ElxGrid 以自定义属性下发，未设置时回落为 12 等分 */
+  grid-template-columns: var(--elx-grid-cols-base, repeat(12, minmax(0, 1fr)));
+
+  /*
+   * 响应式断点：阈值与 Element Plus 栅格一致（sm 768 / md 992 / lg 1200），
+   * 未声明的上一级断点通过 var 回落继承，即 sm 生效范围一直延续到 md 起效。
+   */
+  @media (min-width: 768px) {
+    grid-template-columns: var(
+      --elx-grid-cols-sm,
+      var(--elx-grid-cols-base, repeat(12, minmax(0, 1fr)))
+    );
+  }
+
+  @media (min-width: 992px) {
+    grid-template-columns: var(
+      --elx-grid-cols-md,
+      var(--elx-grid-cols-sm, var(--elx-grid-cols-base, repeat(12, minmax(0, 1fr))))
+    );
+  }
+
+  @media (min-width: 1200px) {
+    grid-template-columns: var(
+      --elx-grid-cols-lg,
+      var(
+        --elx-grid-cols-md,
+        var(--elx-grid-cols-sm, var(--elx-grid-cols-base, repeat(12, minmax(0, 1fr))))
+      )
+    );
+  }
+}
+
+/* ---------- ElxGridItem 网格子项 ---------- */
+
+.elx-grid-item {
+  /* 长文本、表格等内容不得撑破轨道宽度 */
+  min-width: 0;
+  min-height: 0;
+}
