@@ -1,0 +1,59 @@
+{
+  "name": "elx-vue",
+  "version": "0.1.0",
+  "description": "Vue 3 extension components based on Element Plus",
+  "license": "LGPL-2.1-only",
+  "type": "module",
+  "keywords": [
+    "vue",
+    "vue3",
+    "element-plus",
+    "components",
+    "component-library"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/elx-vue.umd.cjs",
+  "module": "./dist/elx-vue.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/elx-vue.js",
+      "require": "./dist/elx-vue.umd.cjs"
+    },
+    "./style.css": "./dist/style.css",
+    "./dist/*": "./dist/*"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "peerDependencies": {
+    "axios": "^1.6.0",
+    "element-plus": "^2.4.0",
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "axios": "^1.21.1",
+    "element-plus": "^2.11.0",
+    "sass": "^1.108.2",
+    "typescript": "~5.9.0",
+    "vite": "^7.1.0",
+    "vite-plugin-dts": "^4.5.4",
+    "vue": "^3.5.0",
+    "vue-tsc": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

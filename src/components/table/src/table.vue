@@ -1,0 +1,390 @@
+<script lang="ts">
+/** 原样转发的 ElTable 实例方法（签名与 ElTable 一致，行类型放宽为 any） */
+export interface TableExpose {
+  /** 单选表格中设置某行选中；不传参时清除选中 */
+  setCurrentRow(row?: any): void
+  /** 返回当前选中的行 */
+  getSelectionRows(): any[]
+  /** 多选表格中切换某行的选中状态 */
+  toggleRowSelection(row: any, selected?: boolean, ignoreSelectable?: boolean): void
+  /** 多选表格中清空用户选择 */
+  clearSelection(): void
+  /** 清空指定 columnKey 的筛选，不传参时清空全部 */
+  clearFilter(columnKeys?: string[] | string): void
+  /** 多选表格中切换全选 / 取消全选 */
+  toggleAllSelection(): void
+  /** 展开行或树形表格中切换某行的展开状态 */
+  toggleRowExpansion(row: any, expanded?: boolean): void
+  /** 清空排序，恢复数据原始顺序 */
+  clearSort(): void
+  /** 重新布局表格 */
+  doLayout(): void
+  /** 手动排序表格 */
+  sort(prop: string, order: string): void
+  /** 懒加载表格中更新 key 的子节点（需设置 rowKey） */
+  updateKeyChildren(key: string, data: any[]): void
+  /** 滚动到指定坐标 */
+  scrollTo(options: ScrollToOptions | number, yCoord?: number): void
+  /** 设置横向滚动位置 */
+  setScrollLeft(left?: number): void
+  /** 设置纵向滚动位置 */
+  setScrollTop(top?: number): void
+  /** 重置搜索关键词与高级查询条件 */
+  resetQuery(): void
+}
+</script>
+
+<script setup lang="ts">
+import { computed, ref, watch, watchEffect, cloneVNode, useSlots, onBeforeUnmount, Fragment, Comment, Text, isVNode } from 'vue'
+import type { Component, Slots, VNode } from 'vue'
+import { ElTable as ElTableRaw } from 'element-plus'
+import TableToolbar from './table-toolbar.vue'
+import { cloneQuery, createQuery, filterRows } from './query'
+import type {
+  TableColumnSetting,
+  TableQueryField,
+  TableQueryState,
+  TableSavedQuery,
+} from './types'
+
+// 模板中以通用 Component 引用，避免 EP 内部 lodash 类型渗入声明产物
+const ElTable = ElTableRaw as Component
+
+defineOptions({
+  name: 'ElxTable',
+  inheritAttrs: false,
+})
+
+const props = withDefaults(
+  defineProps<{
+    /** 表格数据；前端模式下内部按查询参数过滤后传给 ElTable */
+    data?: any[]
+    /** 工具栏显隐；缺省时任一工具功能启用或存在 toolbar 插槽即显示 */
+    toolbar?: boolean
+    /** 搜索框：true 搜索全部字段，字符串数组指定字段 */
+    searchable?: boolean | string[]
+    /** 是否启用列配置（显隐 / 拖拽排序 / 固定） */
+    columnConfig?: boolean
+    /** 服务端模式：不再本地过滤，查询变化经 query 事件抛出 */
+    remote?: boolean
+    /** 查询参数，支持 v-model；本地按 keyword / logic / `字段__操作符` 过滤 */
+    query?: TableQueryState
+    /** 保存的查询列表，支持 v-model；传入即显示查询收藏入口 */
+    savedQueries?: TableSavedQuery[]
+  }>(),
+  {
+    data: undefined,
+    toolbar: undefined,
+    searchable: false,
+    columnConfig: false,
+    remote: false,
+    query: undefined,
+    savedQueries: undefined,
+  }
+)
+
+const emit = defineEmits<{
+  (e: 'update:query', query: TableQueryState): void
+  (e: 'update:savedQueries', queries: TableSavedQuery[]): void
+  /** 查询参数变化（300ms 防抖），服务端模式下据此请求数据 */
+  (e: 'query', query: TableQueryState): void
+  /** 列配置变化（显隐 / 排序 / 固定） */
+  (e: 'column-change', columns: TableColumnSetting[]): void
+}>()
+
+const slots: Slots = useSlots()
+
+defineSlots<{
+  /** 列定义（ElxTableColumn / ElTableColumn） */
+  default?(): any
+  /** 追加在最后一行之后的内容 */
+  append?(): any
+  /** 空数据时的内容 */
+  empty?(): any
+  /** 工具栏左侧区域：快捷查询组件（下拉 / 日期区间等）直接摆在这里，经 setQuery 写回 */
+  toolbar?(props: { query: TableQueryState; setQuery: (query: TableQueryState) => void }): any
+  /** 高级查询弹窗内容：表单完全自定义，经 setQuery 写回查询参数，close 关闭弹窗 */
+  'advanced-search'?(props: {
+    query: TableQueryState
+    fields: TableQueryField[]
+    setQuery: (query: TableQueryState) => void
+    close: () => void
+  }): any
+  /** 其余插槽原样透传 ElTable */
+  [name: string]: ((props: any) => any) | undefined
+}>()
+
+// ---------- 查询参数 ----------
+
+const innerQuery = ref<TableQueryState>(props.query ? cloneQuery(props.query) : createQuery())
+
+watch(
+  () => props.query,
+  (query) => {
+    if (query) innerQuery.value = cloneQuery(query)
+  },
+  { deep: true }
+)
+
+let queryTimer: ReturnType<typeof setTimeout> | undefined
+
+function onQueryChange(query: TableQueryState) {
+  innerQuery.value = query
+  emit('update:query', query)
+  clearTimeout(queryTimer)
+  queryTimer = setTimeout(() => emit('query', cloneQuery(innerQuery.value)), 300)
+}
+
+function resetQuery() {
+  onQueryChange(createQuery())
+}
+
+// ---------- 列提取与配置 ----------
+
+interface ExtractedColumn {
+  key: string
+  label: string
+  vnode: VNode
+}
+
+/** 展开 Fragment 并过滤注释与空白文本 */
+function flattenNodes(nodes: unknown[]): VNode[] {
+  const result: VNode[] = []
+  for (const node of nodes) {
+    if (!isVNode(node)) continue
+    if (node.type === Fragment && Array.isArray(node.children)) {
+      result.push(...flattenNodes(node.children))
+    } else if (
+      node.type !== Comment &&
+      !(node.type === Text && typeof node.children === 'string' && !node.children.trim())
+    ) {
+      result.push(node)
+    }
+  }
+  return result
+}
+
+/** EP 原版与 Elx 包装的列组件 name 均为 ElTableColumn */
+function isColumnVNode(node: VNode): boolean {
+  return (node.type as { name?: string })?.name === 'ElTableColumn'
+}
+
+/** 从默认插槽提取顶层列定义（分组列视为整体） */
+function extractColumns(): ExtractedColumn[] {
+  const nodes = flattenNodes(slots.default?.() ?? [])
+  const used = new Set<string>()
+  const result: ExtractedColumn[] = []
+  nodes.forEach((node, index) => {
+    if (!isColumnVNode(node)) return
+    const columnProps = (node.props ?? {}) as Record<string, any>
+    let key = String(
+      node.key ??
+        columnProps.prop ??
+        columnProps.property ??
+        columnProps.columnKey ??
+        (columnProps.type ? `type:${columnProps.type}` : columnProps.label ?? `col:${index}`)
+    )
+    while (used.has(key)) key = `${key}~`
+    used.add(key)
+    result.push({
+      key,
+      label: String(columnProps.label ?? columnProps.prop ?? columnProps.property ?? key),
+      vnode: node,
+    })
+  })
+  return result
+}
+
+/**  vnode.props.fixed 的初始值规整为配置项固定位置 */
+function initialFixed(vnode: VNode): TableColumnSetting['fixed'] {
+  const fixed = (vnode.props as Record<string, any> | null)?.fixed
+  return fixed === 'left' || fixed === 'right' ? fixed : fixed === true ? 'left' : false
+}
+
+const columnSettings = ref<TableColumnSetting[]>([])
+/** 配置变更纪元：并入 vnode key 强制列按新顺序重建，保证 EP 列序与 DOM 一致 */
+const columnEpoch = ref(0)
+
+/** 列增减时 reconcile 配置：保留已有顺序与设置，新列追加末尾 */
+watchEffect(() => {
+  const extracted = extractColumns()
+  const prev = columnSettings.value
+  const prevMap = new Map(prev.map((item) => [item.key, item]))
+  const nextMap = new Map(extracted.map((column) => [column.key, column]))
+  const ordered: TableColumnSetting[] = []
+  for (const item of prev) {
+    const column = nextMap.get(item.key)
+    if (column) ordered.push({ ...item, label: column.label })
+  }
+  for (const column of extracted) {
+    if (!prevMap.has(column.key)) {
+      ordered.push({
+        key: column.key,
+        label: column.label,
+        visible: true,
+        fixed: initialFixed(column.vnode),
+      })
+    }
+  }
+  const signature = (list: TableColumnSetting[]) =>
+    list.map((item) => `${item.key}:${item.label}`).join('|')
+  if (signature(ordered) !== signature(prev)) columnSettings.value = ordered
+})
+
+function onColumnsChange(columns: TableColumnSetting[]) {
+  columnSettings.value = columns
+  columnEpoch.value++
+  emit('column-change', columns)
+}
+
+/** 列变更动画：epoch 重挂会瞬时重建列，以短暂淡入上浮柔化跳变 */
+const columnAnimating = ref(false)
+let columnAnimTimer: ReturnType<typeof setTimeout> | undefined
+watch(columnEpoch, () => {
+  columnAnimating.value = true
+  clearTimeout(columnAnimTimer)
+  columnAnimTimer = setTimeout(() => (columnAnimating.value = false), 320)
+})
+onBeforeUnmount(() => clearTimeout(columnAnimTimer))
+
+function onResetColumns() {
+  columnSettings.value = extractColumns().map((column) => ({
+    key: column.key,
+    label: column.label,
+    visible: true,
+    fixed: initialFixed(column.vnode),
+  }))
+  columnEpoch.value++
+  emit('column-change', columnSettings.value)
+}
+
+/** 渲染 vnode 的函数式包装（不产生额外 DOM 与组件实例） */
+const ColumnNode = (p: { node: VNode }) => p.node
+
+/** 按配置顺序输出可见列，克隆 vnode 覆盖 fixed 与 key */
+function renderColumns(): VNode[] {
+  const byKey = new Map(extractColumns().map((column) => [column.key, column]))
+  const result: VNode[] = []
+  for (const setting of columnSettings.value) {
+    if (!setting.visible) continue
+    const column = byKey.get(setting.key)
+    if (!column) continue
+    const cloned = cloneVNode(column.vnode, {
+      fixed: setting.fixed === false ? undefined : setting.fixed,
+    })
+    cloned.key = `${setting.key}~${columnEpoch.value}`
+    result.push(cloned)
+  }
+  return result
+}
+
+// ---------- 查询字段与过滤 ----------
+
+/** 递归收集叶子列的 prop 作为可查询字段（分组列展开） */
+const queryFields = computed<TableQueryField[]>(() => {
+  const fields: TableQueryField[] = []
+  const seen = new Set<string>()
+  const walk = (nodes: VNode[]) => {
+    for (const node of flattenNodes(nodes)) {
+      if (!isColumnVNode(node)) continue
+      const columnProps = (node.props ?? {}) as Record<string, any>
+      const children = node.children as { default?: (scope: any) => unknown } | null
+      const subNodes = children?.default?.({ row: {}, column: {}, $index: -1 })
+      const sub = flattenNodes(Array.isArray(subNodes) ? subNodes : [subNodes])
+      if (sub.some(isColumnVNode)) {
+        walk(sub)
+        continue
+      }
+      const prop = columnProps.prop ?? columnProps.property
+      if (prop && !seen.has(String(prop))) {
+        seen.add(String(prop))
+        fields.push({ prop: String(prop), label: String(columnProps.label ?? prop) })
+      }
+    }
+  }
+  walk(extractColumns().map((column) => column.vnode))
+  return fields
+})
+
+const searchFields = computed(() =>
+  Array.isArray(props.searchable) ? props.searchable : queryFields.value.map((field) => field.prop)
+)
+
+const filteredData = computed(() =>
+  props.remote ? props.data : filterRows(props.data ?? [], innerQuery.value, searchFields.value)
+)
+
+// ---------- 工具栏与插槽 ----------
+
+const showToolbar = computed<boolean>(
+  () =>
+    props.toolbar ??
+    (!!props.searchable ||
+      props.columnConfig ||
+      props.savedQueries !== undefined ||
+      !!slots.toolbar ||
+      !!slots['advanced-search'])
+)
+
+/** 透传给 ElTable 的插槽（排除工具栏插槽；启用列配置时 default 走受控渲染） */
+const tableSlots = computed(() => {
+  const rest: Record<string, any> = {}
+  for (const name of Object.keys(slots)) {
+    if (name === 'toolbar' || name === 'advanced-search') continue
+    if (name === 'default' && props.columnConfig) continue
+    rest[name] = slots[name]
+  }
+  return rest
+})
+
+// ---------- 实例方法转发 ----------
+
+const tableRef = ref<TableExpose>()
+
+// 原样转发 ElTable 实例方法（clearSelection / toggleRowSelection / scrollTo 等）
+defineExpose(
+  new Proxy({} as TableExpose, {
+    get: (_, key) => (key === 'resetQuery' ? resetQuery : (tableRef.value as any)?.[key]),
+    has: (_, key) => key === 'resetQuery' || (tableRef.value ? key in tableRef.value : false),
+  })
+)
+</script>
+
+<template>
+  <div class="elx-table" :class="{ 'has-toolbar': showToolbar, 'is-column-animating': columnAnimating }">
+    <TableToolbar
+      v-if="showToolbar"
+      :query="innerQuery"
+      :fields="queryFields"
+      :columns="columnSettings"
+      :searchable="searchable"
+      :column-config="columnConfig"
+      :saved-queries="savedQueries"
+      @update:query="onQueryChange"
+      @update:saved-queries="emit('update:savedQueries', $event)"
+      @update:columns="onColumnsChange"
+      @reset-columns="onResetColumns"
+    >
+      <template #toolbar="{ query, setQuery }">
+        <slot name="toolbar" :query="query" :set-query="setQuery" />
+      </template>
+      <template #advanced-search="{ query, fields, setQuery, close }">
+        <slot
+          name="advanced-search"
+          :query="query"
+          :fields="fields"
+          :set-query="setQuery"
+          :close="close"
+        />
+      </template>
+    </TableToolbar>
+    <ElTable ref="tableRef" :data="filteredData" v-bind="$attrs">
+      <template v-for="(_, name) in tableSlots" #[name]="scope">
+        <slot :name="name" v-bind="scope ?? {}" />
+      </template>
+      <template v-if="columnConfig" #default>
+        <ColumnNode v-for="node in renderColumns()" :key="node.key" :node="node" />
+      </template>
+    </ElTable>
+  </div>
+</template>

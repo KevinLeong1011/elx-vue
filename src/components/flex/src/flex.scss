@@ -1,0 +1,74 @@
+/* ---------- ElxFlex 弹性布局 ---------- */
+
+@use 'sass:list';
+
+/* 断点阈值与 Element Plus 栅格、ElxGrid 保持一致 */
+$elx-flex-bps: (
+  'sm': 768px,
+  'md': 992px,
+  'lg': 1200px,
+);
+
+/* 可随断点覆盖的属性：CSS 属性 <- (变量名, 原生初值) */
+$elx-flex-tracks: (
+  'flex-direction': ('direction', row),
+  'flex-wrap': ('wrap', nowrap),
+  'justify-content': ('justify', normal),
+  'align-items': ('align', stretch),
+  'align-content': ('content', normal),
+  'gap': ('gap', 0px),
+);
+
+/* 断点链 base -> sm -> md -> lg 逐级累积，未声明的断点沿用低一级取值 */
+@function elx-flex-chain($bp) {
+  $keys: '';
+  @each $name, $width in $elx-flex-bps {
+    $keys: list.append($keys, $name);
+    @if $name == $bp {
+      @return $keys;
+    }
+  }
+  @return $keys;
+}
+
+/* 由内向外拼出 var(--elx-flex-<name>-<bp>, var(...)) 回落表达式 */
+@function elx-flex-value($name, $initial, $keys) {
+  $value: $initial;
+  @each $key in $keys {
+    $suffix: '-#{$key}';
+    @if $key == '' {
+      $suffix: '';
+    }
+    $value: var(--elx-flex-#{$name}#{$suffix}, #{$value});
+  }
+  @return $value;
+}
+
+@mixin elx-flex-tracks($keys) {
+  @each $css-prop, $meta in $elx-flex-tracks {
+    #{$css-prop}: elx-flex-value(list.nth($meta, 1), list.nth($meta, 2), $keys);
+  }
+}
+
+.elx-flex {
+  display: flex;
+  @include elx-flex-tracks('');
+
+  @each $bp, $width in $elx-flex-bps {
+    @media (min-width: $width) {
+      @include elx-flex-tracks(elx-flex-chain($bp));
+    }
+  }
+}
+
+.elx-flex--inline {
+  display: inline-flex;
+}
+
+/* ---------- ElxFlexItem 弹性子项 ---------- */
+
+.elx-flex-item {
+  /* flex 子项默认 min-width/min-height: auto，长文本会撑破容器，此处统一放开收缩 */
+  min-width: 0;
+  min-height: 0;
+}

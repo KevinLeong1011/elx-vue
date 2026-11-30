@@ -1,0 +1,10 @@
+.elx-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &__data {
+    font-size: var(--el-font-size-base, 14px);
+    color: var(--el-text-color-regular);
+  }
+}

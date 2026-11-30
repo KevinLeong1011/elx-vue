@@ -1,0 +1,8 @@
+.elx-pipe {
+  display: inline;
+
+  // 输出为空时不占位
+  &:empty {
+    display: none;
+  }
+}
