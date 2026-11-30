@@ -1,0 +1,221 @@
+/* ---------- ElxInplace 就地编辑 ---------- */
+
+.elx-inplace {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  max-width: 100%;
+  /* flip 效果所需的 3D 视距 */
+  perspective: 600px;
+
+  /* 展示态 */
+  &__display {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 3px 8px;
+    border: 1px dashed transparent;
+    border-radius: var(--el-border-radius-base);
+    font-size: var(--el-font-size-base);
+    line-height: 1.5;
+    color: var(--el-text-color-regular);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--el-fill-color-light);
+      border-color: var(--el-border-color);
+      outline: none;
+    }
+
+    &:hover .elx-inplace__edit-icon,
+    &:focus-visible .elx-inplace__edit-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    &.is-placeholder .elx-inplace__value {
+      color: var(--el-text-color-placeholder);
+    }
+  }
+
+  &__value {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* 编辑图标：hover 时弹性弹出 */
+  &__edit-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--el-color-primary);
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* 编辑态 */
+  &__editor {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 280px;
+    max-width: 100%;
+
+    &.is-shake {
+      animation: elx-inplace-shake 0.45s ease;
+    }
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__actions {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  &__btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* 禁用态 */
+  &.is-disabled &__display {
+    color: var(--el-text-color-disabled);
+    cursor: not-allowed;
+
+    &:hover,
+    &:focus-visible {
+      background-color: transparent;
+      border-color: transparent;
+    }
+  }
+
+  /* 保存成功：展示态绿色高亮脉冲 */
+  &.is-saved &__display {
+    animation: elx-inplace-saved 1s ease;
+  }
+}
+
+/* 触屏设备无 hover，编辑图标常驻可见 */
+@media (hover: none) {
+  .elx-inplace__edit-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- 切换动画：fade / zoom / slide / flip ---------- */
+
+.elx-inplace-fade-enter-active,
+.elx-inplace-fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.elx-inplace-fade-enter-from,
+.elx-inplace-fade-leave-to {
+  opacity: 0;
+}
+
+.elx-inplace-zoom-enter-active,
+.elx-inplace-zoom-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.elx-inplace-zoom-enter-from,
+.elx-inplace-zoom-leave-to {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.elx-inplace-slide-enter-active,
+.elx-inplace-slide-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.elx-inplace-slide-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.elx-inplace-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.elx-inplace-flip-enter-active,
+.elx-inplace-flip-leave-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+  backface-visibility: hidden;
+}
+
+.elx-inplace-flip-enter-from {
+  opacity: 0;
+  transform: rotateX(-90deg);
+}
+
+.elx-inplace-flip-leave-to {
+  opacity: 0;
+  transform: rotateX(90deg);
+}
+
+/* ---------- 反馈动画 ---------- */
+
+@keyframes elx-inplace-shake {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(3px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+  40%,
+  60% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes elx-inplace-saved {
+  0% {
+    background-color: var(--el-color-success-light-8);
+    border-color: var(--el-color-success-light-5);
+    color: var(--el-color-success);
+  }
+  100% {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+
+/* 尊重系统减弱动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  .elx-inplace,
+  .elx-inplace * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,277 @@
+/* ---------- ElxCalendar 日历 ---------- */
+
+.elx-calendar {
+  /* 单元格高度：固定 6 行，总高度恒定，切换月份不跳变 */
+  --elx-calendar-cell-height: 76px;
+
+  background-color: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-light);
+  border-radius: var(--el-border-radius-base);
+  overflow: hidden;
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-5);
+    outline-offset: 2px;
+  }
+
+  /* 头部 */
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    line-height: 24px;
+  }
+
+  &__title-text {
+    display: inline-block;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__year-select {
+    width: 92px;
+  }
+
+  &__month-select {
+    width: 78px;
+  }
+
+  &__controls .el-button svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* 星期栏 */
+  &__weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+
+  &__weekday {
+    text-align: center;
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+
+    &.is-weekend {
+      color: var(--el-color-danger-light-3);
+    }
+  }
+
+  /* 主区域：高度锁定为 6 行，内部网格做切换动画 */
+  &__body {
+    height: calc(var(--elx-calendar-cell-height) * 6);
+    overflow: hidden;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    height: 100%;
+  }
+
+  /* 单元格 */
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px 8px;
+    margin: 0;
+    border: none;
+    border-right: 1px solid var(--el-border-color-lighter);
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    background-color: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color 0.15s ease;
+
+    &:nth-child(7n) {
+      border-right: none;
+    }
+
+    &:nth-child(n + 36) {
+      border-bottom: none;
+    }
+
+    &:hover:not(.is-disabled):not(.is-selected) {
+      background-color: var(--el-fill-color-light);
+    }
+
+    &.is-selected {
+      background-color: var(--el-color-primary-light-9);
+      box-shadow: inset 0 0 0 1px var(--el-color-primary-light-5);
+
+      .elx-calendar__day {
+        color: var(--el-color-primary);
+        font-weight: 600;
+      }
+    }
+
+    &.is-today .elx-calendar__day {
+      color: var(--el-color-primary);
+      font-weight: 600;
+    }
+
+    &.is-weekend:not(.is-prev):not(.is-next):not(.is-selected) .elx-calendar__day {
+      color: var(--el-text-color-secondary);
+    }
+
+    &.is-prev,
+    &.is-next {
+      .elx-calendar__day {
+        color: var(--el-text-color-placeholder);
+        font-weight: 400;
+      }
+
+      .elx-calendar__cell-body {
+        opacity: 0.55;
+      }
+    }
+
+    &.is-disabled {
+      cursor: not-allowed;
+      background-color: var(--el-fill-color-lighter);
+
+      .elx-calendar__day {
+        color: var(--el-text-color-disabled);
+        font-weight: 400;
+      }
+
+      .elx-calendar__cell-body {
+        opacity: 0.4;
+      }
+    }
+  }
+
+  &__day {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--el-text-color-regular);
+  }
+
+  &__today-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--el-color-primary);
+  }
+
+  &__cell-body {
+    flex: 1;
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--el-text-color-regular);
+    overflow: hidden;
+  }
+}
+
+/* ---------- 月份切换动画 ---------- */
+
+/* 向后翻页：新月份从右侧滑入，旧月份向左滑出 */
+.elx-calendar-slide-next-enter-active,
+.elx-calendar-slide-next-leave-active,
+.elx-calendar-slide-prev-enter-active,
+.elx-calendar-slide-prev-leave-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+
+.elx-calendar-slide-next-enter-from {
+  opacity: 0;
+  transform: translateX(28px);
+}
+
+.elx-calendar-slide-next-leave-to {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+
+/* 向前翻页：方向相反 */
+.elx-calendar-slide-prev-enter-from {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+
+.elx-calendar-slide-prev-leave-to {
+  opacity: 0;
+  transform: translateX(28px);
+}
+
+/* 淡入淡出 */
+.elx-calendar-fade-enter-active,
+.elx-calendar-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.elx-calendar-fade-enter-from,
+.elx-calendar-fade-leave-to {
+  opacity: 0;
+}
+
+/* 头部标题随月份轻滑动 */
+.elx-calendar-title-enter-active,
+.elx-calendar-title-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.elx-calendar-title-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.elx-calendar-title-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 640px) {
+  .elx-calendar {
+    --elx-calendar-cell-height: 60px;
+  }
+
+  .elx-calendar__header {
+    padding: 10px 12px;
+  }
+
+  .elx-calendar__cell {
+    padding: 4px 6px;
+  }
+}
+
+/* 尊重系统减弱动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  .elx-calendar,
+  .elx-calendar * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

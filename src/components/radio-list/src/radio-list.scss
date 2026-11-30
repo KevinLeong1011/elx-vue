@@ -1,0 +1,109 @@
+.elx-radio-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    transition: background-color 0.2s;
+
+    // 行与行无缝拼接，折叠相邻边框
+    & + & {
+      margin-top: -1px;
+    }
+
+    &:hover {
+      background: var(--el-fill-color-light);
+    }
+
+    &.is-dragging {
+      opacity: 0.5;
+      background: var(--el-fill-color);
+    }
+  }
+
+  // 拖拽直接作用在按钮上：整行抓取光标并禁用文本选中
+  &.is-draggable {
+    .elx-radio-list__item {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .el-radio-button__inner {
+      cursor: grab;
+    }
+
+    .elx-radio-list__item:active .el-radio-button__inner {
+      cursor: grabbing;
+    }
+  }
+
+  &__radio {
+    flex: 1;
+    min-width: 0;
+
+    // 竖向连体按钮组：恢复左边框，去掉横向拼接阴影
+    .el-radio-button__inner {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border-left: var(--el-border, 1px solid var(--el-border-color));
+    }
+
+    .el-radio-button__original-radio:checked + .el-radio-button__inner {
+      box-shadow: none;
+    }
+
+    // 选中项抬升层级，保证蓝色边框完整盖住相邻灰边
+    &.is-checked {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  // 竖向圆角：中间行无圆角，仅首行上圆角、末行下圆角；
+  // EP 的 :first-child/:last-child（含 only-child）圆角规则最高 (0,4,0)，
+  // 叠加根类与按钮类提升到 (0,5,0)+，不依赖样式加载顺序
+  & &__item &__radio.el-radio-button .el-radio-button__inner {
+    border-radius: 0;
+  }
+
+  & &__item:first-child &__radio.el-radio-button .el-radio-button__inner {
+    border-radius: var(--el-border-radius-base, 4px) var(--el-border-radius-base, 4px) 0 0;
+  }
+
+  & &__item:last-child &__radio.el-radio-button .el-radio-button__inner {
+    border-radius: 0 0 var(--el-border-radius-base, 4px) var(--el-border-radius-base, 4px);
+  }
+
+  & &__item:first-child:last-child &__radio.el-radio-button .el-radio-button__inner {
+    border-radius: var(--el-border-radius-base, 4px);
+  }
+
+  // 拖拽进行中禁用文本选中，避免干扰换位
+  &.is-drag-active {
+    user-select: none;
+
+    .elx-radio-list__item:hover {
+      background: transparent;
+    }
+
+    .elx-radio-list__item.is-dragging:hover {
+      background: var(--el-fill-color);
+    }
+  }
+
+  // 无边框形态：边框透明，取消折叠边框的位移
+  &.is-borderless {
+    .elx-radio-list__item + .elx-radio-list__item {
+      margin-top: 0;
+    }
+
+    .elx-radio-list__radio .el-radio-button__inner,
+    .elx-radio-list__radio .el-radio-button__original-radio:checked + .el-radio-button__inner {
+      border-color: transparent;
+    }
+  }
+}
