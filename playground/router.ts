@@ -8,11 +8,13 @@ import PaginationDoc from './views/PaginationDoc.vue'
 import RadioListDoc from './views/RadioListDoc.vue'
 import CheckboxListDoc from './views/CheckboxListDoc.vue'
 import ListDoc from './views/ListDoc.vue'
+import FlagEnumSelectDoc from './views/FlagEnumSelectDoc.vue'
 import InplaceDoc from './views/InplaceDoc.vue'
 import JsonDoc from './views/JsonDoc.vue'
 import JsonTableDoc from './views/JsonTableDoc.vue'
 import CalendarDoc from './views/CalendarDoc.vue'
 import PipeDoc from './views/PipeDoc.vue'
+import PivotDoc from './views/PivotDoc.vue'
 import FormDoc from './views/FormDoc.vue'
 import FlexDoc from './views/FlexDoc.vue'
 import GridDoc from './views/GridDoc.vue'
@@ -80,6 +82,13 @@ export const pages: DocPage[] = [
     component: ListDoc,
   },
   {
+    id: 'flag-enum-select',
+    group: '扩展组件',
+    name: 'FlagEnumSelect',
+    subtitle: '标志枚举选择',
+    component: FlagEnumSelectDoc,
+  },
+  {
     id: 'inplace',
     group: '扩展组件',
     name: 'Inplace',
@@ -113,6 +122,13 @@ export const pages: DocPage[] = [
     name: 'Pipe',
     subtitle: '数据管道',
     component: PipeDoc,
+  },
+  {
+    id: 'pivot',
+    group: '扩展组件',
+    name: 'Pivot',
+    subtitle: '数据透视',
+    component: PivotDoc,
   },
   {
     id: 'form',

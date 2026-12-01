@@ -121,6 +121,18 @@ app.use(ElxTourDirective)`
           把后端返回的多条 JSON 记录渲染成表格：列定义用可序列化的纯 JSON schema 描述，不传时从数据 key 并集自动推断列并按首个非空值识别布尔/数字/日期类型，其余属性透传 el-table。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'flag-enum-select')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21V4.5A1.5 1.5 0 0 1 5.56 3L12 4.5 18.44 3A1.5 1.5 0 0 1 20 4.5V14" />
+            <path d="M8 8.5v4M12 9.5v4M16 10.5v4" />
+          </svg>
+          ElxFlagEnumSelect 标志枚举选择
+        </span>
+        <p class="overview-card__desc">
+          把位标志枚举字段变成多选下拉：勾选按位或合并、回填按位与拆解，v-model 绑定的始终是那个整数，支持 labels 自动生成 2 的幂或直传数据字典选项。
+        </p>
+      </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'history-item')">
         <span class="overview-card__name">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -157,6 +169,18 @@ app.use(ElxTourDirective)`
         </span>
         <p class="overview-card__desc">
           把 Vue 3 移除的过滤器带回模板：内置 16 个常用管道，支持表达式与链式组合、自定义注册，applyPipe 可在组件外复用。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'pivot')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18M3 15h18M9 3v18" />
+          </svg>
+          ElxPivot 数据透视
+        </span>
+        <p class="overview-card__desc">
+          把分组聚合的统计明细行按声明的层级折叠成可展开的合计树：上级自动累加子树数值，底层 el-table-v2 虚拟滚动，只记折叠偏好、刷新数据不丢展开状态，还支持按分组层级染行色。
         </p>
       </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'form')">

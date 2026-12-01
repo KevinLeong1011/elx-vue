@@ -1,0 +1,18 @@
+.elx-pivot {
+  width: 100%;
+
+  &__ops {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    .el-button + .el-button {
+      margin-left: 0;
+    }
+  }
+
+  // 颜色由 cellProps 落在单元格上，这里只保留分支行加粗
+  .el-table-v2__row.is-branch {
+    font-weight: 600;
+  }
+}
