@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ElButton, ElButtonGroup, ElOption, ElSelect } from 'element-plus'
-import type { CalendarCell, CalendarEffect, CalendarMonthInfo } from './types'
+import type {
+  CalendarCell,
+  CalendarEffect,
+  CalendarHoliday,
+  CalendarHolidayMark,
+  CalendarMonthInfo,
+  HolidayType,
+} from './types'
 
 defineOptions({
   name: 'ElxCalendar',
@@ -20,6 +27,10 @@ const props = withDefaults(
     effect?: CalendarEffect
     /** 单元格高度（px 数值或 CSS 长度），缺省 76px，移动端自动收窄 */
     cellHeight?: number | string
+    /** 法定节假日数据，具体节日安排由调用方提供 */
+    holidays?: CalendarHoliday[]
+    /** 是否展示节假日标记，关闭后仍会把节日信息透传给 date-cell 插槽 */
+    showHolidays?: boolean
   }>(),
   {
     modelValue: undefined,
@@ -27,6 +38,8 @@ const props = withDefaults(
     firstDayOfWeek: 1,
     effect: 'slide',
     cellHeight: undefined,
+    holidays: undefined,
+    showHolidays: true,
   }
 )
 
@@ -39,7 +52,7 @@ const emit = defineEmits<{
 defineSlots<{
   /** 自定义头部标题区域（右侧导航控件保留） */
   header?(props: { year: number; month: number; title: string }): any
-  /** 自定义单元格内容，渲染在日期数下方 */
+  /** 自定义单元格内容，渲染在日期数下方；未提供时默认展示法定节假日名称 */
   'date-cell'?(props: CalendarCell): any
 }>()
 
@@ -60,6 +73,38 @@ function sameDay(a: Date, b: Date) {
 /** 月份序号，用于比较先后与计算方向 */
 function monthKey(year: number, month: number) {
   return year * 12 + month
+}
+
+/** 'YYYY-MM-DD' 形式的日期主键，用于节假日查表 */
+function dateKey(year: number, month: number, day: number) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+const NO_HOLIDAY: CalendarHolidayMark = {
+  isHoliday: false,
+  isMakeupWorkday: false,
+  holidayName: undefined,
+  holidayLabel: undefined,
+}
+
+/** 把用户传入的日期归一化为 'YYYY-MM-DD'，非法输入返回 null（视为无效条目） */
+function normalizeHolidayKey(value: string | Date): string | null {
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null
+    return dateKey(value.getFullYear(), value.getMonth(), value.getDate())
+  }
+  if (typeof value !== 'string') return null
+  const matched = value.trim().match(/^(\d{4})[-/.]?(\d{1,2})[-/.]?(\d{1,2})/)
+  if (!matched) return null
+  const year = Number(matched[1])
+  const month = Number(matched[2]) - 1
+  const day = Number(matched[3])
+  const date = new Date(year, month, day)
+  // 拒绝 2026-02-31 这类溢出写法
+  if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) {
+    return null
+  }
+  return dateKey(year, month, day)
 }
 
 const today = stripTime(new Date())
@@ -196,6 +241,33 @@ const monthOptions = computed(() => {
 
 const firstDay = computed(() => Math.min(7, Math.max(1, Math.round(props.firstDayOfWeek))))
 
+/** 节假日查表：同一日期多条时后传入的覆盖先前条目 */
+const holidayMap = computed(() => {
+  const map = new Map<string, { name?: string; type: HolidayType }>()
+  for (const item of props.holidays ?? []) {
+    if (!item) continue
+    const key = normalizeHolidayKey(item.date)
+    if (!key) continue
+    map.set(key, {
+      name: typeof item.name === 'string' && item.name ? item.name : undefined,
+      type: item.type === 'workday' ? 'workday' : 'holiday',
+    })
+  }
+  return map
+})
+
+function resolveHoliday(date: Date): CalendarHolidayMark {
+  const info = holidayMap.value.get(dateKey(date.getFullYear(), date.getMonth(), date.getDate()))
+  if (!info) return NO_HOLIDAY
+  const isWorkday = info.type === 'workday'
+  return {
+    isHoliday: !isWorkday,
+    isMakeupWorkday: isWorkday,
+    holidayName: info.name,
+    holidayLabel: info.name ?? (isWorkday ? '班' : '休'),
+  }
+}
+
 const cells = computed<CalendarCell[]>(() => {
   const { year, month } = current.value
   const first = new Date(year, month, 1)
@@ -204,17 +276,20 @@ const cells = computed<CalendarCell[]>(() => {
   const key = monthKey(year, month)
   return Array.from({ length: 42 }, (_, i) => {
     const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
-    const dateKey = monthKey(date.getFullYear(), date.getMonth())
+    const dateKeyStr = monthKey(date.getFullYear(), date.getMonth())
     const day = date.getDay()
+    const holiday = resolveHoliday(date)
     return {
       date,
       day: date.getDate(),
-      type: dateKey < key ? 'prev-month' : dateKey > key ? 'next-month' : 'current-month',
+      type: dateKeyStr < key ? 'prev-month' : dateKeyStr > key ? 'next-month' : 'current-month',
       isToday: sameDay(date, today),
       isSelected: sameDay(date, selected.value),
       isWeekend: day === 0 || day === 6,
+      isRestDay: (day === 0 || day === 6 || holiday.isHoliday) && !holiday.isMakeupWorkday,
       isDisabled: !inRange(date),
       isInRange: inRange(date),
+      ...holiday,
     }
   })
 })
@@ -296,6 +371,15 @@ const transitionName = computed(() => {
 const cellHeightStyle = computed(() =>
   typeof props.cellHeight === 'number' ? `${props.cellHeight}px` : props.cellHeight
 )
+
+/** 单元格日期旁的无障碍描述 */
+function cellAriaLabel(cell: CalendarCell) {
+  const base = `${cell.date.getFullYear()} 年 ${cell.date.getMonth() + 1} 月 ${cell.day} 日`
+  if (!props.showHolidays) return base
+  if (cell.isHoliday) return `${base}，法定节假日 ${cell.holidayLabel ?? ''} 休息`
+  if (cell.isMakeupWorkday) return `${base}，调休上班`
+  return base
+}
 </script>
 
 <template>
@@ -389,11 +473,13 @@ const cellHeightStyle = computed(() =>
               'is-today': cell.isToday,
               'is-selected': cell.isSelected,
               'is-weekend': cell.isWeekend,
+              'is-holiday': showHolidays && cell.isHoliday,
+              'is-workday-shift': showHolidays && cell.isMakeupWorkday,
               'is-disabled': cell.isDisabled,
             }"
             :disabled="cell.isDisabled"
             :aria-selected="cell.isSelected"
-            :aria-label="`${cell.date.getFullYear()} 年 ${cell.date.getMonth() + 1} 月 ${cell.day} 日`"
+            :aria-label="cellAriaLabel(cell)"
             @click="selectDate(cell)"
           >
             <span class="elx-calendar__day">
@@ -401,7 +487,15 @@ const cellHeightStyle = computed(() =>
               <i v-if="cell.isToday" class="elx-calendar__today-dot" aria-hidden="true" />
             </span>
             <span class="elx-calendar__cell-body">
-              <slot name="date-cell" v-bind="cell" />
+              <slot name="date-cell" v-bind="cell">
+                <span
+                  v-if="showHolidays && cell.holidayLabel"
+                  class="elx-calendar__holiday"
+                  :class="cell.isMakeupWorkday ? 'is-shift' : 'is-off'"
+                >
+                  {{ cell.holidayLabel }}
+                </span>
+              </slot>
             </span>
           </button>
         </div>
