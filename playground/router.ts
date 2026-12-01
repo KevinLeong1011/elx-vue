@@ -24,6 +24,7 @@ import FlexDoc from './views/FlexDoc.vue'
 import GridDoc from './views/GridDoc.vue'
 import TableDoc from './views/TableDoc.vue'
 import TourDoc from './views/TourDoc.vue'
+import AnchorDoc from './views/AnchorDoc.vue'
 import SideToolbarDoc from './views/SideToolbarDoc.vue'
 import PageHeaderDoc from './views/PageHeaderDoc.vue'
 import ProgressDoc from './views/ProgressDoc.vue'
@@ -187,6 +188,13 @@ export const pages: DocPage[] = [
     name: 'Tour',
     subtitle: '自动引导',
     component: TourDoc,
+  },
+  {
+    id: 'anchor',
+    group: '扩展组件',
+    name: 'Anchor',
+    subtitle: '锚点导航',
+    component: AnchorDoc,
   },
   {
     id: 'side-toolbar',

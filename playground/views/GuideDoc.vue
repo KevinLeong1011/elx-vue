@@ -260,6 +260,19 @@ useForm 把 CRUD 页面的显隐、模式、表单数据与提交状态收拢为
           基于 ElTour + v-tour 指令的新手引导：元素用带命名空间的指令自证身份，步骤由注册表自动推导，无需声明 ref 与 steps 数组；目标后挂载、卸载、切换可见性都能自动跟随，富内容按 key 走具名插槽。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'anchor')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="3" />
+            <path d="M12 22V8" />
+            <path d="M5 12H2a10 10 0 0 0 20 0h-3" />
+          </svg>
+          ElxAnchor 锚点导航
+        </span>
+        <p class="overview-card__desc">
+          基于 v-anchor 指令的锚点导航：目标区块声明式登记，导航列表、滚动容器与高亮态全部自动推导，无需手写 id / href 配对；offset 自动修正吸顶遮挡，目标增删与延迟渲染都能即时跟随。
+        </p>
+      </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'side-toolbar')">
         <span class="overview-card__name">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

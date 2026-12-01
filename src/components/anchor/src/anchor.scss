@@ -1,0 +1,67 @@
+/* ---------- ElxAnchor 锚点导航 ---------- */
+
+.elx-anchor {
+  position: relative;
+  padding-left: 14px;
+
+  /* 轨道竖线 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 2px;
+    border-radius: 1px;
+    background-color: var(--el-border-color);
+  }
+
+  /* 激活项指示条：随高亮项滑动 */
+  &__marker {
+    position: absolute;
+    left: 0;
+    width: 2px;
+    border-radius: 1px;
+    background-color: var(--el-color-primary);
+    transition:
+      top 0.25s ease,
+      height 0.25s ease,
+      opacity 0.2s ease;
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    padding: 5px 0;
+    border: none;
+    background: none;
+    font-size: var(--el-font-size-small, 13px);
+    line-height: 1.5;
+    text-align: left;
+    color: var(--el-text-color-regular);
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--el-color-primary);
+    }
+
+    &.is-active {
+      color: var(--el-color-primary);
+      font-weight: 500;
+    }
+
+    /* 二级项缩进并弱化一级字重 */
+    &.is-level-2 {
+      padding-left: 14px;
+      font-size: var(--el-font-size-extra-small, 12px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elx-anchor__marker,
+  .elx-anchor__item {
+    transition: none;
+  }
+}
