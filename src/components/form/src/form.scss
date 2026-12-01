@@ -1,4 +1,9 @@
 .elx-form {
+  // 启用网格布局时:单字段报校验错误不撑高同行其他项
+  &__grid {
+    align-items: start;
+  }
+
   &__footer {
     display: flex;
     justify-content: flex-end;
