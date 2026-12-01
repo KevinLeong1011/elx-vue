@@ -18,14 +18,17 @@ import App from './App.vue'
 const app = createApp(App)
 
 app.use(ElementPlus)
-app.use(ElxVue)
+app.use(ElxVue) // 同时全局注册扩展组件与 v-tour 指令
 app.mount('#app')`
 
-const partialCode = `import { ElxConfirmButton, ElxPagination } from 'elx-vue'
+const partialCode = `import { ElxConfirmButton, ElxPagination, ElxTourDirective } from 'elx-vue'
 import 'elx-vue/style.css'
 
 // 在组件内直接使用，或通过 withInstall 单独注册
-app.use(ElxConfirmButton)`
+app.use(ElxConfirmButton)
+
+// v-tour 指令经 withInstallDirective 包装，同样支持单独注册
+app.use(ElxTourDirective)`
 </script>
 
 <template>
@@ -181,6 +184,31 @@ useForm 把 CRUD 页面的显隐、模式、表单数据与提交状态收拢为
         </span>
         <p class="overview-card__desc">
           ElTable / ElTableColumn 的透明扩展：列上新增 pipe 属性复用管道注册表，内置工具栏支持关键词搜索、列配置与查询收藏，快捷查询组件经 toolbar 插槽直接摆在工具栏，高级查询以插槽在弹窗中开放自定义表单，属性、插槽与实例方法全部保留。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'tour')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21l4.5-1.5L12 21l4.5-1.5L21 21V4.5a1.5 1.5 0 0 0-1-1.41L12 1 4 3.09A1.5 1.5 0 0 0 3 4.5z" />
+            <path d="M8 3v7M16 3v7" />
+          </svg>
+          ElxTour 自动引导
+        </span>
+        <p class="overview-card__desc">
+          基于 ElTour + v-tour 指令的新手引导：元素用带命名空间的指令自证身份，步骤由注册表自动推导，无需声明 ref 与 steps 数组；目标后挂载、卸载、切换可见性都能自动跟随，富内容按 key 走具名插槽。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'side-toolbar')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M16 4v16" />
+            <path d="M19.5 9.5v.01M19.5 13v.01" />
+          </svg>
+          ElxSideToolbar 侧边工具栏
+        </span>
+        <p class="overview-card__desc">
+          固定在视口边缘的浮动工具栏：可配置默认停靠边缘与纵向位置，拖动手柄自由调整并自动钳制在视口内，支持 localStorage 记忆位置；闲置自动收缩到边缘仅露手柄，悬停或点击展开，内部内容完全由默认插槽自定义。
         </p>
       </button>
     </div>

@@ -1,0 +1,165 @@
+import { createRouter, createWebHashHistory } from 'vue-router'
+import type { Component } from 'vue'
+import GuideDoc from './views/GuideDoc.vue'
+import ConfirmButtonDoc from './views/ConfirmButtonDoc.vue'
+import ListItemDoc from './views/ListItemDoc.vue'
+import HistoryItemDoc from './views/HistoryItemDoc.vue'
+import PaginationDoc from './views/PaginationDoc.vue'
+import RadioListDoc from './views/RadioListDoc.vue'
+import CheckboxListDoc from './views/CheckboxListDoc.vue'
+import ListDoc from './views/ListDoc.vue'
+import InplaceDoc from './views/InplaceDoc.vue'
+import CalendarDoc from './views/CalendarDoc.vue'
+import PipeDoc from './views/PipeDoc.vue'
+import FormDoc from './views/FormDoc.vue'
+import FlexDoc from './views/FlexDoc.vue'
+import GridDoc from './views/GridDoc.vue'
+import TableDoc from './views/TableDoc.vue'
+import TourDoc from './views/TourDoc.vue'
+import SideToolbarDoc from './views/SideToolbarDoc.vue'
+
+export interface DocPage {
+  id: string
+  group: '开发指南' | '扩展组件'
+  name: string
+  subtitle?: string
+  component: Component
+}
+
+export const pages: DocPage[] = [
+  { id: 'guide', group: '开发指南', name: '快速上手', component: GuideDoc },
+  {
+    id: 'confirm-button',
+    group: '扩展组件',
+    name: 'ConfirmButton',
+    subtitle: '确认按钮',
+    component: ConfirmButtonDoc,
+  },
+  {
+    id: 'list-item',
+    group: '扩展组件',
+    name: 'ListItem',
+    subtitle: '列表项',
+    component: ListItemDoc,
+  },
+  {
+    id: 'history-item',
+    group: '扩展组件',
+    name: 'HistoryItem',
+    subtitle: '历史记录',
+    component: HistoryItemDoc,
+  },
+  {
+    id: 'pagination',
+    group: '扩展组件',
+    name: 'Pagination',
+    subtitle: '分页',
+    component: PaginationDoc,
+  },
+  {
+    id: 'radio-list',
+    group: '扩展组件',
+    name: 'RadioList',
+    subtitle: '单选列表',
+    component: RadioListDoc,
+  },
+  {
+    id: 'checkbox-list',
+    group: '扩展组件',
+    name: 'CheckboxList',
+    subtitle: '多选列表',
+    component: CheckboxListDoc,
+  },
+  {
+    id: 'list',
+    group: '扩展组件',
+    name: 'List',
+    subtitle: '下拉列表',
+    component: ListDoc,
+  },
+  {
+    id: 'inplace',
+    group: '扩展组件',
+    name: 'Inplace',
+    subtitle: '就地编辑',
+    component: InplaceDoc,
+  },
+  {
+    id: 'calendar',
+    group: '扩展组件',
+    name: 'Calendar',
+    subtitle: '日历',
+    component: CalendarDoc,
+  },
+  {
+    id: 'pipe',
+    group: '扩展组件',
+    name: 'Pipe',
+    subtitle: '数据管道',
+    component: PipeDoc,
+  },
+  {
+    id: 'form',
+    group: '扩展组件',
+    name: 'Form',
+    subtitle: '表单',
+    component: FormDoc,
+  },
+  {
+    id: 'flex',
+    group: '扩展组件',
+    name: 'Flex',
+    subtitle: '弹性布局',
+    component: FlexDoc,
+  },
+  {
+    id: 'grid',
+    group: '扩展组件',
+    name: 'Grid',
+    subtitle: '网格布局',
+    component: GridDoc,
+  },
+  {
+    id: 'table',
+    group: '扩展组件',
+    name: 'Table',
+    subtitle: '表格',
+    component: TableDoc,
+  },
+  {
+    id: 'tour',
+    group: '扩展组件',
+    name: 'Tour',
+    subtitle: '自动引导',
+    component: TourDoc,
+  },
+  {
+    id: 'side-toolbar',
+    group: '扩展组件',
+    name: 'SideToolbar',
+    subtitle: '侧边工具栏',
+    component: SideToolbarDoc,
+  },
+]
+
+export const router = createRouter({
+  history: createWebHashHistory(),
+  routes: [
+    { path: '/', redirect: '/guide' },
+    ...pages.map((page) => ({
+      path: `/${page.id}`,
+      name: page.id,
+      component: page.component,
+      meta: { title: page.subtitle ? `${page.name} ${page.subtitle}` : page.name },
+    })),
+    { path: '/:pathMatch(.*)*', redirect: '/guide' },
+  ],
+  scrollBehavior() {
+    return { top: 0 }
+  },
+})
+
+router.afterEach((to) => {
+  const title = to.meta.title as string | undefined
+  document.title = title ? `${title} - elx-vue` : 'elx-vue'
+})

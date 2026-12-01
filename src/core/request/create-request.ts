@@ -6,7 +6,7 @@ import { ApiError } from './types'
  * 扩展后的请求实例类型
  * 响应拦截器已将信封解包，因此各方法直接 resolve 业务数据 T
  */
-export interface ElxRequest extends AxiosInstance {
+export interface HttpRequest extends AxiosInstance {
   request<T = unknown>(config: AxiosRequestConfig): Promise<T>
   get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>
   delete<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>
@@ -45,7 +45,7 @@ function pickResult(
   }
 }
 
-let activeRequest: ElxRequest
+let activeRequest: HttpRequest
 
 /**
  * 创建带拦截器的 axios 请求实例
@@ -54,7 +54,7 @@ let activeRequest: ElxRequest
  * - 响应拦截器：解包 ApiResult 信封，成功时直接返回业务 data；
  *   业务失败抛出 ApiError；网络/HTTP 失败归一化错误信息
  */
-export function createRequest(options: CreateRequestOptions = {}): ElxRequest {
+export function createRequest(options: CreateRequestOptions = {}): HttpRequest {
   const {
     config,
     baseURL,
@@ -119,7 +119,7 @@ export function createRequest(options: CreateRequestOptions = {}): ElxRequest {
     },
   )
 
-  activeRequest = instance as unknown as ElxRequest
+  activeRequest = instance as unknown as HttpRequest
 
   return activeRequest   
 }
