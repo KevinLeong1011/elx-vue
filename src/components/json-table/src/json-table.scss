@@ -1,0 +1,13 @@
+/* ---------- ElxJsonTable JSON 表格 ---------- */
+
+.elx-json-table {
+  /* 布尔单元格：是 */
+  &__bool-yes {
+    color: var(--el-color-success);
+  }
+
+  /* 布尔单元格：否 */
+  &__bool-no {
+    color: var(--el-color-danger);
+  }
+}

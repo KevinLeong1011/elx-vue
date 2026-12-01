@@ -115,18 +115,101 @@ export function move<T>(list: T[], from: number, to: number): T[] {
   return result
 }
 
+/** 比较单个排序键：空值（null / undefined）键排在末尾，保证比较器反对称性 */
+function compareKey(va: unknown, vb: unknown): number {
+  const aNil = va == null
+  const bNil = vb == null
+  if (aNil && bNil) return 0
+  if (aNil) return 1
+  if (bNil) return -1
+  if (va === vb) return 0
+  return va > vb ? 1 : -1
+}
+
 /** 排序（升序），迭代器可返回数字或字符串，空值键排在末尾，返回新数组 */
 export function sortBy<T>(list: T[], iteratee: ((item: T) => number | string) | keyof T): T[] {
   const getValue = isFunction(iteratee) ? iteratee : (item: T) => item?.[iteratee] as number | string
+  return list.slice().sort((a, b) => compareKey(getValue(a), getValue(b)))
+}
+
+/**
+ * 多键排序：迭代器可为取值函数或字段名，orders 与迭代器一一对应（默认全 asc）
+ * 空值键无论升降序均排在末尾，返回新数组
+ */
+export function orderBy<T>(
+  list: T[],
+  iteratees: Array<((item: T) => unknown) | keyof T>,
+  orders?: Array<'asc' | 'desc'>,
+): T[] {
+  const getters = iteratees.map((it) =>
+    isFunction(it) ? (it as (item: T) => unknown) : (item: T) => item?.[it as keyof T],
+  )
   return list.slice().sort((a, b) => {
-    const va = getValue(a)
-    const vb = getValue(b)
-    const aNil = va == null
-    const bNil = vb == null
-    if (aNil && bNil) return 0
-    if (aNil) return 1
-    if (bNil) return -1
-    if (va === vb) return 0
-    return va > vb ? 1 : -1
+    for (let i = 0; i < getters.length; i++) {
+      const va = getters[i]!(a)
+      const vb = getters[i]!(b)
+      const diff = compareKey(va, vb)
+      if (diff !== 0) {
+        // 涉及空值时保持空值在末尾，不随方向翻转
+        if (orders?.[i] === 'desc' && va != null && vb != null) return -diff
+        return diff
+      }
+    }
+    return 0
   })
+}
+
+/** 安全获取指定索引的元素，支持负数索引（从末尾倒数），越界返回 undefined */
+export function at<T>(list: T[], index: number): T | undefined {
+  const i = index < 0 ? list.length + index : index
+  return i < 0 || i >= list.length ? undefined : list[i]
+}
+
+/** 取满足条件的第一个元素（省略 predicate 时取首个），不存在返回 undefined */
+export function firstOrDefault<T>(list: T[], predicate?: (item: T) => boolean): T | undefined {
+  return predicate ? list.find(predicate) : list[0]
+}
+
+/** 取满足条件的最后一个元素（省略 predicate 时取末个），不存在返回 undefined */
+export function lastOrDefault<T>(list: T[], predicate?: (item: T) => boolean): T | undefined {
+  if (!predicate) return list[list.length - 1]
+  for (let i = list.length - 1; i >= 0; i--) {
+    const item = list[i]!
+    if (predicate(item)) return item
+  }
+  return undefined
+}
+
+/** 列表是否包含目标集合中的任意元素 */
+export function containsAny<T>(list: T[], values: T[]): boolean {
+  const set = new Set(list)
+  return values.some((item) => set.has(item))
+}
+
+/** 数组转 Map：keyValue 返回 [key, value] 元组，返回空值时跳过该元素 */
+export function toMap<T, K, V>(
+  list: T[],
+  keyValue: (item: T) => [K, V] | null | undefined,
+): Map<K, V> {
+  const result = new Map<K, V>()
+  list.forEach((item) => {
+    const entry = keyValue(item)
+    if (entry) result.set(entry[0], entry[1])
+  })
+  return result
+}
+
+/** 将键数组与值数组按索引配对成对象，缺失的键补 undefined */
+export function zipMap<K extends string, V>(keys: K[], values: V[]): Record<K, V | undefined> {
+  const result = {} as Record<K, V | undefined>
+  keys.forEach((key, i) => {
+    result[key] = values[i]
+  })
+  return result
+}
+
+/** 在指定索引处插入元素，返回新数组（越界自动收敛到首/尾） */
+export function insert<T>(list: T[], index: number, item: T): T[] {
+  const i = Math.max(0, Math.min(index, list.length))
+  return [...list.slice(0, i), item, ...list.slice(i)]
 }

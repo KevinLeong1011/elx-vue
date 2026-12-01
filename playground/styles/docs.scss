@@ -716,6 +716,12 @@ body::-webkit-scrollbar-track {
   gap: 12px;
 }
 
+.demo-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .demo-pagination-data {
   font-size: 13px;
   color: var(--docs-text-secondary);

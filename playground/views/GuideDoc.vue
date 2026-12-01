@@ -6,7 +6,8 @@ const emit = defineEmits<{
 }>()
 
 const installCode = `pnpm add elx-vue
-# peerDependencies：vue ^3.3.0、element-plus ^2.4.0`
+# peerDependencies：vue ^3.3.0、element-plus ^2.4.0、axios ^1.6.0、vue-router >=4.1.0
+# 仅用扩展组件时无需 axios / vue-router，它们只服务于 core 的 request 与 router 模块`
 
 const globalCode = `import { createApp } from 'vue'
 import ElementPlus from 'element-plus'
@@ -18,14 +19,17 @@ import App from './App.vue'
 const app = createApp(App)
 
 app.use(ElementPlus)
-app.use(ElxVue)
+app.use(ElxVue) // 同时全局注册扩展组件与 v-tour 指令
 app.mount('#app')`
 
-const partialCode = `import { ElxConfirmButton, ElxPagination } from 'elx-vue'
+const partialCode = `import { ElxConfirmButton, ElxPagination, ElxTourDirective } from 'elx-vue'
 import 'elx-vue/style.css'
 
 // 在组件内直接使用，或通过 withInstall 单独注册
-app.use(ElxConfirmButton)`
+app.use(ElxConfirmButton)
+
+// v-tour 指令经 withInstallDirective 包装，同样支持单独注册
+app.use(ElxTourDirective)`
 </script>
 
 <template>
@@ -94,6 +98,42 @@ app.use(ElxConfirmButton)`
           点击文本原位切换编辑器，内置淡入淡出 / 缩放 / 滑动 / 翻转四种切换动画与保存高亮、校验抖动反馈，支持异步提交校验。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'json')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
+            <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
+          </svg>
+          ElxJson JSON 输入
+        </span>
+        <p class="overview-card__desc">
+          绑定值始终是解析后的 JSON 结果：非法输入不污染数据并给出错误提示，支持失焦/实时校验与一键格式化。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'json-table')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 9h18M9 9v11" />
+          </svg>
+          ElxJsonTable JSON 表格
+        </span>
+        <p class="overview-card__desc">
+          把后端返回的多条 JSON 记录渲染成表格：列定义用可序列化的纯 JSON schema 描述，不传时从数据 key 并集自动推断列并按首个非空值识别布尔/数字/日期类型，其余属性透传 el-table。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'flag-enum-select')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21V4.5A1.5 1.5 0 0 1 5.56 3L12 4.5 18.44 3A1.5 1.5 0 0 1 20 4.5V14" />
+            <path d="M8 8.5v4M12 9.5v4M16 10.5v4" />
+          </svg>
+          ElxFlagEnumSelect 标志枚举选择
+        </span>
+        <p class="overview-card__desc">
+          把位标志枚举字段变成多选下拉：勾选按位或合并、回填按位与拆解，v-model 绑定的始终是那个整数，支持 labels 自动生成 2 的幂或直传数据字典选项。
+        </p>
+      </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'history-item')">
         <span class="overview-card__name">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -130,6 +170,18 @@ app.use(ElxConfirmButton)`
         </span>
         <p class="overview-card__desc">
           把 Vue 3 移除的过滤器带回模板：内置 16 个常用管道，支持表达式与链式组合、自定义注册，applyPipe 可在组件外复用。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'pivot')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18M3 15h18M9 3v18" />
+          </svg>
+          ElxPivot 数据透视
+        </span>
+        <p class="overview-card__desc">
+          把分组聚合的统计明细行按声明的层级折叠成可展开的合计树：上级自动累加子树数值，底层 el-table-v2 虚拟滚动，只记折叠偏好、刷新数据不丢展开状态，还支持按分组层级染行色。
         </p>
       </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'form')">
@@ -171,6 +223,19 @@ useForm 把 CRUD 页面的显隐、模式、表单数据与提交状态收拢为
           基于原生 CSS Grid 的二维布局：子项可同时跨行跨列合并，cols 支持 1fr 2fr auto 等轨道模板，附带 sm / md / lg 断点与 dense 自动回填。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'divide-group')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="6" width="6" height="12" rx="1" />
+            <rect x="15" y="6" width="6" height="12" rx="1" />
+            <path d="M12 4v16" />
+          </svg>
+          ElxDivideGroup 分隔线组
+        </span>
+        <p class="overview-card__desc">
+          自动在相邻子项之间插入 ElDivider：横排得竖线、纵排得横线，线条拉满行高/行宽，粗细间距线型颜色可调，子项增减时分隔线自动跟随。
+        </p>
+      </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'table')">
         <span class="overview-card__name">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -181,6 +246,56 @@ useForm 把 CRUD 页面的显隐、模式、表单数据与提交状态收拢为
         </span>
         <p class="overview-card__desc">
           ElTable / ElTableColumn 的透明扩展：列上新增 pipe 属性复用管道注册表，内置工具栏支持关键词搜索、列配置与查询收藏，快捷查询组件经 toolbar 插槽直接摆在工具栏，高级查询以插槽在弹窗中开放自定义表单，属性、插槽与实例方法全部保留。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'tour')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21l4.5-1.5L12 21l4.5-1.5L21 21V4.5a1.5 1.5 0 0 0-1-1.41L12 1 4 3.09A1.5 1.5 0 0 0 3 4.5z" />
+            <path d="M8 3v7M16 3v7" />
+          </svg>
+          ElxTour 自动引导
+        </span>
+        <p class="overview-card__desc">
+          基于 ElTour + v-tour 指令的新手引导：元素用带命名空间的指令自证身份，步骤由注册表自动推导，无需声明 ref 与 steps 数组；目标后挂载、卸载、切换可见性都能自动跟随，富内容按 key 走具名插槽。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'side-toolbar')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M16 4v16" />
+            <path d="M19.5 9.5v.01M19.5 13v.01" />
+          </svg>
+          ElxSideToolbar 侧边工具栏
+        </span>
+        <p class="overview-card__desc">
+          固定在视口边缘的浮动工具栏：可配置默认停靠边缘与纵向位置，拖动手柄自由调整并自动钳制在视口内，支持 localStorage 记忆位置；闲置自动收缩到边缘仅露手柄，悬停或点击展开，内部内容完全由默认插槽自定义。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'progress')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="9" width="20" height="6" rx="3" />
+            <path d="M2 12h13" stroke-width="3" stroke-linecap="round" />
+            <path d="M2 12h8" stroke="#67c23a" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          ElxProgress 多段进度条
+        </span>
+        <p class="overview-card__desc">
+          双层设计：下方纯色总进度条展示整体完成量，上方条纹分段步骤条展示各阶段分布，步骤名自动悬浮在对应段上方；支持条纹流动动画表示正在执行。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'wizard')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 6h9l3 6-3 6H2z" />
+            <path d="M14 6h3l3 6-3 6h-3" />
+          </svg>
+          ElxWizard 向导
+        </span>
+        <p class="overview-card__desc">
+          分步向导：步骤条为矩形加右侧三角形箭头造型，步骤名直接置于矩形内，内置上一步/下一步按钮与步骤跳转，支持禁用步骤自动跳过及 footer 插槽完全自定义操作区。
         </p>
       </button>
     </div>

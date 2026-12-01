@@ -41,3 +41,39 @@
   min-width: 0;
   min-height: 0;
 }
+
+/*
+ * 响应式跨列：与 ElxGrid 一致走「行内变量 + 样式表媒体查询」级联，
+ * 未声明的上一级断点通过 var 回落继承，保证低一级断点一直沿用到高一级覆盖。
+ * 仅当子项显式声明了 sm / md / lg 时才启用，其他情况保留原行内 gridColumn 逻辑。
+ */
+.elx-grid-item.is-cols-responsive {
+  grid-column: var(--elx-grid-item-col, span 1);
+}
+
+@media (min-width: 768px) {
+  .elx-grid-item.is-cols-responsive {
+    grid-column: var(--elx-grid-item-col-sm, var(--elx-grid-item-col, span 1));
+  }
+}
+
+@media (min-width: 992px) {
+  .elx-grid-item.is-cols-responsive {
+    grid-column: var(
+      --elx-grid-item-col-md,
+      var(--elx-grid-item-col-sm, var(--elx-grid-item-col, span 1))
+    );
+  }
+}
+
+@media (min-width: 1200px) {
+  .elx-grid-item.is-cols-responsive {
+    grid-column: var(
+      --elx-grid-item-col-lg,
+      var(
+        --elx-grid-item-col-md,
+        var(--elx-grid-item-col-sm, var(--elx-grid-item-col, span 1))
+      )
+    );
+  }
+}

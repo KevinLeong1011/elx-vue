@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { filterRows, registerPipe } from 'elx-vue'
+import { filterRows, registerPipe, usePager } from 'elx-vue'
 import type { ElxTableInstance, TableColumnSetting, TableQueryState, TableSavedQuery } from 'elx-vue'
 import DemoBlock from '../components/DemoBlock.vue'
 import ApiTable from '../components/ApiTable.vue'
@@ -87,6 +87,16 @@ const savedQueries = ref<TableSavedQuery[]>([
   },
 ])
 
+// 分页集成演示：本地分页 staff 数据
+const pager = usePager({
+  pageSize: 3,
+  loader: (params) => {
+    const { page, pageSize } = params
+    const start = (page - 1) * pageSize
+    return { total: staff.length, rows: staff.slice(start, start + pageSize) }
+  },
+})
+
 // 服务端模式演示：remote 下不再本地过滤，query 事件驱动请求
 const remoteData = ref([...staff])
 const remoteLoading = ref(false)
@@ -99,6 +109,22 @@ function onRemoteQuery(query: TableQueryState) {
     remoteData.value = filterRows(staff, query, ['name', 'dept', 'city', 'phone'])
     remoteLoading.value = false
   }, 400)
+}
+
+// 选中行 v-model 演示：selectedKeys 与 selectedRows 同时绑定，两者保持同步
+const staffWithId = staff.map((item, index) => ({ id: index + 1, ...item }))
+const selectedKeys = ref<(string | number)[]>([])
+const selectedRows = ref<any[]>([])
+
+function selectFirstTwoByIds() {
+  const firstTwo = staffWithId.slice(0, 2)
+  selectedKeys.value = firstTwo.map((r) => r.id)
+  selectedRows.value = [...firstTwo]
+}
+
+function clearByIds() {
+  selectedKeys.value = []
+  selectedRows.value = []
 }
 
 const basicCode = `<script setup lang="ts">
@@ -185,6 +211,44 @@ function selectFirstTwo() {
     <ElxTableColumn prop="name" label="姓名" />
     <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
   </ElxTable>
+</template>`
+
+const selectionCode = `<script setup lang="ts">
+import { ref } from 'vue'
+
+const staff = [
+  { id: 1, name: '张三', dept: '研发部', salary: 12345.6 },
+  { id: 2, name: '李四', dept: '研发部', salary: 9800 },
+  { id: 3, name: '王五', dept: '测试部', salary: 15600.25 },
+]
+// 两个 v-model 可同时绑定，勾选时保持同步
+const selectedKeys = ref<(string | number)[]>([])
+const selectedRows = ref<any[]>([])
+
+function selectFirstTwo() {
+  // 外部驱动：直接写入 key 或行对象即可反向勾选表格
+  selectedKeys.value = staff.slice(0, 2).map((r) => r.id)
+  selectedRows.value = [...staff.slice(0, 2)]
+}
+<\/script>
+
+<template>
+  <ElButton size="small" @click="selectFirstTwo">选中前两行</ElButton>
+  <ElButton size="small" @click="selectedKeys = []; selectedRows = []">清空选择</ElButton>
+
+  <ElxTable
+    :data="staff"
+    row-key="id"
+    v-model:selected-keys="selectedKeys"
+    v-model:selected-rows="selectedRows"
+  >
+    <ElxTableColumn prop="name" label="姓名" />
+    <ElxTableColumn prop="dept" label="部门" />
+    <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+  </ElxTable>
+
+  <p>选中 keys：{{ selectedKeys.join('、') || '无' }}</p>
+  <p>选中行姓名：{{ selectedRows.map((r) => r.name).join('、') || '无' }}</p>
 </template>`
 
 const toolbarCode = `<ElxTable :data="staff" searchable>
@@ -287,6 +351,34 @@ const savedQueries = ref<TableSavedQuery[]>([
   </ElxTable>
 </template>`
 
+const paginationCode = `<script setup lang="ts">
+import { usePager } from 'elx-vue'
+
+const pager = usePager({
+  pageSize: 3,
+  loader: async (params) => {
+    // params 自动包含 page / pageSize 及业务参数
+    const res = await api.getStaff(params)
+    return { total: res.total, rows: res.list }
+  },
+})
+<\/script>
+
+<template>
+  <ElxTable
+    :data="pager.data"
+    :pager="pager"
+    :pagination-props="{ layout: 'total, sizes, prev, pager, next', background: true, pageSizes: [3, 5, 10] }"
+  >
+    <ElxTableColumn prop="name" label="姓名" />
+    <ElxTableColumn prop="dept" label="部门" />
+    <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+    <template #pagination-data="{ start, end, total }">
+      第 {{ start }}-{{ end }} 条 / 共 {{ total }} 条
+    </template>
+  </ElxTable>
+</template>`
+
 const remoteCode = `<script setup lang="ts">
 import { ref } from 'vue'
 import type { TableQueryState } from 'elx-vue'
@@ -374,17 +466,24 @@ const tableAttrRows = [
   { name: 'remote', desc: '服务端模式：不再本地过滤，查询变化经 query 事件抛出', type: 'boolean', default: 'false' },
   { name: 'v-model:query', desc: '查询参数 Record；本地按 keyword / logic / `字段__操作符` 过滤，服务端可任意扩展', type: 'TableQueryState', default: '—' },
   { name: 'v-model:saved-queries', desc: '保存的查询列表；传入（含空数组）即显示查询收藏入口', type: 'TableSavedQuery[]', default: '—' },
+  { name: 'pager', desc: '分页对象（usePager 返回），传入即自动在表格底部渲染 ElxPagination', type: 'Pager', default: '—' },
+  { name: 'pagination-props', desc: '透传给 ElPagination 的属性（layout / background / page-sizes 等）', type: 'Record<string, any>', default: '—' },
+  { name: 'v-model:selected-keys', desc: '当前选中行的 key 数组（需配合 row-key）；绑定后若未手写 selection 列会自动注入选择列', type: '(string / number)[]', default: '—' },
+  { name: 'v-model:selected-rows', desc: '当前选中的行对象数组；绑定后优先驱动选中态，同样会触发选择列自动注入', type: 'any[]', default: '—' },
 ]
 
 const tableEventRows = [
   { name: 'query', desc: '查询参数变化（300ms 防抖），服务端模式下据此请求数据', params: '(query: TableQueryState)' },
   { name: 'column-change', desc: '列配置变化（显隐 / 排序 / 固定）', params: '(columns: TableColumnSetting[])' },
+  { name: 'selection-change', desc: '选中行变化时触发', params: '(rows: any[])' },
   { name: 'update:query / update:saved-queries', desc: 'v-model 更新事件', params: '—' },
+  { name: 'update:selectedKeys / update:selectedRows', desc: '选中行 v-model 更新事件', params: '(keys) / (rows)' },
 ]
 
 const tableSlotRows = [
   { name: 'toolbar', desc: '工具栏左侧区域：快捷查询组件（下拉 / 日期区间等）直接摆在这里，经 setQuery 写回查询参数', params: '{ query, setQuery }' },
   { name: 'advanced-search', desc: '高级查询弹窗内容：点「高级查询」按钮弹出 ElDialog 承载自定义表单；提供插槽即显示按钮与工具栏', params: '{ query, fields, setQuery, close }' },
+  { name: 'pagination-data', desc: '分页器旁的条目范围信息（透传 ElxPagination render-data 插槽）', params: '{ currentPage, pageSize, total, pageCount, start, end }' },
   { name: 'default / append / empty', desc: '列定义与 ElTable 原版插槽', params: '—' },
 ]
 
@@ -503,6 +602,31 @@ const typeRows = [
       </ElxTable>
     </DemoBlock>
 
+    <h2>选中行双向绑定</h2>
+    <DemoBlock
+      title="选中行双向绑定（v-model:selectedKeys / v-model:selectedRows）"
+      description="绑定 <code>v-model:selectedKeys</code> 或 <code>v-model:selectedRows</code> 并设置 <code>row-key</code> 后，无需手写 <code>selection</code> 列，组件会自动注入选择列（若已手写则不重复添加）。selectedKeys 承载选中行的 key 数组，selectedRows 承载完整行对象数组，两者实时同步；反向写入即可驱动表格勾选（<code>selectedRows</code> 优先）。"
+      :code="selectionCode"
+    >
+      <div class="table-demo-actions">
+        <ElButton size="small" @click="selectFirstTwoByIds">选中前两行</ElButton>
+        <ElButton size="small" @click="clearByIds">清空选择</ElButton>
+        <span class="table-demo-tip">已选 {{ selectedRows.length }} 行</span>
+      </div>
+      <ElxTable
+        :data="staffWithId"
+        row-key="id"
+        v-model:selected-keys="selectedKeys"
+        v-model:selected-rows="selectedRows"
+      >
+        <ElxTableColumn prop="name" label="姓名" />
+        <ElxTableColumn prop="dept" label="部门" />
+        <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+      </ElxTable>
+      <p class="table-demo-tip">选中 keys：{{ selectedKeys.join('、') || '无' }}</p>
+      <p class="table-demo-tip">选中行姓名：{{ selectedRows.map((r) => r.name).join('、') || '无' }}</p>
+    </DemoBlock>
+
     <h2>工具栏、搜索与快捷查询</h2>
     <DemoBlock
       title="工具栏、搜索与快捷查询"
@@ -579,6 +703,27 @@ const typeRows = [
         <ElxTableColumn prop="dept" label="部门" />
         <ElxTableColumn prop="city" label="城市" pipe="default:—" />
         <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+      </ElxTable>
+    </DemoBlock>
+
+    <h2>内嵌分页</h2>
+    <DemoBlock
+      title="内嵌分页"
+      description="传入 <code>:pager</code>（由 <code>usePager</code> 创建）即可在表格底部自动渲染分页器；<code>:pagination-props</code> 透传 ElPagination 属性（layout / background / page-sizes 等）；<code>pagination-data</code> 插槽展示当前页条目范围。"
+      :code="paginationCode"
+    >
+      <ElxTable
+        :data="pager.data"
+        :pager="pager"
+        :pagination-props="{ layout: 'total, sizes, prev, pager, next', background: true, pageSizes: [3, 5, 10] }"
+      >
+        <ElxTableColumn prop="name" label="姓名" />
+        <ElxTableColumn prop="dept" label="部门" />
+        <ElxTableColumn prop="city" label="城市" pipe="default:—" />
+        <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+        <template #pagination-data="{ start, end, total }">
+          第 {{ start }}-{{ end }} 条 / 共 {{ total }} 条
+        </template>
       </ElxTable>
     </DemoBlock>
 

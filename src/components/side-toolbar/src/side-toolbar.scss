@@ -1,0 +1,150 @@
+.elx-side-toolbar {
+  position: fixed;
+  z-index: 2000;
+  width: max-content;
+  /* 收缩动画期间根节点裁剪溢出，隐藏滑向视口外的面板 */
+  overflow: visible;
+
+  &.is-centered {
+    transform: translateY(-50%);
+  }
+
+  &.is-dragging {
+    .elx-side-toolbar__grip {
+      cursor: grabbing;
+
+      svg {
+        color: var(--el-color-primary);
+      }
+    }
+
+    .elx-side-toolbar__panel {
+      box-shadow: var(--el-box-shadow);
+      cursor: grabbing;
+    }
+  }
+}
+
+.elx-side-toolbar__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  background: var(--el-bg-color-overlay);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  box-shadow: var(--el-box-shadow-light);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.elx-side-toolbar__grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border-radius: 4px;
+
+  svg {
+    width: 14px;
+    height: 9px;
+    color: var(--el-text-color-placeholder);
+    fill: currentColor;
+    transition: color 0.2s ease;
+  }
+
+  &:hover svg {
+    color: var(--el-text-color-secondary);
+  }
+}
+
+.elx-side-toolbar__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+/* 自动隐藏收缩态：面板滑向边缘，仅露出约一个手柄宽的条 */
+.elx-side-toolbar.is-collapsed {
+  &.is-side-right .elx-side-toolbar__panel {
+    transform: translateX(calc(100% - 18px));
+  }
+
+  &.is-side-left .elx-side-toolbar__panel {
+    transform: translateX(calc(-100% + 18px));
+  }
+
+  .elx-side-toolbar__body,
+  .elx-side-toolbar__grip {
+    pointer-events: none;
+  }
+}
+
+/* 边缘展开手柄：叠在收缩后露出的面板条上 */
+.elx-side-toolbar__handle {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--el-bg-color-overlay);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  box-shadow: var(--el-box-shadow-light);
+  transform: translateY(-50%);
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    color: var(--el-text-color-secondary);
+    transition: transform 0.3s ease;
+  }
+
+  &:hover svg {
+    color: var(--el-color-primary);
+  }
+}
+
+.elx-side-toolbar.is-side-right .elx-side-toolbar__handle {
+  left: -8px;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+}
+
+.elx-side-toolbar.is-side-left .elx-side-toolbar__handle {
+  right: -8px;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+
+/* 展开时手柄淡出，避免遮挡内容 */
+.elx-side-toolbar:not(.is-collapsed) .elx-side-toolbar__handle {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* 浮动（已拖动）后四边等距圆角卡片，不再贴边 */
+.elx-side-toolbar.is-float .elx-side-toolbar__panel {
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elx-side-toolbar__panel,
+  .elx-side-toolbar__handle,
+  .elx-side-toolbar__handle svg,
+  .elx-side-toolbar__grip svg {
+    transition: none;
+  }
+}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ElRadioButton, ElRadioGroup, ElTag } from 'element-plus'
-import type { CalendarEffect, CalendarMonthInfo } from 'elx-vue'
+import { ElRadioButton, ElRadioGroup, ElSwitch, ElTag } from 'element-plus'
+import type { CalendarEffect, CalendarHoliday, CalendarMonthInfo } from 'elx-vue'
 import DemoBlock from '../components/DemoBlock.vue'
 import ApiTable from '../components/ApiTable.vue'
 import type { ApiColumn } from '../components/ApiTable.vue'
@@ -68,6 +68,18 @@ for (const [offset, event] of eventSeed) {
   events[key].push(event)
 }
 
+/** 固定日期的日程，供与法定节假日共存的示例使用 */
+const fixedEventSeed: Array<[Date, CalendarEvent]> = [
+  [new Date(2026, 9, 1), { label: '假期值班', type: 'danger' }],
+  [new Date(2026, 9, 8), { label: '节后复盘', type: 'info' }],
+]
+
+for (const [day, event] of fixedEventSeed) {
+  const key = dateKey(day)
+  if (!events[key]) events[key] = []
+  events[key].push(event)
+}
+
 const eventDate = ref(new Date())
 
 const eventTypeMeta: Record<EventType, { label: string; color: string }> = {
@@ -108,6 +120,56 @@ function countMonthEvents(year: number, month: number) {
     return y === year && m === month
   }).length
 }
+
+/* ---------- 法定节假日 ---------- */
+
+/**
+ * 示例数据：组件只定义结构，具体放假 / 补班安排由调用方提供
+ * （通常是后端下发的国务院放假安排表），type 缺省为 holiday，
+ * 'workday' 表示周末调休上班。
+ */
+const sampleHolidays: CalendarHoliday[] = [
+  { date: '2026-01-01', name: '元旦' },
+  { date: '2026-02-15', name: '除夕' },
+  { date: '2026-02-16', name: '春节' },
+  { date: '2026-02-17', name: '春节' },
+  { date: '2026-02-18', name: '春节' },
+  { date: '2026-02-19', name: '春节' },
+  { date: '2026-02-20', name: '春节' },
+  { date: '2026-02-21', name: '春节' },
+  { date: '2026-02-14', type: 'workday' },
+  { date: '2026-02-28', type: 'workday' },
+  { date: '2026-04-04', name: '清明' },
+  { date: '2026-04-05', name: '清明' },
+  { date: '2026-04-06', name: '清明' },
+  { date: '2026-05-01', name: '劳动节' },
+  { date: '2026-05-02' },
+  { date: '2026-05-03' },
+  { date: '2026-05-04' },
+  { date: '2026-05-05' },
+  { date: '2026-04-26', type: 'workday' },
+  { date: '2026-05-09', type: 'workday' },
+  { date: '2026-06-19', name: '端午' },
+  { date: '2026-06-20' },
+  { date: '2026-06-21' },
+  { date: '2026-09-25', name: '中秋' },
+  { date: '2026-10-01', name: '国庆节' },
+  { date: '2026-10-02' },
+  { date: '2026-10-03' },
+  { date: '2026-10-04' },
+  { date: '2026-10-05' },
+  { date: '2026-10-06' },
+  { date: '2026-10-07' },
+  { date: '2026-10-10', type: 'workday' },
+  { date: '2027-01-01', name: '元旦' },
+]
+
+/** 默认定位到国庆所在月份，便于直接看到效果 */
+const holidayDate = ref(new Date(2026, 9, 1))
+const showHolidays = ref(true)
+
+/** 与自定义日程共用的演示日期，定位到国庆月以同时展示两类标记 */
+const mixDate = ref(new Date(2026, 9, 1))
 
 /* ---------- 示例源码 ---------- */
 
@@ -237,6 +299,41 @@ const headerCode = `<template>
   </ElxCalendar>
 </template>`
 
+const holidayCode = `<template>
+  <ElxCalendar v-model="date" :holidays="holidays" />
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import type { CalendarHoliday } from 'elx-vue'
+
+// 示例结构，真实数据请接入节假日接口
+const holidays: CalendarHoliday[] = [
+  { date: '2026-10-01', name: '国庆节' },
+  { date: '2026-10-02' },
+  { date: '2026-10-10', type: 'workday' },
+]
+
+const date = ref(new Date(2026, 9, 1))
+<\/script>`
+
+const mixCode = `<template>
+  <ElxCalendar v-model="date" :holidays="holidays" :cell-height="84">
+    <template #date-cell="cell">
+      <span
+        v-if="cell.holidayLabel"
+        class="elx-calendar__holiday"
+        :class="cell.isMakeupWorkday ? 'is-shift' : 'is-off'"
+      >
+        {{ cell.holidayLabel }}
+      </span>
+      <span v-for="event in eventsOf(cell.date)" :key="event.label" class="schedule-item">
+        {{ event.label }}
+      </span>
+    </template>
+  </ElxCalendar>
+</template>`
+
 /* ---------- API 表 ---------- */
 
 const attrColumns: ApiColumn[] = [
@@ -252,6 +349,8 @@ const attrRows = [
   { name: 'first-day-of-week', desc: '每周起始日，1 为周一、7 为周日', type: 'number', default: '1' },
   { name: 'effect', desc: '月份切换动画，slide 按翻页方向滑动', type: "'slide' | 'fade' | 'none'", default: "'slide'" },
   { name: 'cell-height', desc: '单元格高度，主区域总高度恒为其 6 倍', type: 'number / string', default: '76px（移动端 60px）' },
+  { name: 'holidays', desc: '法定节假日数据，具体节日安排由调用方提供', type: 'CalendarHoliday[]', default: '—' },
+  { name: 'show-holidays', desc: '是否展示内置节假日标记，关闭后仍可通过 date-cell 插槽自行渲染', type: 'boolean', default: 'true' },
 ]
 
 const eventColumns: ApiColumn[] = [
@@ -273,7 +372,20 @@ const slotColumns: ApiColumn[] = [
 
 const slotRows = [
   { name: 'header', desc: '自定义头部标题区域，右侧导航控件保留', params: '{ year: number, month: number, title: string }' },
-  { name: 'date-cell', desc: '自定义单元格内容，渲染在日期数下方', params: 'CalendarCell' },
+  { name: 'date-cell', desc: '自定义单元格内容，渲染在日期数下方；缺省内容展示节假日名称，提供插槽后需自行输出 cell.holidayLabel', params: 'CalendarCell' },
+]
+
+const holidayColumns: ApiColumn[] = [
+  { key: 'name', label: '字段', width: '200px' },
+  { key: 'desc', label: '说明' },
+  { key: 'type', label: '类型', code: true, width: '200px' },
+  { key: 'default', label: '默认值', code: true, width: '120px' },
+]
+
+const holidayRows = [
+  { name: 'date', desc: '节日日期，支持「2026-10-01」字符串（也接受 . / 分隔与紧凑写法）或 Date 对象，非法条目自动忽略', type: 'string / Date', default: '—' },
+  { name: 'name', desc: '节日名称，缺省按类型显示「休」/「班」', type: 'string', default: '—' },
+  { name: 'type', desc: "'holiday' 法定放假、'workday' 调休补班（周末上班）", type: "'holiday' | 'workday'", default: "'holiday'" },
 ]
 
 const cellColumns: ApiColumn[] = [
@@ -288,7 +400,12 @@ const cellRows = [
   { name: 'type', desc: '所属月份：上月补位 / 当月 / 下月补位', type: "'prev-month' | 'current-month' | 'next-month'" },
   { name: 'isToday', desc: '是否为今天', type: 'boolean' },
   { name: 'isSelected', desc: '是否为当前选中日期', type: 'boolean' },
-  { name: 'isWeekend', desc: '是否为周末', type: 'boolean' },
+  { name: 'isWeekend', desc: '是否为自然周末（周六 / 周日），调休补班日仍为 true', type: 'boolean' },
+  { name: 'isRestDay', desc: '是否为休息日：自然周末或法定放假，且未被调休补班占用', type: 'boolean' },
+  { name: 'isHoliday', desc: '是否为法定节假日放假日', type: 'boolean' },
+  { name: 'isMakeupWorkday', desc: '是否为调休补班日', type: 'boolean' },
+  { name: 'holidayName', desc: '原始节日名称，未提供 name 时为 undefined', type: 'string' },
+  { name: 'holidayLabel', desc: '展示文案，无名称时回退为「休」/「班」', type: 'string' },
   { name: 'isDisabled', desc: '是否禁用（range 之外）', type: 'boolean' },
   { name: 'isInRange', desc: '是否落在 range 范围内', type: 'boolean' },
 ]
@@ -301,7 +418,7 @@ const cellRows = [
       替代原版 ElCalendar：主区域固定渲染 6 行 42 格，高度恒定，切换月份不再因周行数变化而跳变；
       翻页自带方向感知的滑动过渡，头部标题同步轻滑动。保留 <code>v-model</code>、<code>range</code>、
       周起始日与 <code>date-cell</code> / <code>header</code> 插槽等核心用法，
-      并新增年/月快速跳转、回到今天、键盘导航（方向键按天、PageUp / PageDown 按月）。
+      并新增年/月快速跳转、回到今天、键盘导航（方向键按天、PageUp / PageDown 按月）与法定节假日标记。
     </p>
 
     <h2>基础用法</h2>
@@ -363,6 +480,52 @@ const cellRows = [
       </div>
     </DemoBlock>
 
+    <h2>法定节假日</h2>
+    <DemoBlock
+      title="法定节假日"
+      description="<code>holidays</code> 接收调用方提供的节日数据（结构见下方 CalendarHoliday），组件内部按日期查表渲染：放假日的日期数转为红色并展示节日名（无名称时显示「休」），<code>type=&quot;workday&quot;</code> 的调休补班日则显示蓝色「班」并按工作日配色。下例为 2026 年示例数据，已定位到国庆月份，注意 10/10（周六）为补班。"
+      :code="holidayCode"
+    >
+      <div class="demo-row">
+        <span class="demo-calendar__switch">
+          展示节假日标记
+          <ElSwitch v-model="showHolidays" />
+        </span>
+        <span class="demo-calendar__legend">
+          <span class="elx-calendar__holiday is-off">休</span>
+          <span class="elx-calendar__holiday is-shift">班</span>
+        </span>
+      </div>
+      <ElxCalendar v-model="holidayDate" :holidays="sampleHolidays" :show-holidays="showHolidays" />
+    </DemoBlock>
+
+    <h2>节假日与自定义日程共存</h2>
+    <DemoBlock
+      title="节假日与自定义日程共存"
+      description="提供 <code>date-cell</code> 插槽后会接管单元格默认内容，节假日信息仍通过作用域参数 <code>isHoliday</code>、<code>isMakeupWorkday</code>、<code>holidayLabel</code> 透传，可按下例自行拼到日程上方（直接复用 <code>elx-calendar__holiday</code> 样式类）。"
+      :code="mixCode"
+    >
+      <ElxCalendar v-model="mixDate" :holidays="sampleHolidays" :cell-height="84">
+        <template #date-cell="cell">
+          <span
+            v-if="cell.holidayLabel"
+            class="elx-calendar__holiday"
+            :class="cell.isMakeupWorkday ? 'is-shift' : 'is-off'"
+          >
+            {{ cell.holidayLabel }}
+          </span>
+          <span
+            v-for="event in eventsOf(cell.date)"
+            :key="event.label"
+            class="demo-calendar__event"
+            :style="{ '--dot-color': eventTypeMeta[event.type].color }"
+          >
+            {{ event.label }}
+          </span>
+        </template>
+      </ElxCalendar>
+    </DemoBlock>
+
     <h2>周起始日</h2>
     <DemoBlock
       title="周起始日"
@@ -417,6 +580,9 @@ const cellRows = [
     <h3>Slots</h3>
     <ApiTable :columns="slotColumns" :rows="slotRows" />
 
+    <h3>CalendarHoliday</h3>
+    <ApiTable :columns="holidayColumns" :rows="holidayRows" />
+
     <h3>CalendarCell</h3>
     <ApiTable :columns="cellColumns" :rows="cellRows" />
   </div>
@@ -464,5 +630,13 @@ const cellRows = [
   margin-right: 8px;
   font-size: 16px;
   font-weight: 600;
+}
+
+.demo-calendar__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
 }
 </style>

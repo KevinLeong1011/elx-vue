@@ -26,11 +26,12 @@ export default defineConfig({
       formats: ['es', 'umd'],
     },
     rollupOptions: {
-      external: ['vue', 'element-plus', 'axios'],
+      external: ['vue', 'vue-router', 'element-plus', 'axios'],
       output: {
         exports: 'named',
         globals: {
           vue: 'Vue',
+          'vue-router': 'VueRouter',
           'element-plus': 'ElementPlus',
           axios: 'axios',
         },

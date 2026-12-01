@@ -1,0 +1,101 @@
+.elx-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+
+  // ---------- 步骤名标签行 ----------
+  &__labels {
+    position: relative;
+    overflow: visible;
+    line-height: 20px;
+  }
+
+  &__label {
+    position: absolute;
+    top: 0;
+    font-size: 11px;
+    color: var(--el-text-color-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 1px;
+    max-width: 100%;
+    user-select: none;
+  }
+
+  // ---------- 步骤条（条纹分段） ----------
+  &__step-track {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  &__step-seg {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: left, width;
+
+    &.is-animated {
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-image: repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.28) 0px,
+          rgba(255, 255, 255, 0.28) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+        background-size: 17px 17px;
+        animation: elx-progress-stripes 0.75s linear infinite;
+      }
+    }
+  }
+
+  // ---------- 总进度条（纯色） ----------
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__total-track {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &__total-fill {
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: width;
+  }
+
+  &__text {
+    flex-shrink: 0;
+    min-width: 36px;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--el-text-color-regular);
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+@keyframes elx-progress-stripes {
+  from { background-position: 0 0; }
+  to   { background-position: 17px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elx-progress__step-seg.is-animated::after {
+    animation: none;
+  }
+}

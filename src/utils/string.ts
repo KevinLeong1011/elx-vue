@@ -87,3 +87,34 @@ export function template(text: string, data: Record<string, unknown>): string {
     return value == null ? raw : String(value)
   })
 }
+
+/** 字符串是否为整数（允许前导负号） */
+export function isInteger(text: string): boolean {
+  return /^-?\d+$/.test(text)
+}
+
+/** 字符串是否为数值（允许小数，不含科学计数法） */
+export function isNumeric(text: string): boolean {
+  return /^-?\d+(\.\d+)?$/.test(text)
+}
+
+/** 去除首部字符：未传 chars 等同 trimStart，传入时剥离所有出现在字符集中的首字符 */
+export function stripStart(text: string, chars?: string): string {
+  if (!chars) return text.trimStart()
+  let i = 0
+  while (i < text.length && chars.includes(text[i])) i++
+  return text.slice(i)
+}
+
+/** 去除尾部字符：未传 chars 等同 trimEnd，传入时剥离所有出现在字符集中的尾字符 */
+export function stripEnd(text: string, chars?: string): string {
+  if (!chars) return text.trimEnd()
+  let i = text.length
+  while (i > 0 && chars.includes(text[i - 1])) i--
+  return text.slice(0, i)
+}
+
+/** 去除两端字符：未传 chars 等同 trim，传入时剥离所有出现在字符集中的首尾字符 */
+export function strip(text: string, chars?: string): string {
+  return stripEnd(stripStart(text, chars), chars)
+}

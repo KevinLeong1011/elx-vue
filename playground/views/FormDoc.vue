@@ -54,6 +54,54 @@ const form = useForm({
 })
 <\/script>`
 
+/* ---------- 网格布局 ---------- */
+
+const gridForm = useForm({
+  data: { name: '', department: '', email: '', phone: '', address: '' },
+  rules: {
+    name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+    department: [{ required: true, message: '请选择部门', trigger: 'change' }],
+    email: [{ required: true, message: '请输入邮箱', trigger: 'blur' }],
+  },
+  saver: async () => {
+    await delay(300)
+  },
+  onSuccess: () => ElMessage.success('提交成功'),
+})
+
+const gridCode = `<template>
+  <!-- cols 启用内置 ElxGrid，字段项用 ElxFormItem + col-span 声明占几列 -->
+  <ElxForm :form="form" :cols="12" :gap="16" label-position="top">
+    <ElxFormItem label="姓名" prop="name" :col-span="6" :sm="12" :md="6">
+      <ElInput v-model="form.data.name" placeholder="请输入姓名" />
+    </ElxFormItem>
+    <ElxFormItem label="部门" prop="department" :col-span="6" :sm="12" :md="6">
+      <ElSelect v-model="form.data.department" placeholder="请选择部门" style="width: 100%">
+        <ElOption v-for="d in departments" :key="d" :label="d" :value="d" />
+      </ElSelect>
+    </ElxFormItem>
+    <ElxFormItem label="邮箱" prop="email" :col-span="6">
+      <ElInput v-model="form.data.email" placeholder="name@example.com" />
+    </ElxFormItem>
+    <ElxFormItem label="手机号" prop="phone" :col-span="6">
+      <ElInput v-model="form.data.phone" placeholder="请输入手机号" />
+    </ElxFormItem>
+    <!-- 长文本单独占一整行 -->
+    <ElxFormItem label="备注" prop="address" :col-span="12">
+      <ElInput v-model="form.data.address" type="textarea" :rows="2" />
+    </ElxFormItem>
+  </ElxForm>
+</template>
+
+<script setup lang="ts">
+import { useForm } from 'elx-vue'
+
+const form = useForm({
+  data: { name: '', department: '', email: '', phone: '', address: '' },
+  saver: (data) => api.save(data),
+})
+<\/script>`
+
 /* ---------- CRUD 完整示例 ---------- */
 
 interface Member {
@@ -179,6 +227,26 @@ const attrRows = [
   { name: 'show-footer', desc: '是否显示底部操作区', type: 'boolean', default: 'true' },
   { name: 'submit-text', desc: '提交按钮文字', type: 'string', default: "'保存'" },
   { name: 'cancel-text', desc: '取消按钮文字', type: 'string', default: "'取消'" },
+  { name: 'cols', desc: '启用内置 ElxGrid 布局时的列数，未传则保持原生块级堆叠', type: 'number | string', default: '—' },
+  { name: 'gap', desc: '网格列间距，数字按 px 处理；行间距固定为 0', type: 'number | string', default: '16' },
+  { name: 'sm', desc: '≥768px 时覆盖 cols，与 ElxGrid 断点约定一致', type: 'number | string', default: '—' },
+  { name: 'md', desc: '≥992px 时覆盖 cols', type: 'number | string', default: '—' },
+  { name: 'lg', desc: '≥1200px 时覆盖 cols', type: 'number | string', default: '—' },
+]
+
+const itemAttrColumns: ApiColumn[] = [
+  { key: 'name', label: '属性名', width: '210px' },
+  { key: 'desc', label: '说明' },
+  { key: 'type', label: '类型', code: true, width: '150px' },
+  { key: 'default', label: '默认值', code: true, width: '110px' },
+]
+
+const itemAttrRows = [
+  { name: 'col-span', desc: '在 ElxGrid 中占几列，声明后字段项自动套一层 ElxGridItem', type: 'number', default: '—' },
+  { name: 'row-span', desc: '在 ElxGrid 中占几行', type: 'number', default: '—' },
+  { name: 'col-start / row-start', desc: '起始列 / 行（1 基），未设则按自动布局流放置', type: 'number', default: '—' },
+  { name: 'sm / md / lg', desc: '≥ 768 / 992 / 1200px 时覆盖 col-span，与 ElxGrid 断点约定一致', type: 'number', default: '—' },
+  { name: 'label / prop / rules …', desc: '其余属性透传给 ElFormItem（如 label、prop、required 等），插槽亦透传', type: '—', default: '—' },
 ]
 
 const slotColumns: ApiColumn[] = [
@@ -277,6 +345,33 @@ const formRows = [
       </div>
     </DemoBlock>
 
+    <h2>网格布局</h2>
+    <DemoBlock
+      title="内置 ElxGrid 双列 + 跨列"
+      description="传入 <code>cols</code> 后，默认插槽会被 <code>ElxGrid</code> 包裹；字段项使用 <code>ElxFormItem</code> 并声明 <code>col-span</code> 即可占多列，长文本单独占一整行。默认 <code>gap</code> 仅控制列间距（行间距固定 0），且容器统一 <code>align-items: start</code>，避免单字段报校验错误撑高同行其他项。未声明跨列属性的 <code>ElxFormItem</code> 会退化为纯 <code>ElFormItem</code>，不额外套 grid-item。"
+      :code="gridCode"
+    >
+      <ElxForm :form="gridForm" :cols="12" :gap="16">
+        <ElxFormItem label="姓名" prop="name" :col-span="6" :sm="12" :md="6">
+          <ElInput v-model="gridForm.data.name" placeholder="请输入姓名" />
+        </ElxFormItem>
+        <ElxFormItem label="部门" prop="department" :col-span="6" :sm="12" :md="6">
+          <ElSelect v-model="gridForm.data.department" placeholder="请选择部门" style="width: 100%">
+            <ElOption v-for="d in departments" :key="d" :label="d" :value="d" />
+          </ElSelect>
+        </ElxFormItem>
+        <ElxFormItem label="邮箱" prop="email" :col-span="6">
+          <ElInput v-model="gridForm.data.email" placeholder="name@example.com" />
+        </ElxFormItem>
+        <ElxFormItem label="手机号" prop="phone" :col-span="6">
+          <ElInput v-model="gridForm.data.phone" placeholder="请输入手机号" />
+        </ElxFormItem>
+        <ElxFormItem label="备注" prop="address" :col-span="12">
+          <ElInput v-model="gridForm.data.address" type="textarea" :rows="2" placeholder="可留空" />
+        </ElxFormItem>
+      </ElxForm>
+    </DemoBlock>
+
     <h2>CRUD 完整示例</h2>
     <DemoBlock
       title="对话框 + 表格 CRUD"
@@ -342,10 +437,18 @@ const formRows = [
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
     <p>
-      其余属性（如 <code>label-width</code>、<code>label-position</code>、
+      其余非布局属性（如 <code>label-width</code>、<code>label-position</code>、
       <code>size</code>、<code>inline</code> 等）透传给 <code>ElForm</code>，完整列表参见
       Element Plus Form 文档。校验规则默认取 <code>form.rules</code>，模板上显式传入
       <code>rules</code> 可覆盖。
+    </p>
+
+    <h3>ElxFormItem Attributes</h3>
+    <ApiTable :columns="itemAttrColumns" :rows="itemAttrRows" />
+    <p>
+      <code>ElxFormItem</code> 是 <code>ElFormItem</code> 的薄壳，仅在声明了 <code>col-span</code> /
+      <code>sm</code> 等网格属性时多套一层 <code>ElxGridItem</code>，其他情况直接渲染 <code>ElFormItem</code>；
+      可与原生 <code>ElFormItem</code> 混用。
     </p>
 
     <h3>Slots</h3>
