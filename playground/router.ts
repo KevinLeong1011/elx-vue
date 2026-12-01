@@ -26,7 +26,9 @@ import TableDoc from './views/TableDoc.vue'
 import TourDoc from './views/TourDoc.vue'
 import AnchorDoc from './views/AnchorDoc.vue'
 import SideToolbarDoc from './views/SideToolbarDoc.vue'
+import SplitPanelDoc from './views/SplitPanelDoc.vue'
 import PageHeaderDoc from './views/PageHeaderDoc.vue'
+import RouterMenuDoc from './views/RouterMenuDoc.vue'
 import ProgressDoc from './views/ProgressDoc.vue'
 import WizardDoc from './views/WizardDoc.vue'
 
@@ -204,11 +206,25 @@ export const pages: DocPage[] = [
     component: SideToolbarDoc,
   },
   {
+    id: 'split-panel',
+    group: '扩展组件',
+    name: 'SplitPanel',
+    subtitle: '分栏面板',
+    component: SplitPanelDoc,
+  },
+  {
     id: 'page-header',
     group: '扩展组件',
     name: 'PageHeader',
     subtitle: '页头',
     component: PageHeaderDoc,
+  },
+  {
+    id: 'router-menu',
+    group: '扩展组件',
+    name: 'RouterMenu',
+    subtitle: '路由菜单',
+    component: RouterMenuDoc,
   },
   {
     id: 'progress',

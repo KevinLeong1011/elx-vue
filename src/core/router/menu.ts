@@ -1,5 +1,5 @@
-import { computed } from 'vue'
-import type { ComputedRef } from 'vue'
+import { computed, toValue } from 'vue'
+import type { ComputedRef, MaybeRefOrGetter } from 'vue'
 import type { Router, RouteRecordRaw } from 'vue-router'
 import type { RouteMenuItem, RouteTabItem } from './types'
 
@@ -79,4 +79,53 @@ export function useRouteTabs(router: Router): ComputedRef<RouteTabItem[]> {
 /** 按层级展开成一级列表，用于高亮匹配等不关心嵌套的场景 */
 export function flattenMenuItems(items: readonly RouteMenuItem[]): RouteMenuItem[] {
   return items.flatMap((item) => [item, ...(item.children ? flattenMenuItems(item.children) : [])])
+}
+
+/** 去掉末斜杠，避免 /project/ 与 /project 判定不一致 */
+function normalizeMenuPath(path: string): string {
+  return path.replace(/\/+$/, '') || '/'
+}
+
+/**
+ * 当前路径对应应高亮的菜单 path：先取精确匹配，再退到最长前缀，
+ * 让 /project/1024 这类未进菜单的子路由仍归属它所在的菜单项。无命中返回 ''。
+ */
+export function matchMenuPath(
+  items: readonly RouteMenuItem[],
+  currentPath: string
+): string {
+  const current = normalizeMenuPath(currentPath)
+  const list = flattenMenuItems(items)
+  if (list.some((item) => normalizeMenuPath(item.path) === current)) return current
+
+  let best = ''
+  for (const item of list) {
+    const path = normalizeMenuPath(item.path)
+    if (!path || path === '/') continue
+    if (current.startsWith(`${path}/`) && path.length > best.length) best = path
+  }
+  return best
+}
+
+/** 当前路径对应应高亮的菜单 path（响应式，跟随路由变化） */
+export function useActiveMenuPath(
+  items: MaybeRefOrGetter<RouteMenuItem[]>,
+  currentPath: MaybeRefOrGetter<string>
+): ComputedRef<string> {
+  return computed(() => matchMenuPath(toValue(items), toValue(currentPath)))
+}
+
+/** 菜单项 path -> 祖先分组 path 列表，供自动展开父级 */
+export function buildMenuParentsMap(
+  items: readonly RouteMenuItem[]
+): Map<string, string[]> {
+  const map = new Map<string, string[]>()
+  const walk = (list: readonly RouteMenuItem[], parents: string[]) => {
+    for (const item of list) {
+      map.set(item.path, parents)
+      if (item.children?.length) walk(item.children, [...parents, item.path])
+    }
+  }
+  walk(items, [])
+  return map
 }

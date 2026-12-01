@@ -288,7 +288,13 @@ const optionsRows = [
       </li>
       <li>
         <code>useRouterMenus</code> / <code>useRouteTabs</code>：把 <code>buildMenuItems</code> /
-        <code>buildTabItems</code> 包成响应式计算属性，供布局组件直接消费。
+        <code>buildTabItems</code> 包成响应式计算属性，供布局组件直接消费；菜单渲染本身已由
+        <code>ElxRouterMenu</code> 封装。
+      </li>
+      <li>
+        <code>matchMenuPath</code> / <code>buildMenuParentsMap</code> / <code>flattenMenuItems</code>：
+        把当前路由映射到应高亮的菜单（精确优先、最长前缀回退）与它的祖先分组，
+        <code>ElxRouterMenu</code> 的高亮与自动展开就建立在这三个函数上。
       </li>
       <li>
         <code>patchHistoryApi</code>：修复 <code>replaceState</code> 兼容性写法，
@@ -302,6 +308,8 @@ const optionsRows = [
 
     <p class="router-tip">
       想看组件层的用法？前往
+      <a class="router-link" @click="emit('navigate', 'router-menu')">RouterMenu 路由菜单</a>
+      了解菜单推导结果如何直接渲染成侧栏 / 顶部导航，或
       <a class="router-link" @click="emit('navigate', 'pagination')">Pagination 分页</a>
       了解 <code>usePager</code> 如何与路由 query 联动实现服务端分页。
     </p>

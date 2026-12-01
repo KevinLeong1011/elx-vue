@@ -1,0 +1,26 @@
+.elx-router-menu {
+  /* 图标组件与文字之间的间隙 */
+  &__icon {
+    margin-right: 6px;
+    font-size: 16px;
+  }
+
+  /* 长标题截断，flex 让图标不被挤出可视区 */
+  &__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 折叠态由 EP 隐藏文字，这里补回图标间距以免贴边 */
+  &.el-menu--collapse {
+    .el-menu-item,
+    .el-sub-menu__title {
+      .elx-router-menu__icon {
+        margin-right: 0;
+      }
+    }
+  }
+}
