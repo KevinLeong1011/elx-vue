@@ -10,6 +10,7 @@ import CheckboxListDoc from './views/CheckboxListDoc.vue'
 import ListDoc from './views/ListDoc.vue'
 import InplaceDoc from './views/InplaceDoc.vue'
 import JsonDoc from './views/JsonDoc.vue'
+import JsonTableDoc from './views/JsonTableDoc.vue'
 import CalendarDoc from './views/CalendarDoc.vue'
 import PipeDoc from './views/PipeDoc.vue'
 import FormDoc from './views/FormDoc.vue'
@@ -91,6 +92,13 @@ export const pages: DocPage[] = [
     name: 'Json',
     subtitle: 'JSON 输入',
     component: JsonDoc,
+  },
+  {
+    id: 'json-table',
+    group: '扩展组件',
+    name: 'JsonTable',
+    subtitle: 'JSON 表格',
+    component: JsonTableDoc,
   },
   {
     id: 'calendar',

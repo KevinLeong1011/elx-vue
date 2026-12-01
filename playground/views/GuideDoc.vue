@@ -109,6 +109,18 @@ app.use(ElxTourDirective)`
           绑定值始终是解析后的 JSON 结果：非法输入不污染数据并给出错误提示，支持失焦/实时校验与一键格式化。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'json-table')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 9h18M9 9v11" />
+          </svg>
+          ElxJsonTable JSON 表格
+        </span>
+        <p class="overview-card__desc">
+          把后端返回的多条 JSON 记录渲染成表格：列定义用可序列化的纯 JSON schema 描述，不传时从数据 key 并集自动推断列并按首个非空值识别布尔/数字/日期类型，其余属性透传 el-table。
+        </p>
+      </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'history-item')">
         <span class="overview-card__name">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
