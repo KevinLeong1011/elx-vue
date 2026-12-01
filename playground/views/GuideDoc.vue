@@ -97,6 +97,18 @@ app.use(ElxTourDirective)`
           点击文本原位切换编辑器，内置淡入淡出 / 缩放 / 滑动 / 翻转四种切换动画与保存高亮、校验抖动反馈，支持异步提交校验。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'json')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
+            <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
+          </svg>
+          ElxJson JSON 输入
+        </span>
+        <p class="overview-card__desc">
+          绑定值始终是解析后的 JSON 结果：非法输入不污染数据并给出错误提示，支持失焦/实时校验与一键格式化。
+        </p>
+      </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'history-item')">
         <span class="overview-card__name">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
