@@ -136,6 +136,16 @@
       color: var(--el-text-color-secondary);
     }
 
+    /* 法定节假日：日期数转为语义红，优先级高于周末弱化规则 */
+    &.is-holiday:not(.is-prev):not(.is-next):not(.is-selected) .elx-calendar__day {
+      color: var(--el-color-danger);
+    }
+
+    /* 调休补班：即使是周六/周日也按工作日呈现 */
+    &.is-workday-shift:not(.is-prev):not(.is-next):not(.is-selected) .elx-calendar__day {
+      color: var(--el-text-color-regular);
+    }
+
     &.is-prev,
     &.is-next {
       .elx-calendar__day {
@@ -186,6 +196,45 @@
     line-height: 1.4;
     color: var(--el-text-color-regular);
     overflow: hidden;
+  }
+
+  /* 节假日标签：无名称时展示「休」/「班」 */
+  &__holiday {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 11px;
+    line-height: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &.is-off {
+      color: var(--el-color-danger);
+      background-color: var(--el-color-danger-light-9);
+    }
+
+    &.is-shift {
+      color: var(--el-color-primary);
+      background-color: var(--el-color-primary-light-9);
+    }
+  }
+
+  /* 上下月补位的节日标签随单元格一并弱化 */
+  &__cell.is-prev,
+  &__cell.is-next {
+    .elx-calendar__holiday.is-off,
+    .elx-calendar__holiday.is-shift {
+      color: var(--el-text-color-placeholder);
+      background-color: var(--el-fill-color-light);
+    }
+  }
+
+  &__cell.is-disabled {
+    .elx-calendar__holiday {
+      opacity: 0.6;
+    }
   }
 }
 

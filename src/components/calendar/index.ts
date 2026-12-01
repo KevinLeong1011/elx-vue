@@ -6,4 +6,12 @@ export const ElxCalendar = withInstall(Calendar)
 export default ElxCalendar
 
 export type ElxCalendarInstance = InstanceType<typeof Calendar>
-export type { CalendarCell, CalendarCellType, CalendarEffect, CalendarMonthInfo } from './src/types'
+export type {
+  CalendarCell,
+  CalendarCellType,
+  CalendarEffect,
+  CalendarHoliday,
+  CalendarHolidayMark,
+  CalendarMonthInfo,
+  HolidayType,
+} from './src/types'

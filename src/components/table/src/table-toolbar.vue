@@ -125,7 +125,11 @@ function saveQuery() {
   const name = queryName.value.trim()
   if (!name) return
   const list = props.savedQueries ?? []
-  const snapshot = { name, query: cloneQuery(props.query) }
+  const snapshot: TableSavedQuery = {
+    name,
+    query: cloneQuery(props.query),
+    columns: props.columns.map((col) => ({ ...col })),
+  }
   // 同名覆盖，避免列表无限膨胀
   const index = list.findIndex((item) => item.name === name)
   const next = index === -1 ? [...list, snapshot] : list.map((item, i) => (i === index ? snapshot : item))
@@ -135,6 +139,9 @@ function saveQuery() {
 
 function applySaved(saved: TableSavedQuery) {
   emit('update:query', cloneQuery(saved.query))
+  if (saved.columns?.length) {
+    emit('update:columns', saved.columns.map((col) => ({ ...col })))
+  }
   savedVisible.value = false
 }
 

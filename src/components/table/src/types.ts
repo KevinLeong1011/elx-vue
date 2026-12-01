@@ -30,6 +30,8 @@ export interface TableSavedQuery {
   name: string
   /** 查询参数快照 */
   query: TableQueryState
+  /** 列配置快照（显隐 / 顺序 / 固定），应用时一并恢复 */
+  columns?: TableColumnSetting[]
 }
 
 /** 可查询字段（由列 prop 提取） */

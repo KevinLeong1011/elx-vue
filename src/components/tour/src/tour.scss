@@ -1,0 +1,40 @@
+/* ---------- ElxTour 引导步骤内容 ---------- */
+
+.elx-tour {
+  /* 步骤正文：EP 默认的 description 是纯文本，插槽内用该排版类获得合适的行距 */
+  &__text {
+    margin: 0;
+    font-size: var(--el-font-size-base);
+    line-height: 1.7;
+    color: var(--el-text-color-regular);
+
+    & + & {
+      margin-top: 8px;
+    }
+  }
+
+  /* 步骤内的补充说明，弱化一级颜色 */
+  &__hint {
+    margin: 6px 0 0;
+    font-size: var(--el-font-size-extra-small);
+    line-height: 1.6;
+    color: var(--el-text-color-secondary);
+  }
+
+  /* 插槽自定义操作区，与 EP 自带的底部按钮行区分开 */
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* 步骤内的高亮标记（如指向某个快捷键） */
+  &__mark {
+    padding: 0 4px;
+    border-radius: var(--el-border-radius-small);
+    background-color: var(--el-color-primary-light-9);
+    color: var(--el-color-primary);
+    font-weight: 500;
+  }
+}

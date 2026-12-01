@@ -35,9 +35,11 @@ export interface TableExpose {
 </script>
 
 <script setup lang="ts">
-import { computed, ref, watch, watchEffect, cloneVNode, useSlots, onBeforeUnmount, Fragment, Comment, Text, isVNode } from 'vue'
+import { computed, ref, watch, watchEffect, cloneVNode, useSlots, useAttrs, onBeforeUnmount, Fragment, Comment, Text, isVNode } from 'vue'
 import type { Component, Slots, VNode } from 'vue'
-import { ElTable as ElTableRaw } from 'element-plus'
+import { ElTable as ElTableRaw, ElTableColumn as ElTableColumnRaw } from 'element-plus'
+import { ElxPagination } from '../../pagination'
+import type { Pager } from '../../pagination'
 import TableToolbar from './table-toolbar.vue'
 import { cloneQuery, createQuery, filterRows } from './query'
 import type {
@@ -49,6 +51,8 @@ import type {
 
 // 模板中以通用 Component 引用，避免 EP 内部 lodash 类型渗入声明产物
 const ElTable = ElTableRaw as Component
+// 自动注入的选择列（绑定了选中 v-model 且未手写 selection 列时启用）
+const AutoSelectionColumn = ElTableColumnRaw as Component
 
 defineOptions({
   name: 'ElxTable',
@@ -71,6 +75,14 @@ const props = withDefaults(
     query?: TableQueryState
     /** 保存的查询列表，支持 v-model；传入即显示查询收藏入口 */
     savedQueries?: TableSavedQuery[]
+    /** 分页对象（usePager 返回），传入即自动渲染 ElxPagination */
+    pager?: Pager
+    /** 透传给 ElPagination 的属性（layout / background / page-sizes 等） */
+    paginationProps?: Record<string, any>
+    /** 当前选中行的 key 数组，支持 v-model:selectedKeys */
+    selectedKeys?: (string | number)[]
+    /** 当前选中的行对象数组，支持 v-model:selectedRows；绑定后优先驱动选中态 */
+    selectedRows?: any[]
   }>(),
   {
     data: undefined,
@@ -80,6 +92,10 @@ const props = withDefaults(
     remote: false,
     query: undefined,
     savedQueries: undefined,
+    pager: undefined,
+    paginationProps: undefined,
+    selectedKeys: undefined,
+    selectedRows: undefined,
   }
 )
 
@@ -90,6 +106,10 @@ const emit = defineEmits<{
   (e: 'query', query: TableQueryState): void
   /** 列配置变化（显隐 / 排序 / 固定） */
   (e: 'column-change', columns: TableColumnSetting[]): void
+  (e: 'update:selectedKeys', keys: (string | number)[]): void
+  (e: 'update:selectedRows', rows: any[]): void
+  /** 选中行变化 */
+  (e: 'selection-change', rows: any[]): void
 }>()
 
 const slots: Slots = useSlots()
@@ -110,6 +130,8 @@ defineSlots<{
     setQuery: (query: TableQueryState) => void
     close: () => void
   }): any
+  /** 分页器 render-data 插槽透传 */
+  'pagination-data'?(props: any): any
   /** 其余插槽原样透传 ElTable */
   [name: string]: ((props: any) => any) | undefined
 }>()
@@ -326,16 +348,67 @@ const showToolbar = computed<boolean>(
       !!slots['advanced-search'])
 )
 
-/** 透传给 ElTable 的插槽（排除工具栏插槽；启用列配置时 default 走受控渲染） */
+/** 透传给 ElTable 的插槽（排除工具栏、分页与 default 插槽；default 统一走受控渲染） */
 const tableSlots = computed(() => {
   const rest: Record<string, any> = {}
   for (const name of Object.keys(slots)) {
-    if (name === 'toolbar' || name === 'advanced-search') continue
-    if (name === 'default' && props.columnConfig) continue
+    if (name === 'default' || name === 'toolbar' || name === 'advanced-search' || name === 'pagination-data') continue
     rest[name] = slots[name]
   }
   return rest
 })
+
+/** 绑定了 selectedKeys / selectedRows 且用户未手写 selection 列时，自动注入选择列 */
+const autoSelectionColumn = computed(() => {
+  if (props.selectedKeys === undefined && props.selectedRows === undefined) return false
+  const nodes = flattenNodes(slots.default?.() ?? [])
+  return !nodes.some(
+    (node) => isColumnVNode(node) && (node.props as Record<string, any> | null)?.type === 'selection'
+  )
+})
+
+// ---------- 选中行 v-model ----------
+
+const attrs = useAttrs()
+
+/** 标记内部正在同步选中态，避免 watch 回环 */
+let syncingSelection = false
+
+/** 从 row 中取 key，兼容 row-key 为字符串或函数的情况 */
+function getRowKey(row: any): string | number | undefined {
+  const rowKey = (attrs as Record<string, any>)['row-key']
+  if (!rowKey) return undefined
+  if (typeof rowKey === 'function') return rowKey(row)
+  return row[rowKey]
+}
+
+function onTableSelectionChange(rows: any[]) {
+  if (syncingSelection) return
+  emit('update:selectedKeys', rows.map(getRowKey).filter((k): k is string | number => k !== undefined))
+  emit('update:selectedRows', rows)
+  emit('selection-change', rows)
+}
+
+/** 外部 selectedKeys / selectedRows 变化时同步到 ElTable */
+watch(
+  () => [props.selectedKeys, props.selectedRows] as const,
+  () => {
+    const table = tableRef.value as any
+    if (!table) return
+    syncingSelection = true
+    table.clearSelection()
+    // selectedRows 绑定后优先以其驱动
+    const targetRows = props.selectedRows
+      ?? (props.selectedKeys
+        ? (props.data ?? []).filter((row) => props.selectedKeys!.includes(getRowKey(row)!))
+        : undefined)
+    if (targetRows) {
+      targetRows.forEach((row: any) => table.toggleRowSelection(row, true))
+    }
+    syncingSelection = false
+  },
+  { deep: true }
+)
 
 // ---------- 实例方法转发 ----------
 
@@ -378,13 +451,26 @@ defineExpose(
         />
       </template>
     </TableToolbar>
-    <ElTable ref="tableRef" :data="filteredData" v-bind="$attrs">
+    <ElTable ref="tableRef" :data="filteredData" v-bind="$attrs" @selection-change="onTableSelectionChange">
       <template v-for="(_, name) in tableSlots" #[name]="scope">
         <slot :name="name" v-bind="scope ?? {}" />
       </template>
-      <template v-if="columnConfig" #default>
-        <ColumnNode v-for="node in renderColumns()" :key="node.key" :node="node" />
+      <template #default>
+        <AutoSelectionColumn v-if="autoSelectionColumn" type="selection" />
+        <template v-if="columnConfig">
+          <ColumnNode v-for="node in renderColumns()" :key="node.key" :node="node" />
+        </template>
+        <slot v-else name="default" />
       </template>
     </ElTable>
+    <ElxPagination
+      v-if="pager"
+      :pager="pager"
+      v-bind="paginationProps"
+    >
+      <template v-if="$slots['pagination-data']" #render-data="scope">
+        <slot name="pagination-data" v-bind="scope" />
+      </template>
+    </ElxPagination>
   </div>
 </template>

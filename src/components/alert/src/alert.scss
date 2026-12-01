@@ -1,0 +1,40 @@
+.elx-alert {
+  // 左侧边框语义色，默认取信息色，按 type 覆盖
+  --elx-alert-color: var(--el-color-info);
+
+  background-color: var(--el-fill-color-light) !important;
+  border: 1px solid var(--el-border-color-lighter);
+  border-left: 4px solid var(--elx-alert-color);
+  border-radius: var(--el-border-radius-base);
+
+  // 叠加根类与类型类提升特异性，覆盖 ElAlert 各类型的 light 背景
+  &.el-alert.el-alert--success,
+  &.el-alert.el-alert--info,
+  &.el-alert.el-alert--warning,
+  &.el-alert.el-alert--error {
+    background-color: var(--el-fill-color-light) !important;
+    border-color: var(--el-border-color-lighter);
+    border-left-color: var(--elx-alert-color);
+  }
+
+  &.is-success {
+    --elx-alert-color: var(--el-color-success);
+  }
+
+  &.is-info {
+    --elx-alert-color: var(--el-color-info);
+  }
+
+  &.is-warning {
+    --elx-alert-color: var(--el-color-warning);
+  }
+
+  &.is-error {
+    --elx-alert-color: var(--el-color-danger);
+  }
+
+  // 标题跟随左侧强调色，强化类型识别
+  .el-alert__title {
+    color: var(--elx-alert-color);
+  }
+}

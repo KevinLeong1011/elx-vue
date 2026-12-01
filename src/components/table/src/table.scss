@@ -5,6 +5,11 @@
   &.is-column-animating .el-table {
     animation: elx-table-column-shift 0.3s ease-out;
   }
+
+  .elx-pagination {
+    margin-top: 12px;
+    justify-content: flex-end;
+  }
 }
 
 @keyframes elx-table-column-shift {

@@ -1,0 +1,22 @@
+/* ---------- ElxJson JSON 输入 ---------- */
+
+.elx-json {
+  position: relative;
+  width: 100%;
+
+  /* 工具栏：格式化按钮 */
+  &__toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  /* 错误提示 */
+  &__error {
+    margin-top: 8px;
+
+    .el-alert {
+      padding: 8px 12px;
+    }
+  }
+}
