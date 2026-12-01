@@ -1,0 +1,137 @@
+.elx-wizard {
+  // 箭头突出宽度 / 白色描边宽度 / 步骤高度，可按需覆写
+  --elx-wizard-tip: 14px;
+  --elx-wizard-tip-border: 2px;
+  --elx-wizard-height: 44px;
+
+  &__steps {
+    display: flex;
+    align-items: stretch;
+    // 为最后一个步骤的箭头预留外侧空间
+    padding-right: calc(var(--elx-wizard-tip) + var(--elx-wizard-tip-border) + 2px);
+  }
+
+  // 每个步骤：矩形主体，右侧三角形由 ::before（白色描边层）+ ::after（状态色层）绘制，
+  // 通过递减的 z-index 使箭头压叠在下一步矩形之上，形成重叠效果
+  &__step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: var(--elx-wizard-height);
+    padding: 0 calc(var(--elx-wizard-tip) + 18px) 0 calc(var(--elx-wizard-tip) + 10px);
+    background: var(--elx-wizard-bg, var(--el-fill-color-light, #f0f2f5));
+    color: var(--el-text-color-regular, #606266);
+    font-size: 14px;
+    white-space: nowrap;
+    user-select: none;
+    transition: background-color 0.2s, color 0.2s;
+
+    // 首个矩形左侧无箭头压叠，收回多余内边距
+    &:first-child {
+      padding-left: 14px;
+    }
+  }
+
+  &__step::before,
+  &__step::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-style: solid;
+    // 需显式置透明，否则上/右边框按默认 currentColor 渲染成色块
+    border-color: transparent;
+    transition: border-color 0.2s;
+  }
+
+  // 白色底衬：略大的三角形，从状态色三角四周露出一圈描边（主要是箭头右侧斜边）
+  // 注：border-width 四值顺序为 top right bottom left，尖角朝向由 left 值决定
+  &__step::before {
+    border-width: calc(var(--elx-wizard-height) / 2 + 4px) 0
+      calc(var(--elx-wizard-height) / 2 + 4px)
+      calc(var(--elx-wizard-tip) + var(--elx-wizard-tip-border) + 1px);
+    border-left-color: var(--el-bg-color, #fff);
+  }
+
+  // 状态色箭头，颜色跟随步骤背景
+  &__step::after {
+    border-width: calc(var(--elx-wizard-height) / 2) 0
+      calc(var(--elx-wizard-height) / 2) var(--elx-wizard-tip);
+    border-left-color: var(--elx-wizard-bg, var(--el-fill-color-light, #f0f2f5));
+  }
+
+  &__marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  &__title {
+    font-weight: 500;
+    // 标题优先完整显示，不参与收缩
+    flex-shrink: 0;
+  }
+
+  &__desc {
+    font-size: 12px;
+    opacity: 0.75;
+    // 空间不足时由描述截断
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // 已完成
+  &__step.is-finish {
+    --elx-wizard-bg: var(--el-color-primary-light-8, #ecf5ff);
+    color: var(--el-color-primary, #409eff);
+  }
+
+  // 进行中
+  &__step.is-process {
+    --elx-wizard-bg: var(--el-color-primary, #409eff);
+    color: #fff;
+  }
+
+  &__step.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &__steps.is-clickable &__step:not(.is-disabled) {
+    cursor: pointer;
+
+    &:not(.is-process):hover {
+      --elx-wizard-bg: var(--el-color-primary-light-7, #d9ecff);
+      color: var(--el-color-primary, #409eff);
+    }
+  }
+
+  &__body {
+    padding: 20px 2px;
+    min-height: 40px;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 4px;
+  }
+}

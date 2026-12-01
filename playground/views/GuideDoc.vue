@@ -6,7 +6,8 @@ const emit = defineEmits<{
 }>()
 
 const installCode = `pnpm add elx-vue
-# peerDependencies：vue ^3.3.0、element-plus ^2.4.0`
+# peerDependencies：vue ^3.3.0、element-plus ^2.4.0、axios ^1.6.0、vue-router >=4.1.0
+# 仅用扩展组件时无需 axios / vue-router，它们只服务于 core 的 request 与 router 模块`
 
 const globalCode = `import { createApp } from 'vue'
 import ElementPlus from 'element-plus'
@@ -222,6 +223,19 @@ useForm 把 CRUD 页面的显隐、模式、表单数据与提交状态收拢为
           基于原生 CSS Grid 的二维布局：子项可同时跨行跨列合并，cols 支持 1fr 2fr auto 等轨道模板，附带 sm / md / lg 断点与 dense 自动回填。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'divide-group')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="6" width="6" height="12" rx="1" />
+            <rect x="15" y="6" width="6" height="12" rx="1" />
+            <path d="M12 4v16" />
+          </svg>
+          ElxDivideGroup 分隔线组
+        </span>
+        <p class="overview-card__desc">
+          自动在相邻子项之间插入 ElDivider：横排得竖线、纵排得横线，线条拉满行高/行宽，粗细间距线型颜色可调，子项增减时分隔线自动跟随。
+        </p>
+      </button>
       <button class="overview-card" type="button" @click="emit('navigate', 'table')">
         <span class="overview-card__name">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -257,6 +271,31 @@ useForm 把 CRUD 页面的显隐、模式、表单数据与提交状态收拢为
         </span>
         <p class="overview-card__desc">
           固定在视口边缘的浮动工具栏：可配置默认停靠边缘与纵向位置，拖动手柄自由调整并自动钳制在视口内，支持 localStorage 记忆位置；闲置自动收缩到边缘仅露手柄，悬停或点击展开，内部内容完全由默认插槽自定义。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'progress')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="9" width="20" height="6" rx="3" />
+            <path d="M2 12h13" stroke-width="3" stroke-linecap="round" />
+            <path d="M2 12h8" stroke="#67c23a" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          ElxProgress 多段进度条
+        </span>
+        <p class="overview-card__desc">
+          双层设计：下方纯色总进度条展示整体完成量，上方条纹分段步骤条展示各阶段分布，步骤名自动悬浮在对应段上方；支持条纹流动动画表示正在执行。
+        </p>
+      </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'wizard')">
+        <span class="overview-card__name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 6h9l3 6-3 6H2z" />
+            <path d="M14 6h3l3 6-3 6h-3" />
+          </svg>
+          ElxWizard 向导
+        </span>
+        <p class="overview-card__desc">
+          分步向导：步骤条为矩形加右侧三角形箭头造型，步骤名直接置于矩形内，内置上一步/下一步按钮与步骤跳转，支持禁用步骤自动跳过及 footer 插槽完全自定义操作区。
         </p>
       </button>
     </div>

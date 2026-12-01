@@ -1,0 +1,38 @@
+.elx-divide-group {
+  display: flex;
+  align-items: var(--elx-divide-align, center);
+
+  &.is-vertical {
+    flex-direction: column;
+    align-items: var(--elx-divide-align, stretch);
+  }
+
+  /* 等分模式下由子项自己撑开，分隔线不参与伸缩 */
+  &.is-equal > :not(.elx-divide-group__divider) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .el-divider {
+    flex: none;
+    margin: 0;
+    border-color: var(--elx-divide-color, var(--el-border-color));
+  }
+
+  /* 覆盖 EP 的 1em 固定高度，让竖线跟着一行内容拉满 */
+  &.is-horizontal .el-divider--vertical {
+    width: var(--elx-divide-thickness, 1px);
+    height: auto;
+    align-self: stretch;
+    margin: 0 var(--elx-divide-gap, 16px);
+    border-left-width: var(--elx-divide-thickness, 1px);
+  }
+
+  &.is-vertical .el-divider--horizontal {
+    width: auto;
+    height: var(--elx-divide-thickness, 1px);
+    align-self: stretch;
+    margin: var(--elx-divide-gap, 16px) 0;
+    border-top-width: var(--elx-divide-thickness, 1px);
+  }
+}

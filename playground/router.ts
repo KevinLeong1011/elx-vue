@@ -1,7 +1,11 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import type { Component } from 'vue'
 import GuideDoc from './views/GuideDoc.vue'
+import RouterDoc from './views/RouterDoc.vue'
+import RequestDoc from './views/RequestDoc.vue'
+import AlertDoc from './views/AlertDoc.vue'
 import ConfirmButtonDoc from './views/ConfirmButtonDoc.vue'
+import DivideGroupDoc from './views/DivideGroupDoc.vue'
 import ListItemDoc from './views/ListItemDoc.vue'
 import HistoryItemDoc from './views/HistoryItemDoc.vue'
 import PaginationDoc from './views/PaginationDoc.vue'
@@ -21,10 +25,13 @@ import GridDoc from './views/GridDoc.vue'
 import TableDoc from './views/TableDoc.vue'
 import TourDoc from './views/TourDoc.vue'
 import SideToolbarDoc from './views/SideToolbarDoc.vue'
+import PageHeaderDoc from './views/PageHeaderDoc.vue'
+import ProgressDoc from './views/ProgressDoc.vue'
+import WizardDoc from './views/WizardDoc.vue'
 
 export interface DocPage {
   id: string
-  group: '开发指南' | '扩展组件'
+  group: '开发指南' | '核心能力' | '扩展组件'
   name: string
   subtitle?: string
   component: Component
@@ -32,12 +39,28 @@ export interface DocPage {
 
 export const pages: DocPage[] = [
   { id: 'guide', group: '开发指南', name: '快速上手', component: GuideDoc },
+  { id: 'router', group: '核心能力', name: 'Router', subtitle: '路由核心', component: RouterDoc },
+  { id: 'request', group: '核心能力', name: 'Request', subtitle: '请求核心', component: RequestDoc },
+  {
+    id: 'alert',
+    group: '扩展组件',
+    name: 'Alert',
+    subtitle: '警告提示',
+    component: AlertDoc,
+  },
   {
     id: 'confirm-button',
     group: '扩展组件',
     name: 'ConfirmButton',
     subtitle: '确认按钮',
     component: ConfirmButtonDoc,
+  },
+  {
+    id: 'divide-group',
+    group: '扩展组件',
+    name: 'DivideGroup',
+    subtitle: '分隔线组',
+    component: DivideGroupDoc,
   },
   {
     id: 'list-item',
@@ -171,6 +194,27 @@ export const pages: DocPage[] = [
     name: 'SideToolbar',
     subtitle: '侧边工具栏',
     component: SideToolbarDoc,
+  },
+  {
+    id: 'page-header',
+    group: '扩展组件',
+    name: 'PageHeader',
+    subtitle: '页头',
+    component: PageHeaderDoc,
+  },
+  {
+    id: 'progress',
+    group: '扩展组件',
+    name: 'Progress',
+    subtitle: '多段进度条',
+    component: ProgressDoc,
+  },
+  {
+    id: 'wizard',
+    group: '扩展组件',
+    name: 'Wizard',
+    subtitle: '向导',
+    component: WizardDoc,
   },
 ]
 

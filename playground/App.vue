@@ -87,6 +87,14 @@ function navigate(id: string) {
       </button>
       <button
         class="docs-header__link"
+        :class="{ 'is-active': activePage.group === '核心能力' }"
+        type="button"
+        @click="navigate('router')"
+      >
+        核心
+      </button>
+      <button
+        class="docs-header__link"
         :class="{ 'is-active': activePage.group === '扩展组件' }"
         type="button"
         @click="navigate('confirm-button')"
