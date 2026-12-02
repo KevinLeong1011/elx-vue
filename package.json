@@ -1,5 +1,5 @@
 {
-  "name": "elx-vue",
+  "name": "@makitdone/elx-vue",
   "version": "0.1.0",
   "description": "Vue 3 extension components based on Element Plus",
   "license": "LGPL-2.1-only",
@@ -73,6 +73,7 @@
     "node": ">=18"
   },
   "publishConfig": {
+    "access": "public",
     "registry": "https://registry.npmjs.org"
   }
 }

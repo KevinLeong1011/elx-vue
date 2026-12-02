@@ -1,4 +1,4 @@
-# elx-vue
+# @makitdone/elx-vue
 
 基于 [Element Plus](https://element-plus.org/) 的 Vue 3 扩展组件库。
 
@@ -13,16 +13,16 @@
 
 ```bash
 # pnpm（推荐）
-pnpm add elx-vue
+pnpm add @makitdone/elx-vue
 
 # npm
-npm install elx-vue
+npm install @makitdone/elx-vue
 
 # yarn
-yarn add elx-vue
+yarn add @makitdone/elx-vue
 ```
 
-> `elx-vue` 依赖 `vue`、`element-plus`、`axios`、`vue-router` 作为 peerDependencies，请确保已安装。
+> `@makitdone/elx-vue` 依赖 `vue`、`element-plus`、`axios`、`vue-router` 作为 peerDependencies，请确保已安装。
 
 ## 快速开始
 
@@ -33,8 +33,8 @@ yarn add elx-vue
 import { createApp } from 'vue'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
-import ElxVue from 'elx-vue'
-import 'elx-vue/style.css'
+import ElxVue from '@makitdone/elx-vue'
+import '@makitdone/elx-vue/style.css'
 import App from './App.vue'
 
 const app = createApp(App)
@@ -47,8 +47,8 @@ app.mount('#app')
 
 ```vue
 <script setup lang="ts">
-import { ElxTable, ElxPagination } from 'elx-vue'
-import 'elx-vue/style.css'
+import { ElxTable, ElxPagination } from '@makitdone/elx-vue'
+import '@makitdone/elx-vue/style.css'
 </script>
 
 <template>
@@ -69,37 +69,37 @@ import 'elx-vue/style.css'
 
 ## 核心能力
 
-### 请求模块（`elx-vue/core`）
+### core 请求能力
 
 封装 Axios，提供统一的响应模型与错误处理：
 
 ```ts
-import { createRequest } from 'elx-vue'
+import { createRequest } from '@makitdone/elx-vue'
 
 const request = createRequest({ baseURL: '/api' })
 
 const data = await request.get<User[]>('/users')
 ```
 
-### 路由模块（`elx-vue/core`）
+### core 路由能力
 
 从业务路由配置自动生成菜单树、面包屑，并支持权限控制：
 
 ```ts
-import { createRouterMenu, useBreadcrumbs } from 'elx-vue'
+import { buildMenuItems, useRouterMenus, useBreadcrumbs } from '@makitdone/elx-vue'
 ```
 
-### 工具函数（`elx-vue/utils`）
+### utils 工具函数
 
 ```ts
-import { is, deepClone, sortBy, uuid } from 'elx-vue'
+import { isString, isNil, deepClone, sortBy, randomString } from '@makitdone/elx-vue'
 ```
 
 ## 开发
 
 ```bash
 # 克隆仓库
-git clone https://github.com/your-org/elx-vue.git
+git clone https://gitee.com/makitdone/elx-vue.git
 cd elx-vue
 
 # 安装依赖
