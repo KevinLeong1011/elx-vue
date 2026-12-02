@@ -1,0 +1,73 @@
+.elx-hanging {
+  position: relative;
+}
+
+/* 图钉：固定在顶部中线，针尖朝下对准摆动支点 */
+.elx-hanging__pin {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  display: block;
+  width: 24px;
+  height: 24px;
+  transform: translateX(-50%);
+  color: var(--elx-hg-pin-color, var(--el-color-danger, #f56c6c));
+  filter: drop-shadow(0 1px 1px var(--el-box-shadow-light, rgb(0 0 0 / 12%)));
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* 摆动组：以图钉针尖（顶边中线）为支点做钟摆，绳索 + 容器整体跟随 */
+.elx-hanging__swing {
+  position: relative;
+  padding-top: var(--elx-hg-offset, 36px);
+  margin-top: 20px;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* 两条吊绳：SVG 拉伸铺满吊绳带，non-scaling-stroke 保证斜线线宽均匀 */
+.elx-hanging__strings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: var(--elx-hg-offset, 36px);
+  pointer-events: none;
+
+  line {
+    stroke: var(--el-border-color-darker, #cdd0d6);
+    stroke-width: 1.5;
+  }
+}
+
+.elx-hanging__body {
+  position: relative;
+}
+
+/* 摆动动画：静止（is-static）时不跑 */
+.elx-hanging:not(.is-static) .elx-hanging__swing {
+  animation: elx-hg-swing var(--elx-hg-duration, 3s) ease-in-out infinite alternate;
+}
+
+@keyframes elx-hg-swing {
+  from {
+    transform: rotate(calc(var(--elx-hg-amplitude, 1.5deg) * -1));
+  }
+
+  to {
+    transform: rotate(var(--elx-hg-amplitude, 1.5deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elx-hanging:not(.is-static) .elx-hanging__swing {
+    animation: none;
+  }
+}

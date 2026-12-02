@@ -34,10 +34,11 @@ import RouterMenuDoc from './views/RouterMenuDoc.vue'
 import ProgressDoc from './views/ProgressDoc.vue'
 import WizardDoc from './views/WizardDoc.vue'
 import WaterMaskDoc from './views/WaterMaskDoc.vue'
+import HangingDoc from './views/HangingDoc.vue'
 
 export interface DocPage {
   id: string
-  group: '开发指南' | '核心能力' | '扩展组件'
+  group: '开发指南' | '核心能力' | '扩展组件' | '特殊效果'
   name: string
   subtitle?: string
   component: Component
@@ -265,10 +266,17 @@ export const pages: DocPage[] = [
   },
   {
     id: 'water-mask',
-    group: '扩展组件',
+    group: '特殊效果',
     name: 'WaterMask',
     subtitle: '水感蒙层',
     component: WaterMaskDoc,
+  },
+  {
+    id: 'hanging',
+    group: '特殊效果',
+    name: 'Hanging',
+    subtitle: '悬挂效果',
+    component: HangingDoc,
   },
 ]
 

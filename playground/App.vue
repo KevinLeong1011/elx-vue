@@ -103,7 +103,7 @@ function navigate(id: string) {
       </button>
       <button
         class="docs-header__link"
-        :class="{ 'is-active': activePage.group === '扩展组件' }"
+        :class="{ 'is-active': activePage.group === '扩展组件' || activePage.group === '特殊效果' }"
         type="button"
         @click="navigate('confirm-button')"
       >

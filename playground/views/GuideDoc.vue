@@ -496,6 +496,28 @@ app.use(ElxTourDirective)`
           一键切换，强度/模糊/动画时长/锁定态均可调，样式基于 EP 主题变量自动跟随明暗。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'hanging')">
+        <span class="overview-card__name">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M10 2.5h4l-.7 4h-2.6z" />
+            <rect x="6.5" y="6.5" width="11" height="4" rx="2" />
+            <path d="M12 10.5v2M12 12.5 8 17M12 12.5 16 17" />
+            <rect x="5" y="17" width="14" height="5" rx="1" />
+          </svg>
+          ElxHanging 悬挂效果
+        </span>
+        <p class="overview-card__desc">
+          图钉 + 双绳把容器「挂」起来：两条吊绳从针尖连到容器上边框挂点，整体以针尖为支点做钟摆；绳长/挂点间距/摆幅/图钉颜色可调，
+          可与 WaterMask 一起作为特殊效果点缀页面。
+        </p>
+      </button>
     </div>
 
     <h2>本地调试</h2>
