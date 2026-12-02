@@ -54,6 +54,7 @@ import { ElTable as ElTableRaw, ElTableColumn as ElTableColumnRaw } from 'elemen
 import { ElxPagination } from '../../pagination'
 import type { Pager } from '../../pagination'
 import TableToolbar from './table-toolbar.vue'
+import { useConfiguredProps } from '../../../config'
 import { cloneQuery, createQuery, filterRows } from './query'
 import type {
   TableExportColumn,
@@ -110,21 +111,35 @@ const props = withDefaults(
   {
     data: undefined,
     toolbar: undefined,
-    searchable: false,
-    columnConfig: false,
-    remote: false,
+    // 以下默认值挪到了 src/config/defaults.ts：保持 undefined，全局默认值才能覆盖
+    searchable: undefined,
+    columnConfig: undefined,
+    remote: undefined,
     query: undefined,
     savedQueries: undefined,
     pager: undefined,
     paginationProps: undefined,
     selectedKeys: undefined,
     selectedRows: undefined,
-    uploadable: false,
+    uploadable: undefined,
     templateUrl: undefined,
-    exportable: false,
-    exportFileName: 'export',
+    exportable: undefined,
+    exportFileName: undefined,
   },
 )
+
+/** 可全局配置的 prop：显式传值 > provideConfig 下发的默认值 > 内置默认值 */
+const cfg = useConfiguredProps('table', props, [
+  'toolbar',
+  'searchable',
+  'columnConfig',
+  'remote',
+  'uploadable',
+  'templateUrl',
+  'exportable',
+  'exportFileName',
+  'paginationProps',
+])
 
 const emit = defineEmits<{
   (e: 'update:query', query: TableQueryState): void
@@ -380,7 +395,7 @@ const queryFields = computed<TableQueryField[]>(() =>
 
 /** 导出列：启用列配置时仅取可见列，并按配置顺序排列 */
 const exportColumns = computed<TableExportColumn[]>(() => {
-  if (!props.columnConfig) return leafColumns.value
+  if (!cfg.value.columnConfig) return leafColumns.value
   const order = new Map(
     columnSettings.value.filter((item) => item.visible).map((item, index) => [item.key, index]),
   )
@@ -390,22 +405,26 @@ const exportColumns = computed<TableExportColumn[]>(() => {
 })
 
 const searchFields = computed(() =>
-  Array.isArray(props.searchable) ? props.searchable : queryFields.value.map((field) => field.prop),
+  Array.isArray(cfg.value.searchable)
+    ? cfg.value.searchable
+    : queryFields.value.map((field) => field.prop),
 )
 
 const filteredData = computed(() =>
-  props.remote ? props.data : filterRows(props.data ?? [], innerQuery.value, searchFields.value),
+  cfg.value.remote
+    ? props.data
+    : filterRows(props.data ?? [], innerQuery.value, searchFields.value),
 )
 
 // ---------- 工具栏与插槽 ----------
 
 const showToolbar = computed<boolean>(
   () =>
-    props.toolbar ??
-    (!!props.searchable ||
-      props.columnConfig ||
-      props.uploadable ||
-      !!props.exportable ||
+    cfg.value.toolbar ??
+    (!!cfg.value.searchable ||
+      cfg.value.columnConfig ||
+      cfg.value.uploadable ||
+      !!cfg.value.exportable ||
       props.savedQueries !== undefined ||
       !!slots.toolbar ||
       !!slots['advanced-search']),
@@ -510,13 +529,13 @@ defineExpose(
       :columns="columnSettings"
       :data="filteredData"
       :export-columns="exportColumns"
-      :searchable="searchable"
-      :column-config="columnConfig"
+      :searchable="cfg.searchable"
+      :column-config="cfg.columnConfig"
       :saved-queries="savedQueries"
-      :uploadable="uploadable"
-      :template-url="templateUrl"
-      :exportable="exportable"
-      :export-file-name="exportFileName"
+      :uploadable="cfg.uploadable"
+      :template-url="cfg.templateUrl"
+      :exportable="cfg.exportable"
+      :export-file-name="cfg.exportFileName"
       @update:query="onQueryChange"
       @update:saved-queries="emit('update:savedQueries', $event)"
       @update:columns="onColumnsChange"
@@ -552,13 +571,13 @@ defineExpose(
       </template>
       <template #default>
         <AutoSelectionColumn v-if="autoSelectionColumn" type="selection" />
-        <template v-if="columnConfig">
+        <template v-if="cfg.columnConfig">
           <ColumnNode v-for="node in renderColumns()" :key="node.key" :node="node" />
         </template>
         <slot v-else name="default" />
       </template>
     </ElTable>
-    <ElxPagination v-if="pager" :pager="pager" v-bind="paginationProps">
+    <ElxPagination v-if="pager" :pager="pager" v-bind="cfg.paginationProps">
       <template v-if="$slots['pagination-data']" #render-data="scope">
         <slot name="pagination-data" v-bind="scope" />
       </template>

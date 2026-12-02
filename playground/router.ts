@@ -5,6 +5,7 @@ import RouterDoc from './views/RouterDoc.vue'
 import RequestDoc from './views/RequestDoc.vue'
 import AlertDoc from './views/AlertDoc.vue'
 import CardDoc from './views/CardDoc.vue'
+import CascaderDoc from './views/CascaderDoc.vue'
 import ConfirmButtonDoc from './views/ConfirmButtonDoc.vue'
 import DivideGroupDoc from './views/DivideGroupDoc.vue'
 import ListItemDoc from './views/ListItemDoc.vue'
@@ -67,6 +68,13 @@ export const pages: DocPage[] = [
     name: 'Card',
     subtitle: '卡片容器',
     component: CardDoc,
+  },
+  {
+    id: 'cascader',
+    group: '扩展组件',
+    name: 'Cascader',
+    subtitle: '级联选择',
+    component: CascaderDoc,
   },
   {
     id: 'confirm-button',

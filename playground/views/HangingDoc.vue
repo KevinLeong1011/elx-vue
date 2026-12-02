@@ -46,11 +46,31 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'offset', desc: '图钉针尖到容器上边框的垂直距离（px），即吊绳长度', type: 'number', default: '36' },
-  { name: 'spread', desc: '挂点相对中线（50%）的横向偏移（%，两条绳分别挂在 50%±spread 处）', type: 'number', default: '30' },
+  {
+    name: 'offset',
+    desc: '图钉针尖到容器上边框的垂直距离（px），即吊绳长度',
+    type: 'number',
+    default: '36',
+  },
+  {
+    name: 'spread',
+    desc: '挂点相对中线（50%）的横向偏移（%，两条绳分别挂在 50%±spread 处）',
+    type: 'number',
+    default: '30',
+  },
   { name: 'amplitude', desc: '钟摆摆动幅度（度）', type: 'number', default: '1.5' },
-  { name: 'duration', desc: '摆动动画循环时长（秒），仅 animated 为 true 生效', type: 'number', default: '3' },
-  { name: 'animated', desc: '是否运行摆动动画，关闭后为静态悬挂', type: 'boolean', default: 'true' },
+  {
+    name: 'duration',
+    desc: '摆动动画循环时长（秒），仅 animated 为 true 生效',
+    type: 'number',
+    default: '3',
+  },
+  {
+    name: 'animated',
+    desc: '是否运行摆动动画，关闭后为静态悬挂',
+    type: 'boolean',
+    default: 'true',
+  },
   { name: 'pinColor', desc: '图钉颜色，缺省跟随 EP 主题 danger 色', type: 'string', default: "''" },
 ]
 
@@ -73,8 +93,8 @@ const notes = [
     <h1>Hanging 悬挂效果</h1>
     <p class="docs-lead">
       模仿图钉悬挂容器的特殊效果组件：一枚图钉钉在顶部，两条吊绳从针尖分别连到容器上边框的左右挂点，
-      容器以针尖为支点做轻微钟摆摆动。吊绳长度、挂点间距、摆动幅度/时长、图钉颜色均可调，
-      样式基于 Element Plus 主题变量，自动跟随明暗主题。
+      容器以针尖为支点做轻微钟摆摆动。吊绳长度、挂点间距、摆动幅度/时长、图钉颜色均可调， 样式基于
+      Element Plus 主题变量，自动跟随明暗主题。
     </p>
 
     <h2>交互调试台</h2>
@@ -101,7 +121,11 @@ const notes = [
       </div>
       <div class="ctrl">
         <span class="ctrl-label">pinColor</span>
-        <el-color-picker v-model="pinColor" size="small" :predefine="['#f56c6c', '#409eff', '#67c23a', '#e6a23c', '#909399']" />
+        <el-color-picker
+          v-model="pinColor"
+          size="small"
+          :predefine="['#f56c6c', '#409eff', '#67c23a', '#e6a23c', '#909399']"
+        />
         <el-switch v-model="animated" inline-prompt active-text="动" inactive-text="静" />
       </div>
 
@@ -130,7 +154,13 @@ const notes = [
       :code="multiCode"
     >
       <div class="board">
-        <ElxHanging v-for="note in notes" :key="note.text" :pin-color="note.color" :amplitude="2" :offset="30">
+        <ElxHanging
+          v-for="note in notes"
+          :key="note.text"
+          :pin-color="note.color"
+          :amplitude="2"
+          :offset="30"
+        >
           <div class="note note--mini">
             <p>{{ note.text }}</p>
             <small>{{ note.tip }}</small>

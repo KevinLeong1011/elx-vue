@@ -52,7 +52,12 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'size', desc: '尺寸，控制头部与底部的高度', type: 'large / default / small', default: 'default' },
+  {
+    name: 'size',
+    desc: '尺寸，控制头部与底部的高度',
+    type: 'large / default / small',
+    default: 'default',
+  },
   { name: 'border', desc: '是否显示外边框', type: 'boolean', default: 'true' },
   {
     name: 'variant',
@@ -62,7 +67,12 @@ const attrRows = [
   },
   { name: 'header', desc: '头部标题（透传 ElCard）', type: 'string', default: '—' },
   { name: 'footer', desc: '底部内容（透传 ElCard）', type: 'string', default: '—' },
-  { name: 'shadow', desc: '阴影显示时机（透传 ElCard）', type: 'always / hover / never', default: 'always' },
+  {
+    name: 'shadow',
+    desc: '阴影显示时机（透传 ElCard）',
+    type: 'always / hover / never',
+    default: 'always',
+  },
   { name: 'body-style', desc: '正文内联样式（透传 ElCard）', type: 'CSSProperties', default: '—' },
 ]
 
@@ -135,9 +145,7 @@ const slotRows = [
     >
       <div class="demo-card-grid">
         <ElxCard header="有边框" :border="true">默认显示 1px 边框</ElxCard>
-        <ElxCard header="无边框" :border="false" shadow="never"
-          >去掉外边框，仅保留圆角</ElxCard
-        >
+        <ElxCard header="无边框" :border="false" shadow="never">去掉外边框，仅保留圆角</ElxCard>
         <ElxCard header="无边框 + 阴影" :border="false">隐藏边框但保留阴影</ElxCard>
       </div>
     </DemoBlock>
@@ -149,7 +157,10 @@ const slotRows = [
       :code="variantCode"
     >
       <div class="demo-col">
-        <ElxCard header="elevated（默认）"> 卡片浮于页面之上，依靠外阴影 / 边框与背景区分。 </ElxCard>
+        <ElxCard header="elevated（默认）">
+          卡片浮于页面之上，依靠外阴影 / 边框与背景区分。
+        </ElxCard>
+        <!-- prettier-ignore -->
         <ElxCard header="sunken（凹进）" variant="sunken">
           <pre class="sunken-log">[12:03:01] build start
 [12:03:04] 177 modules transformed

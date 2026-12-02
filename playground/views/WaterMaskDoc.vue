@@ -56,10 +56,20 @@ const attrRows = [
   { name: 'active', desc: '是否显示蒙层，false 时淡出隐藏', type: 'boolean', default: 'true' },
   { name: 'opacity', desc: '蒙层整体强度（不透明度 0~1）', type: 'number', default: '1' },
   { name: 'blur', desc: 'backdrop 模糊半径（px），三种效果通用', type: 'number', default: '8' },
-  { name: 'duration', desc: '动画循环时长（秒），仅 animated 为 true 生效', type: 'number', default: '6' },
+  {
+    name: 'duration',
+    desc: '动画循环时长（秒），仅 animated 为 true 生效',
+    type: 'number',
+    default: '6',
+  },
   { name: 'scale', desc: '液态扭曲湍流强度，仅 ripple 生效', type: 'number', default: '14' },
   { name: 'animated', desc: '是否运行动画，关闭后为静态蒙层', type: 'boolean', default: 'true' },
-  { name: 'block', desc: '为 true 时蒙层拦截指针事件，内容不可交互', type: 'boolean', default: 'false' },
+  {
+    name: 'block',
+    desc: '为 true 时蒙层拦截指针事件，内容不可交互',
+    type: 'boolean',
+    default: 'false',
+  },
 ]
 
 const slotColumns: ApiColumn[] = [
@@ -74,8 +84,9 @@ const slotRows = [{ name: 'default', desc: '被蒙层覆盖的容器内容' }]
   <div>
     <h1>WaterMask 水感蒙层</h1>
     <p class="docs-lead">
-      只作用于自身容器（非全屏）的蒙层组件，提供磨砂玻璃、光影流动、液态扭曲三种「水感」效果，
-      通过 <code>variant</code> 切换，强度、模糊、动画时长均可调，样式全部基于 Element Plus 主题变量，自动跟随明暗主题。
+      只作用于自身容器（非全屏）的蒙层组件，提供磨砂玻璃、光影流动、液态扭曲三种「水感」效果， 通过
+      <code>variant</code> 切换，强度、模糊、动画时长均可调，样式全部基于 Element Plus
+      主题变量，自动跟随明暗主题。
     </p>
 
     <h2>交互调试台</h2>
@@ -140,7 +151,7 @@ const slotRows = [{ name: 'default', desc: '被蒙层覆盖的容器内容' }]
       :code="basicCode"
     >
       <div class="row3">
-        <div v-for="v in (['frost', 'flow', 'ripple'] as WaterMaskVariant[])" :key="v">
+        <div v-for="v in ['frost', 'flow', 'ripple'] as WaterMaskVariant[]" :key="v">
           <p class="row3-title">{{ v }}</p>
           <ElxWaterMask :variant="v" :blur="9" :duration="6">
             <div class="poster poster--mini">

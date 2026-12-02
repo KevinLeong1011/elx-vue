@@ -5,6 +5,7 @@ import * as components from './components'
 declare const __VERSION__: string
 
 export * from './components'
+export * from './config'
 export * from './core'
 export * from './locale'
 export * from './utils'

@@ -56,7 +56,13 @@ const attachRight = computed(() => Math.min(Math.max(50 + props.spread, 54), 96)
     <!-- 图钉：固定在顶部中线，不参与摆动 -->
     <span class="elx-hanging__pin" aria-hidden="true">
       <svg viewBox="0 0 24 24" focusable="false">
-        <path d="M12 13.5v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" />
+        <path
+          d="M12 13.5v8"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          fill="none"
+        />
         <circle cx="12" cy="9" r="6.2" fill="currentColor" />
         <circle cx="10" cy="7" r="1.8" fill="var(--el-color-white, #fff)" opacity="0.45" />
       </svg>
