@@ -32,7 +32,7 @@ export default defineConfig({
       formats: ['es', 'umd'],
     },
     rollupOptions: {
-      external: ['vue', 'vue-router', 'element-plus', 'axios'],
+      external: ['vue', 'vue-router', 'element-plus', 'axios', '@vueuse/core'],
       output: {
         exports: 'named',
         globals: {
@@ -40,6 +40,7 @@ export default defineConfig({
           'vue-router': 'VueRouter',
           'element-plus': 'ElementPlus',
           axios: 'axios',
+          '@vueuse/core': 'VueUse',
         },
         assetFileNames: 'style.[ext]',
       },
