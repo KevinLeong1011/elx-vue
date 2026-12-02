@@ -33,6 +33,7 @@ import PageHeaderDoc from './views/PageHeaderDoc.vue'
 import RouterMenuDoc from './views/RouterMenuDoc.vue'
 import ProgressDoc from './views/ProgressDoc.vue'
 import WizardDoc from './views/WizardDoc.vue'
+import WaterMaskDoc from './views/WaterMaskDoc.vue'
 
 export interface DocPage {
   id: string
@@ -261,6 +262,13 @@ export const pages: DocPage[] = [
     name: 'Wizard',
     subtitle: '向导',
     component: WizardDoc,
+  },
+  {
+    id: 'water-mask',
+    group: '扩展组件',
+    name: 'WaterMask',
+    subtitle: '水感蒙层',
+    component: WaterMaskDoc,
   },
 ]
 

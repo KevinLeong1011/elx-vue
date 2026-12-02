@@ -476,6 +476,26 @@ app.use(ElxTourDirective)`
           footer 插槽完全自定义操作区。
         </p>
       </button>
+      <button class="overview-card" type="button" @click="emit('navigate', 'water-mask')">
+        <span class="overview-card__name">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3 12 3z" />
+            <path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5" />
+          </svg>
+          ElxWaterMask 水感蒙层
+        </span>
+        <p class="overview-card__desc">
+          容器级水感蒙层（非全屏）：提供磨砂玻璃、光影流动、液态扭曲三种效果，variant
+          一键切换，强度/模糊/动画时长/锁定态均可调，样式基于 EP 主题变量自动跟随明暗。
+        </p>
+      </button>
     </div>
 
     <h2>本地调试</h2>
