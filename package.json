@@ -1,6 +1,6 @@
 {
   "name": "@makitdone/elx-vue",
-  "version": "1.0.1-0",
+  "version": "1.0.1-1",
   "description": "Vue 3 extension components based on Element Plus",
   "license": "LGPL-2.1-only",
   "type": "module",
