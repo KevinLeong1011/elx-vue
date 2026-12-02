@@ -35,8 +35,9 @@
     position: absolute;
     top: 0;
     height: 100%;
-    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-                width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      left 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+      width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: left, width;
 
     &.is-animated {
@@ -49,6 +50,15 @@
           45deg,
           rgba(255, 255, 255, 0.28) 0px,
           rgba(255, 255, 255, 0.28) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+        // 条纹高光挂到 --el-color-white，主题改白色时随之变化；
+        // 不支持 color-mix 的浏览器会丢弃本条声明，保留上方 rgba 写法
+        background-image: repeating-linear-gradient(
+          45deg,
+          color-mix(in srgb, var(--el-color-white, #fff) 28%, transparent) 0px,
+          color-mix(in srgb, var(--el-color-white, #fff) 28%, transparent) 6px,
           transparent 6px,
           transparent 12px
         );
@@ -90,8 +100,12 @@
 }
 
 @keyframes elx-progress-stripes {
-  from { background-position: 0 0; }
-  to   { background-position: 17px 0; }
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 17px 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

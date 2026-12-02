@@ -46,7 +46,7 @@ const props = withDefaults(
     expanded: true,
     storageKey: undefined,
     zIndex: undefined,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -161,7 +161,7 @@ function onGripPointerMove(event: PointerEvent) {
   pos.value = clampPosition(
     { x: originX + event.clientX - dragStartX, y: originY + event.clientY - dragStartY },
     w,
-    h
+    h,
   )
 }
 
@@ -210,7 +210,7 @@ watch(
   () => props.side,
   () => {
     pos.value = null
-  }
+  },
 )
 
 watch(
@@ -222,7 +222,7 @@ watch(
     setExpanded(value)
     // 父级程序化展开后，闲置仍按延迟自动收回
     if (value && props.autoHide) scheduleCollapse()
-  }
+  },
 )
 
 onMounted(() => {

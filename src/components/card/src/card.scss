@@ -1,0 +1,40 @@
+.elx-card {
+  // 头部/底部上下内边距，按 size 覆盖，控制区块高度；水平方向沿用卡片自身变量
+  --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) - 2px);
+
+  .el-card__header,
+  .el-card__footer {
+    padding: var(--elx-card-section-padding-y) var(--el-card-padding, 20px);
+  }
+
+  &.is-large {
+    --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) + 4px);
+  }
+
+  &.is-default {
+    --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) - 2px);
+  }
+
+  &.is-small {
+    --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) - 8px);
+  }
+
+  // 无边框模式：叠加根类与修饰类提升特异性，覆盖 ElCard 的默认 1px 实线边框
+  &.is-borderless {
+    border: none;
+  }
+
+  // 凹进页面：内阴影 + 略深底色，视觉上像被压进背景；叠加 .el-card 提升特异性以覆盖外阴影
+  &.is-sunken.el-card {
+    background-color: var(--el-fill-color-light);
+    border-color: var(--el-border-color-light);
+    box-shadow:
+      inset 0 1px 2px var(--elx-card-sunken-shadow, rgba(0, 0, 0, 0.05)),
+      inset 0 3px 8px var(--elx-card-sunken-shadow, rgba(0, 0, 0, 0.08));
+
+    .el-card__header,
+    .el-card__footer {
+      border-color: var(--el-border-color-light);
+    }
+  }
+}

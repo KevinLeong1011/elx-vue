@@ -123,7 +123,9 @@ export function createTourRegistry(name: string): TourRegistry {
   }
 
   function getKeys(): string[] {
-    return list().map((anchor) => anchor.key).filter(unique)
+    return list()
+      .map((anchor) => anchor.key)
+      .filter(unique)
   }
 
   function unique(key: string, index: number, arr: string[]): boolean {

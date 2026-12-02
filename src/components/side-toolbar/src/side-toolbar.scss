@@ -35,7 +35,9 @@
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 12px;
   box-shadow: var(--el-box-shadow-light);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .elx-side-toolbar__grip {
@@ -103,7 +105,9 @@
   border-radius: 6px;
   box-shadow: var(--el-box-shadow-light);
   transform: translateY(-50%);
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
 
   svg {
     width: 12px;

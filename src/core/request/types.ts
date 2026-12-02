@@ -49,6 +49,8 @@ export class ApiError extends Error {
 
 /** ElxRequest 工厂配置 */
 export interface CreateRequestOptions {
+  /** 实例名称，用于多后端场景通过 useRequest(name) 获取，默认 'default' */
+  name?: string
   /**
    * 透传给 axios.create 的原生配置（默认 headers、withCredentials、responseType 等）
    * 作为基底，与下方显式字段合并；显式字段（baseURL/timeout）在提供时优先级更高

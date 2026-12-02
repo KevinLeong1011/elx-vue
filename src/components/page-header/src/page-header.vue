@@ -39,7 +39,7 @@ const props = withDefaults(
     sticky: false,
     tabType: '',
     auto: false,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -103,18 +103,11 @@ function onBack() {
 </script>
 
 <template>
-  <div
-    class="elx-page-header"
-    :class="{ 'is-sticky': sticky }"
-  >
+  <div class="elx-page-header" :class="{ 'is-sticky': sticky }">
     <!-- 面包屑：auto 模式自动渲染，否则用插槽 -->
     <div v-if="auto && autoCrumbs.length" class="elx-page-header__breadcrumb">
       <ElBreadcrumb separator="/">
-        <ElBreadcrumbItem
-          v-for="(crumb, i) in autoCrumbs"
-          :key="i"
-          :to="crumb.to"
-        >
+        <ElBreadcrumbItem v-for="(crumb, i) in autoCrumbs" :key="i" :to="crumb.to">
           {{ crumb.title }}
         </ElBreadcrumbItem>
       </ElBreadcrumb>
@@ -126,14 +119,16 @@ function onBack() {
     <!-- 顶部：标题 + 操作 -->
     <div class="elx-page-header__top">
       <div class="elx-page-header__left">
-        <ElButton
-          v-if="showBack"
-          class="elx-page-header__back"
-          text
-          @click="onBack"
-        >
+        <ElButton v-if="showBack" class="elx-page-header__back" text @click="onBack">
           <ElIcon :size="18">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M19 12H5" />
               <path d="M12 19l-7-7 7-7" />
             </svg>

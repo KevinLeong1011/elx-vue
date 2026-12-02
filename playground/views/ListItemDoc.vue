@@ -13,9 +13,27 @@ function avatar(text: string, from: string, to: string): string {
 }
 
 const members = [
-  { name: '林晚晴', role: '产品设计师', from: '#409eff', to: '#2563c9', desc: '负责组件库的交互规范与视觉走查，关注每一个细节的一致性。' },
-  { name: '沈亦舟', role: '前端工程师', from: '#67c23a', to: '#3f9d1f', desc: '维护 ElxPagination 与构建流水线，正在推进按需加载改造。' },
-  { name: '顾星阑', role: '测试工程师', from: '#e6a23c', to: '#c97a1a', desc: '编写组件回归用例，覆盖键盘导航与暗色模式下的对比度。' },
+  {
+    name: '林晚晴',
+    role: '产品设计师',
+    from: '#409eff',
+    to: '#2563c9',
+    desc: '负责组件库的交互规范与视觉走查，关注每一个细节的一致性。',
+  },
+  {
+    name: '沈亦舟',
+    role: '前端工程师',
+    from: '#67c23a',
+    to: '#3f9d1f',
+    desc: '维护 ElxPagination 与构建流水线，正在推进按需加载改造。',
+  },
+  {
+    name: '顾星阑',
+    role: '测试工程师',
+    from: '#e6a23c',
+    to: '#c97a1a',
+    desc: '编写组件回归用例，覆盖键盘导航与暗色模式下的对比度。',
+  },
 ]
 
 interface Task {
@@ -161,8 +179,28 @@ interface Article {
   to: string
 }
 
-const articleTopics = ['组件库设计', '服务端分页', '响应式状态', '构建优化', '暗色模式', '可访问性', '单元测试', '微前端', '性能监控', '设计系统', '类型推导', 'Vite 插件']
-const articlePatterns = ['{} 的实践与思考', '深入理解 {}', '{} 落地指南', '{} 的边界与取舍', '从零实现 {}', '{} 常见问题排查']
+const articleTopics = [
+  '组件库设计',
+  '服务端分页',
+  '响应式状态',
+  '构建优化',
+  '暗色模式',
+  '可访问性',
+  '单元测试',
+  '微前端',
+  '性能监控',
+  '设计系统',
+  '类型推导',
+  'Vite 插件',
+]
+const articlePatterns = [
+  '{} 的实践与思考',
+  '深入理解 {}',
+  '{} 落地指南',
+  '{} 的边界与取舍',
+  '从零实现 {}',
+  '{} 常见问题排查',
+]
 const articleAuthors = ['林晚晴', '沈亦舟', '顾星阑', '陆知远', '苏念安', '白屿森']
 const articleSummaries = [
   '复盘方案选型与落地细节，附关键代码与踩坑记录。',
@@ -188,7 +226,10 @@ function buildArticles(): Article[] {
     const day = ((i * 7) % 28) + 1
     return {
       id: 20001 + i,
-      title: articlePatterns[(i * 5) % articlePatterns.length].replace('{}', articleTopics[i % articleTopics.length]),
+      title: articlePatterns[(i * 5) % articlePatterns.length].replace(
+        '{}',
+        articleTopics[i % articleTopics.length],
+      ),
       author: articleAuthors[i % articleAuthors.length],
       summary: articleSummaries[(i * 7) % articleSummaries.length],
       tag: articleTags[(i * 3) % articleTags.length],
@@ -211,7 +252,7 @@ const listPager = usePager<Article>({
     await new Promise((resolve) => setTimeout(resolve, 350))
     const keyword = String(params.keyword ?? '').trim()
     const filtered = articleStore.value.filter(
-      (a) => !keyword || a.title.includes(keyword) || a.author.includes(keyword)
+      (a) => !keyword || a.title.includes(keyword) || a.author.includes(keyword),
     )
     const offset = (params.page - 1) * params.pageSize
     return { total: filtered.length, rows: filtered.slice(offset, offset + params.pageSize) }
@@ -299,8 +340,18 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const itemAttrRows = [
-  { name: 'layout', desc: '布局方向：horizontal 操作组在右侧，vertical 操作组在内容下方', type: "'horizontal' / 'vertical'", default: 'horizontal' },
-  { name: 'divider', desc: '是否显示底部分割线（最后一项自动隐藏）', type: 'boolean', default: 'true' },
+  {
+    name: 'layout',
+    desc: '布局方向：horizontal 操作组在右侧，vertical 操作组在内容下方',
+    type: "'horizontal' / 'vertical'",
+    default: 'horizontal',
+  },
+  {
+    name: 'divider',
+    desc: '是否显示底部分割线（最后一项自动隐藏）',
+    type: 'boolean',
+    default: 'true',
+  },
 ]
 
 const metaAttrRows = [
@@ -331,10 +382,12 @@ const metaSlotRows = [
   <div>
     <h1>ListItem 列表项</h1>
     <p class="docs-lead">
-      参考 Ant Design <code>List.Item</code> 封装的单个列表项（不含列表容器），
-      提供主内容、<code>actions</code> 操作组与 <code>extra</code> 额外内容三段式结构，
-      并配套 <code>ElxListItemMeta</code> 承载「头像 + 标题 + 描述」的元信息布局。
-      可自由放入 <code>ul</code>、卡片或任意容器中组合使用。
+      参考 Ant Design <code>List.Item</code> 封装的单个列表项（不含列表容器）， 提供主内容、<code
+        >actions</code
+      >
+      操作组与 <code>extra</code> 额外内容三段式结构， 并配套
+      <code>ElxListItemMeta</code> 承载「头像 + 标题 + 描述」的元信息布局。 可自由放入
+      <code>ul</code>、卡片或任意容器中组合使用。
     </p>
 
     <h2>基础用法</h2>
@@ -348,7 +401,9 @@ const metaSlotRows = [
           组件库 weekly 会议纪要已同步到知识库
           <template #actions>
             <ElButton link type="primary" @click="onEdit('会议纪要')">编辑</ElButton>
-            <ElButton link type="danger" @click="ElMessage.warning('示例数据不可删除')">删除</ElButton>
+            <ElButton link type="danger" @click="ElMessage.warning('示例数据不可删除')"
+              >删除</ElButton
+            >
           </template>
         </ElxListItem>
         <ElxListItem>
@@ -375,7 +430,9 @@ const metaSlotRows = [
           />
           <template #actions>
             <ElButton link type="primary" @click="onEdit(m.name)">编辑</ElButton>
-            <ElButton link type="primary" @click="ElMessage.info(`查看 ${m.name} 的主页`)">更多</ElButton>
+            <ElButton link type="primary" @click="ElMessage.info(`查看 ${m.name} 的主页`)"
+              >更多</ElButton
+            >
           </template>
         </ElxListItem>
       </div>
@@ -384,7 +441,7 @@ const metaSlotRows = [
     <h2>竖排布局与额外内容</h2>
     <DemoBlock
       title="竖排布局与额外内容"
-      description="<code>layout=&quot;vertical&quot;</code> 时操作组移到内容下方；<code>extra</code> 插槽在右侧承载封面图等大块内容。"
+      description='<code>layout="vertical"</code> 时操作组移到内容下方；<code>extra</code> 插槽在右侧承载封面图等大块内容。'
       :code="verticalCode"
     >
       <div>
@@ -411,7 +468,12 @@ const metaSlotRows = [
       <div>
         <div class="list-item-doc__toolbar">
           <ElSwitch v-model="showDivider" active-text="分割线" />
-          <ElButton size="small" plain :disabled="tasks.length === initialTasks.length" @click="onRestore">
+          <ElButton
+            size="small"
+            plain
+            :disabled="tasks.length === initialTasks.length"
+            @click="onRestore"
+          >
             恢复数据
           </ElButton>
         </div>

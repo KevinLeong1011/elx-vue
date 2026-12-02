@@ -4,10 +4,13 @@ import GuideDoc from './views/GuideDoc.vue'
 import RouterDoc from './views/RouterDoc.vue'
 import RequestDoc from './views/RequestDoc.vue'
 import AlertDoc from './views/AlertDoc.vue'
+import CardDoc from './views/CardDoc.vue'
+import CascaderDoc from './views/CascaderDoc.vue'
 import ConfirmButtonDoc from './views/ConfirmButtonDoc.vue'
 import DivideGroupDoc from './views/DivideGroupDoc.vue'
 import ListItemDoc from './views/ListItemDoc.vue'
 import HistoryItemDoc from './views/HistoryItemDoc.vue'
+import IconDoc from './views/IconDoc.vue'
 import PaginationDoc from './views/PaginationDoc.vue'
 import RadioListDoc from './views/RadioListDoc.vue'
 import CheckboxListDoc from './views/CheckboxListDoc.vue'
@@ -24,14 +27,19 @@ import FlexDoc from './views/FlexDoc.vue'
 import GridDoc from './views/GridDoc.vue'
 import TableDoc from './views/TableDoc.vue'
 import TourDoc from './views/TourDoc.vue'
+import AnchorDoc from './views/AnchorDoc.vue'
 import SideToolbarDoc from './views/SideToolbarDoc.vue'
+import SplitPanelDoc from './views/SplitPanelDoc.vue'
 import PageHeaderDoc from './views/PageHeaderDoc.vue'
+import RouterMenuDoc from './views/RouterMenuDoc.vue'
 import ProgressDoc from './views/ProgressDoc.vue'
 import WizardDoc from './views/WizardDoc.vue'
+import WaterMaskDoc from './views/WaterMaskDoc.vue'
+import HangingDoc from './views/HangingDoc.vue'
 
 export interface DocPage {
   id: string
-  group: '开发指南' | '核心能力' | '扩展组件'
+  group: '开发指南' | '核心能力' | '扩展组件' | '特殊效果'
   name: string
   subtitle?: string
   component: Component
@@ -40,13 +48,33 @@ export interface DocPage {
 export const pages: DocPage[] = [
   { id: 'guide', group: '开发指南', name: '快速上手', component: GuideDoc },
   { id: 'router', group: '核心能力', name: 'Router', subtitle: '路由核心', component: RouterDoc },
-  { id: 'request', group: '核心能力', name: 'Request', subtitle: '请求核心', component: RequestDoc },
+  {
+    id: 'request',
+    group: '核心能力',
+    name: 'Request',
+    subtitle: '请求核心',
+    component: RequestDoc,
+  },
   {
     id: 'alert',
     group: '扩展组件',
     name: 'Alert',
     subtitle: '警告提示',
     component: AlertDoc,
+  },
+  {
+    id: 'card',
+    group: '扩展组件',
+    name: 'Card',
+    subtitle: '卡片容器',
+    component: CardDoc,
+  },
+  {
+    id: 'cascader',
+    group: '扩展组件',
+    name: 'Cascader',
+    subtitle: '级联选择',
+    component: CascaderDoc,
   },
   {
     id: 'confirm-button',
@@ -61,6 +89,13 @@ export const pages: DocPage[] = [
     name: 'DivideGroup',
     subtitle: '分隔线组',
     component: DivideGroupDoc,
+  },
+  {
+    id: 'icon',
+    group: '扩展组件',
+    name: 'Icon',
+    subtitle: '图标',
+    component: IconDoc,
   },
   {
     id: 'list-item',
@@ -189,6 +224,13 @@ export const pages: DocPage[] = [
     component: TourDoc,
   },
   {
+    id: 'anchor',
+    group: '扩展组件',
+    name: 'Anchor',
+    subtitle: '锚点导航',
+    component: AnchorDoc,
+  },
+  {
     id: 'side-toolbar',
     group: '扩展组件',
     name: 'SideToolbar',
@@ -196,11 +238,25 @@ export const pages: DocPage[] = [
     component: SideToolbarDoc,
   },
   {
+    id: 'split-panel',
+    group: '扩展组件',
+    name: 'SplitPanel',
+    subtitle: '分栏面板',
+    component: SplitPanelDoc,
+  },
+  {
     id: 'page-header',
     group: '扩展组件',
     name: 'PageHeader',
     subtitle: '页头',
     component: PageHeaderDoc,
+  },
+  {
+    id: 'router-menu',
+    group: '扩展组件',
+    name: 'RouterMenu',
+    subtitle: '路由菜单',
+    component: RouterMenuDoc,
   },
   {
     id: 'progress',
@@ -215,6 +271,20 @@ export const pages: DocPage[] = [
     name: 'Wizard',
     subtitle: '向导',
     component: WizardDoc,
+  },
+  {
+    id: 'water-mask',
+    group: '特殊效果',
+    name: 'WaterMask',
+    subtitle: '水感蒙层',
+    component: WaterMaskDoc,
+  },
+  {
+    id: 'hanging',
+    group: '特殊效果',
+    name: 'Hanging',
+    subtitle: '悬挂效果',
+    component: HangingDoc,
   },
 ]
 

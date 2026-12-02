@@ -71,19 +71,14 @@
   }
 
   & &__item:first-child &__radio.el-radio-button .el-radio-button__inner {
-    border-radius: var(--el-border-radius-base, 4px)
-      var(--el-border-radius-base, 4px) 0 0;
+    border-radius: var(--el-border-radius-base, 4px) var(--el-border-radius-base, 4px) 0 0;
   }
 
   & &__item:last-child &__radio.el-radio-button .el-radio-button__inner {
-    border-radius: 0 0 var(--el-border-radius-base, 4px)
-      var(--el-border-radius-base, 4px);
+    border-radius: 0 0 var(--el-border-radius-base, 4px) var(--el-border-radius-base, 4px);
   }
 
-  &
-    &__item:first-child:last-child
-    &__radio.el-radio-button
-    .el-radio-button__inner {
+  & &__item:first-child:last-child &__radio.el-radio-button .el-radio-button__inner {
     border-radius: var(--el-border-radius-base, 4px);
   }
 

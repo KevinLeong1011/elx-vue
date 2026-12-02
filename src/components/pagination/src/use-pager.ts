@@ -186,9 +186,7 @@ export function usePager<T = any>(options: UsePagerOptions<T> = {}): Pager<T> {
     total,
     pageCount,
     offset: computed(() => (currentPage.value - 1) * pageSize.value),
-    start: computed(() =>
-      total.value === 0 ? 0 : (currentPage.value - 1) * pageSize.value + 1
-    ),
+    start: computed(() => (total.value === 0 ? 0 : (currentPage.value - 1) * pageSize.value + 1)),
     end: computed(() => {
       const end = currentPage.value * pageSize.value
       return total.value !== undefined ? Math.min(end, total.value) : end
@@ -232,7 +230,7 @@ export function usePager<T = any>(options: UsePagerOptions<T> = {}): Pager<T> {
       if (currentPage.value !== 1) currentPage.value = 1
       else void scheduleLoad()
     },
-    { deep: true }
+    { deep: true },
   )
 
   if (options.loader && options.immediate !== false) {

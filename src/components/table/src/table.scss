@@ -53,10 +53,64 @@
     gap: 8px;
     flex-wrap: wrap;
     margin-left: auto;
+
+    > *,
+    .el-button + .el-button {
+      margin-left: 0;
+    }
+
+    > * {
+      margin-right: 0;
+    }
   }
 
   &__search {
     width: 220px;
+  }
+
+  // 带图标的一键式按钮：图标与文字之间留少量间隙
+  &__btn svg {
+    margin-right: 4px;
+  }
+}
+
+// ---------- 上传（导入）弹窗 ----------
+
+.elx-table-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__template svg {
+    margin-right: 4px;
+  }
+
+  &__tip {
+    font-size: var(--el-font-size-extra-small);
+    color: var(--el-text-color-secondary);
+  }
+
+  &__drag {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--el-text-color-regular);
+    font-size: var(--el-font-size-small);
+  }
+
+  .el-upload {
+    width: 100%;
+  }
+
+  .el-upload-dragger {
+    padding: 24px 12px;
   }
 }
 
@@ -88,7 +142,7 @@
 
   &__fixed {
     flex: none;
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   &__footer {
@@ -96,7 +150,7 @@
     align-items: center;
     justify-content: space-between;
     margin-top: 8px;
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
     color: var(--el-text-color-secondary);
   }
 }
@@ -137,10 +191,10 @@
     flex: 1;
     padding: 4px 6px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--el-border-radius-base);
     background: none;
     text-align: left;
-    font-size: 13px;
+    font-size: var(--el-font-size-small);
     color: var(--el-text-color-primary);
     cursor: pointer;
 
@@ -148,5 +202,28 @@
       background: var(--el-fill-color-light);
       color: var(--el-color-primary);
     }
+  }
+}
+
+// ------- 样式 ----------
+
+html {
+  // el-table
+  .el-table {
+    // 只改 EP 自带变量，明暗主题与自定义主题都能跟随
+    --el-table-header-bg-color: var(--el-fill-color-light);
+  }
+
+  .el-table--border .el-table__cell {
+    border-right: 0;
+  }
+
+  .el-table th.el-table__cell {
+    border-right: 1px solid var(--el-table-border-color);
+  }
+
+  // 收敛到表格内，避免影响宿主应用中的其他 th
+  .el-table th * {
+    font-weight: bold;
   }
 }

@@ -7,7 +7,6 @@ import type {
   AccessGuardHandle,
   AccessGuardOptions,
   AccessVerdict,
-  Awaitable,
   GuardRoute,
   RouteAccess,
   RouteAccessKind,

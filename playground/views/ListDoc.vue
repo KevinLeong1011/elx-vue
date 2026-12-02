@@ -116,9 +116,24 @@ const attrColumns: ApiColumn[] = [
 
 const attrRows = [
   { name: 'options', desc: '选项数组', type: 'ListOption[]', default: '必填' },
-  { name: 'selected-option / v-model:selected-option', desc: '单选模式下当前选中的选项对象，清空时为 null', type: 'ListOption / null', default: '—' },
-  { name: 'selected-options / v-model:selected-options', desc: '多选模式下当前选中的选项对象数组', type: 'ListOption[]', default: '—' },
-  { name: 'multiple', desc: '是否多选：true 走 selectedOptions，false 走 selectedOption', type: 'boolean', default: 'false' },
+  {
+    name: 'selected-option / v-model:selected-option',
+    desc: '单选模式下当前选中的选项对象，清空时为 null',
+    type: 'ListOption / null',
+    default: '—',
+  },
+  {
+    name: 'selected-options / v-model:selected-options',
+    desc: '多选模式下当前选中的选项对象数组',
+    type: 'ListOption[]',
+    default: '—',
+  },
+  {
+    name: 'multiple',
+    desc: '是否多选：true 走 selectedOptions，false 走 selectedOption',
+    type: 'boolean',
+    default: 'false',
+  },
   { name: 'disabled', desc: '是否禁用', type: 'boolean', default: 'false' },
 ]
 
@@ -141,7 +156,11 @@ const eventColumns: ApiColumn[] = [
 ]
 
 const eventRows = [
-  { name: 'change', desc: '选中项变化时触发，单选抛出选项对象（清空为 null），多选抛出选项对象数组', params: '(option: ListOption / ListOption[] / null)' },
+  {
+    name: 'change',
+    desc: '选中项变化时触发，单选抛出选项对象（清空为 null），多选抛出选项对象数组',
+    params: '(option: ListOption / ListOption[] / null)',
+  },
   { name: 'remove-tag', desc: '多选模式下移除某个已选标签时触发', params: '(option: ListOption)' },
   { name: 'clear', desc: '点击清空按钮时触发', params: '—' },
   { name: 'visible-change', desc: '下拉框出现/隐藏时触发', params: '(visible: boolean)' },
@@ -166,9 +185,11 @@ const slotRows = [
     <h1>List 下拉列表</h1>
     <p class="docs-lead">
       基于 <code>ElSelect</code> + <code>ElOption</code> 封装的下拉列表，选中态以完整选项对象承载：
-      单选使用 <code>v-model:selected-option</code>，多选使用 <code>v-model:selected-options</code>，
-      可直接读取 <code>label</code> 及选项上携带的任意扩展字段。
-      未封装的属性（如 <code>placeholder</code>、<code>clearable</code>、<code>filterable</code> 等）会透传给内部的 ElSelect。
+      单选使用 <code>v-model:selected-option</code>，多选使用
+      <code>v-model:selected-options</code>， 可直接读取
+      <code>label</code> 及选项上携带的任意扩展字段。 未封装的属性（如
+      <code>placeholder</code>、<code>clearable</code>、<code>filterable</code> 等）会透传给内部的
+      ElSelect。
     </p>
 
     <h2>基础用法</h2>
@@ -203,9 +224,7 @@ const slotRows = [
           collapse-tags-tooltip
           placeholder="请选择城市"
         />
-        <p class="demo-tip">
-          已选：{{ selectedOptions.map((o) => o.label).join('、') || '无' }}
-        </p>
+        <p class="demo-tip">已选：{{ selectedOptions.map((o) => o.label).join('、') || '无' }}</p>
       </div>
     </DemoBlock>
 
@@ -247,9 +266,7 @@ const slotRows = [
 
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
-    <p>
-      其余属性透传给 <code>ElSelect</code>，完整列表参见 Element Plus Select 文档。
-    </p>
+    <p>其余属性透传给 <code>ElSelect</code>，完整列表参见 Element Plus Select 文档。</p>
 
     <h3>ListOption</h3>
     <ApiTable :columns="optionColumns" :rows="optionRows" />

@@ -17,7 +17,8 @@ export type FlexJustify =
   | (string & {})
 
 /** 交叉轴对齐（含首末行整体的 align-content 取值） */
-export type FlexAlign = 'normal' | 'stretch' | 'start' | 'end' | 'center' | 'baseline' | (string & {})
+export type FlexAlign =
+  'normal' | 'stretch' | 'start' | 'end' | 'center' | 'baseline' | (string & {})
 
 /** 间距预设，映射到 8 / 16 / 24px */
 export type FlexGapPreset = 'small' | 'middle' | 'large'

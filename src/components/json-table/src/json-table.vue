@@ -20,7 +20,7 @@ const props = withDefaults(
     data: () => [],
     schema: undefined,
     emptyText: '-',
-  }
+  },
 )
 
 /* ===================== 工具函数 ===================== */
@@ -107,7 +107,10 @@ function displayCell(value: any): string {
       :min-width="col.minWidth"
     >
       <template #default="{ row }">
-        <span v-if="col.type === 'boolean'" :class="row[col.prop] ? 'elx-json-table__bool-yes' : 'elx-json-table__bool-no'">
+        <span
+          v-if="col.type === 'boolean'"
+          :class="row[col.prop] ? 'elx-json-table__bool-yes' : 'elx-json-table__bool-no'"
+        >
           {{ row[col.prop] ? '✓' : '✗' }}
         </span>
         <span v-else-if="col.type === 'date'">{{ formatCell(row[col.prop], col.fmt) }}</span>

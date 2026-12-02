@@ -54,7 +54,7 @@ const alignAliases: Record<string, string> = {
 }
 
 const normalizeGap = (v: FlexGap): string =>
-  typeof v === 'number' ? `${v}px` : gapPresets[v] ?? String(v)
+  typeof v === 'number' ? `${v}px` : (gapPresets[v] ?? String(v))
 
 const normalizeWrap = (v: boolean | string): string | undefined =>
   typeof v === 'boolean' ? (v ? 'wrap' : 'nowrap') : v || undefined
@@ -65,7 +65,7 @@ const normalizeTrack = (key: FlexTrackKey, raw: unknown): string | undefined => 
   if (key === 'gap') return normalizeGap(raw as FlexGap)
   if (key === 'wrap') return normalizeWrap(raw as boolean | string)
   const value = String(raw)
-  return key === 'justify' || key === 'content' ? alignAliases[value] ?? value : value
+  return key === 'justify' || key === 'content' ? (alignAliases[value] ?? value) : value
 }
 
 // 所有取值以 --elx-flex-* 自定义属性下发，实际生效交给 flex.scss 的媒体查询级联，

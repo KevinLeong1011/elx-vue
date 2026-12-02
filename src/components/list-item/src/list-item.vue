@@ -17,7 +17,7 @@ withDefaults(
   {
     layout: 'horizontal',
     divider: true,
-  }
+  },
 )
 
 const slots = useSlots()
@@ -58,11 +58,7 @@ const ActionNode = (props: { node: VNode }) => props.node
 </script>
 
 <template>
-  <div
-    class="elx-list-item"
-    :class="[`is-${layout}`, { 'is-divider': divider }]"
-    v-bind="$attrs"
-  >
+  <div class="elx-list-item" :class="[`is-${layout}`, { 'is-divider': divider }]" v-bind="$attrs">
     <div class="elx-list-item__main">
       <slot />
       <ul v-if="$slots.actions" class="elx-list-item__actions">

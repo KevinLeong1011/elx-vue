@@ -44,7 +44,12 @@ const attrColumns: ApiColumn[] = [
 const attrRows = [
   { name: 'title', desc: '警告标题', type: 'string', default: '—' },
   { name: 'description', desc: '描述正文', type: 'string', default: '—' },
-  { name: 'type', desc: '警告类型，映射左侧边框语义色', type: 'success / info / warning / error', default: 'info' },
+  {
+    name: 'type',
+    desc: '警告类型，映射左侧边框语义色',
+    type: 'success / info / warning / error',
+    default: 'info',
+  },
   { name: 'effect', desc: '主题样式', type: 'light / dark', default: 'light' },
   { name: 'closable', desc: '是否可关闭', type: 'boolean', default: 'true' },
   { name: 'close-text', desc: '关闭按钮文案', type: 'string', default: '—' },
@@ -58,9 +63,7 @@ const eventColumns: ApiColumn[] = [
   { key: 'params', label: '回调参数', code: true },
 ]
 
-const eventRows = [
-  { name: 'close', desc: '点击关闭按钮时触发', params: '—' },
-]
+const eventRows = [{ name: 'close', desc: '点击关闭按钮时触发', params: '—' }]
 
 const slotColumns: ApiColumn[] = [
   { key: 'name', label: '插槽名', width: '180px' },
@@ -78,8 +81,9 @@ const slotRows = [
   <div>
     <h1>Alert 警告提示</h1>
     <p class="docs-lead">
-      基于 <code>ElAlert</code> 封装，将默认的整块彩色背景改为<strong>中性底色 + 左侧彩色边框</strong>，
-      标题跟随强调色，视觉上更克制、层次更清晰。未列出的属性会透传给内部的 ElAlert。
+      基于 <code>ElAlert</code> 封装，将默认的整块彩色背景改为<strong
+        >中性底色 + 左侧彩色边框</strong
+      >， 标题跟随强调色，视觉上更克制、层次更清晰。未列出的属性会透传给内部的 ElAlert。
     </p>
 
     <h2>基础用法</h2>
@@ -97,11 +101,7 @@ const slotRows = [
     </DemoBlock>
 
     <h2>描述正文</h2>
-    <DemoBlock
-      title="描述正文"
-      description="使用 description 属性补充详情说明。"
-      :code="descCode"
-    >
+    <DemoBlock title="描述正文" description="使用 description 属性补充详情说明。" :code="descCode">
       <ElxAlert
         type="success"
         title="提交成功"
@@ -110,11 +110,7 @@ const slotRows = [
     </DemoBlock>
 
     <h2>图标</h2>
-    <DemoBlock
-      title="图标"
-      description="设置 show-icon 显示对应类型的语义图标。"
-      :code="iconCode"
-    >
+    <DemoBlock title="图标" description="设置 show-icon 显示对应类型的语义图标。" :code="iconCode">
       <div class="demo-col">
         <ElxAlert type="info" show-icon title="信息提示" />
         <ElxAlert type="success" show-icon title="成功提示" />
@@ -140,9 +136,7 @@ const slotRows = [
 
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
-    <p>
-      其余属性透传给 <code>ElAlert</code>，完整列表参见 Element Plus Alert 文档。
-    </p>
+    <p>其余属性透传给 <code>ElAlert</code>，完整列表参见 Element Plus Alert 文档。</p>
 
     <h3>Events</h3>
     <ApiTable :columns="eventColumns" :rows="eventRows" />

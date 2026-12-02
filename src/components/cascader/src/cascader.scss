@@ -1,0 +1,47 @@
+.elx-cascader {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+
+  // display-render 覆盖层开启时隐藏输入框原生文本，避免与覆盖层重复
+  &.is-display-overlay {
+    .el-input__inner {
+      color: transparent;
+    }
+  }
+
+  .elx-cascader__display {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    // EP 的输入框左右内边距是编译期 SCSS 变量，此处按尺寸对齐（default 11px / small 7px / large 15px）
+    padding: 0 11px;
+    font-size: inherit;
+    color: var(--el-text-color-regular);
+    pointer-events: none;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &:has(.el-input--small) .elx-cascader__display {
+    padding: 0 7px;
+  }
+
+  &:has(.el-input--large) .elx-cascader__display {
+    padding: 0 15px;
+  }
+}
+
+// 下拉面板默认 teleport 到 body，故样式挂在专属 popper 类名下
+.elx-cascader-popper {
+  // 搜索命中段高亮（对齐 ant-design 的 em 样式）
+  .el-cascader-node__label em,
+  .el-cascader__suggestion-item em {
+    padding: 0;
+    font-style: normal;
+    font-weight: var(--el-font-weight-primary, 500);
+    color: var(--el-color-primary);
+  }
+}

@@ -106,7 +106,12 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'steps', desc: '步骤列表（title / description / disabled）', type: 'WizardStep[]', default: '[]' },
+  {
+    name: 'steps',
+    desc: '步骤列表（title / description / disabled）',
+    type: 'WizardStep[]',
+    default: '[]',
+  },
   { name: 'v-model', desc: '当前步骤索引', type: 'number', default: '0' },
   { name: 'clickable', desc: '是否允许点击步骤条跳转', type: 'boolean', default: 'true' },
   { name: 'show-steps', desc: '是否显示步骤条', type: 'boolean', default: 'true' },
@@ -168,12 +173,7 @@ const slotRows = [
       description="步骤设置 <code>disabled</code> 后不可点击，上一步/下一步会自动跳过；按钮文字可通过 <code>next-text</code>、<code>finish-text</code> 修改。"
       :code="disabledCode"
     >
-      <ElxWizard
-        v-model="disabledStep"
-        :steps="disabledSteps"
-        next-text="继续"
-        finish-text="提交"
-      >
+      <ElxWizard v-model="disabledStep" :steps="disabledSteps" next-text="继续" finish-text="提交">
         <template #default="{ index }">
           <p class="wizard-demo-text">
             当前为第 {{ index + 1 }} 步，禁用的「审批」步骤会被自动跳过。
@@ -200,7 +200,9 @@ const slotRows = [
         </template>
         <template #footer="{ prev, next, hasPrev, isLast }">
           <div class="wizard-demo-footer">
-            <span class="wizard-demo-footer__hint">第 {{ footerStep + 1 }} / {{ basicSteps.length }} 步</span>
+            <span class="wizard-demo-footer__hint"
+              >第 {{ footerStep + 1 }} / {{ basicSteps.length }} 步</span
+            >
             <div>
               <ElButton :disabled="!hasPrev" @click="prev">上一步</ElButton>
               <ElButton type="primary" @click="next">

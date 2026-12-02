@@ -111,7 +111,11 @@ const eventColumns: ApiColumn[] = [
 ]
 
 const eventRows = [
-  { name: 'update:modelValue', desc: '选中项变化时触发，值为按位或合并结果', params: 'value: number' },
+  {
+    name: 'update:modelValue',
+    desc: '选中项变化时触发，值为按位或合并结果',
+    params: 'value: number',
+  },
   { name: 'change', desc: '选中项变化时触发', params: 'value: number' },
 ]
 
@@ -135,8 +139,10 @@ const typeRows = [
     <h1>FlagEnumSelect 标志枚举选择</h1>
     <p class="docs-lead">
       用于<em>位标志枚举</em>（flag enum）字段：后端只存一个整数，每一位代表一个独立开关。
-      组件把它展开成多选下拉，勾选时按位或合并、回填时按位与拆解，<code>v-model</code> 绑定的始终是合并后的数值。
-      未封装的属性（如 <code>clearable</code>、<code>placeholder</code>、<code>size</code>、<code>disabled</code> 等）会透传给内部的 ElSelect。
+      组件把它展开成多选下拉，勾选时按位或合并、回填时按位与拆解，<code>v-model</code>
+      绑定的始终是合并后的数值。 未封装的属性（如
+      <code>clearable</code>、<code>placeholder</code>、<code>size</code>、<code>disabled</code>
+      等）会透传给内部的 ElSelect。
     </p>
 
     <h2>基础用法</h2>
@@ -149,7 +155,8 @@ const typeRows = [
         <ElxFlagEnumSelect v-model="basicValue" :labels="ROLE_LABELS" />
       </div>
       <p class="demo-hint">
-        当前值：<code>{{ basicValue ?? '—' }}</code>（{{ decode(roleOptions, basicValue) }}）
+        当前值：<code>{{ basicValue ?? '—' }}</code
+        >（{{ decode(roleOptions, basicValue) }}）
       </p>
     </DemoBlock>
 
@@ -163,7 +170,8 @@ const typeRows = [
         <ElxFlagEnumSelect v-model="dictValue" :options="dictOptions" clearable />
       </div>
       <p class="demo-hint">
-        当前值：<code>{{ dictValue ?? '—' }}</code>（{{ decode(dictOptions, dictValue) }}）
+        当前值：<code>{{ dictValue ?? '—' }}</code
+        >（{{ decode(dictOptions, dictValue) }}）
       </p>
     </DemoBlock>
 
@@ -190,8 +198,8 @@ const typeRows = [
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
     <p>
-      其余属性透传给 <code>ElSelect</code>，完整列表参见 Element Plus Select 文档；下拉始终为多选，无需额外传入
-      <code>multiple</code>。
+      其余属性透传给 <code>ElSelect</code>，完整列表参见 Element Plus Select
+      文档；下拉始终为多选，无需额外传入 <code>multiple</code>。
     </p>
 
     <h3>Events</h3>

@@ -1,0 +1,25 @@
+.elx-icon {
+  display: inline-block;
+  // 与同行文字基线对齐；在 flex 容器（按钮、菜单项）里这条不产生副作用
+  vertical-align: -0.15em;
+  // 按钮、菜单里空间不够时图标不许被压扁
+  flex-shrink: 0;
+}
+
+/* 线框：只描边，颜色由 currentColor 决定，粗细由 width 属性统一给 */
+.elx-icon--line {
+  path,
+  rect,
+  circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* 填充：整体填色，不能被上面的描边规则命中 */
+.elx-icon--fill {
+  fill: currentColor;
+  stroke: none;
+}

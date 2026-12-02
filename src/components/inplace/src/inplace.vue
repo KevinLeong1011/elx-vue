@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useSlots } from 'vue'
 import { ElButton, ElInput } from 'element-plus'
-import type {
-  InplaceBeforeChange,
-  InplaceEffect,
-  InplaceTrigger,
-  InplaceType,
-} from './types'
+import type { InplaceBeforeChange, InplaceEffect, InplaceTrigger, InplaceType } from './types'
 
 defineOptions({
   name: 'ElxInplace',
@@ -53,7 +48,7 @@ const props = withDefaults(
     autosize: () => ({ minRows: 2, maxRows: 6 }),
     size: 'default',
     beforeChange: undefined,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -138,7 +133,7 @@ async function confirm() {
   }
   if (props.beforeChange) {
     saving.value = true
-    let ok = false
+    let ok: boolean
     try {
       ok = await props.beforeChange(value)
     } catch {

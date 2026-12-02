@@ -61,15 +61,40 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'model-value', desc: '绑定的值，对外输出的是解析后的 JSON 结果', type: 'object / array / string / number / boolean / null', default: 'null' },
+  {
+    name: 'model-value',
+    desc: '绑定的值，对外输出的是解析后的 JSON 结果',
+    type: 'object / array / string / number / boolean / null',
+    default: 'null',
+  },
   { name: 'type', desc: '输入框类型', type: "'textarea' / 'input'", default: 'textarea' },
-  { name: 'autosize', desc: 'textarea 高度自适应，透传给 ElInput', type: 'boolean / object', default: 'true' },
+  {
+    name: 'autosize',
+    desc: 'textarea 高度自适应，透传给 ElInput',
+    type: 'boolean / object',
+    default: 'true',
+  },
   { name: 'placeholder', desc: '占位文字', type: 'string', default: '请输入JSON字符串' },
-  { name: 'disabled / readonly / clearable / rows', desc: '输入框状态属性，透传给 ElInput', type: 'boolean / number', default: 'false / false / true / 4' },
+  {
+    name: 'disabled / readonly / clearable / rows',
+    desc: '输入框状态属性，透传给 ElInput',
+    type: 'boolean / number',
+    default: 'false / false / true / 4',
+  },
   { name: 'show-format-button', desc: '是否显示格式化按钮', type: 'boolean', default: 'true' },
   { name: 'indent', desc: '格式化缩进空格数', type: 'number', default: '2' },
-  { name: 'validate-on-blur', desc: '失焦时自动验证并更新绑定值', type: 'boolean', default: 'true' },
-  { name: 'live-validate', desc: '输入时实时验证（只显示错误，不更新绑定值）', type: 'boolean', default: 'false' },
+  {
+    name: 'validate-on-blur',
+    desc: '失焦时自动验证并更新绑定值',
+    type: 'boolean',
+    default: 'true',
+  },
+  {
+    name: 'live-validate',
+    desc: '输入时实时验证（只显示错误，不更新绑定值）',
+    type: 'boolean',
+    default: 'false',
+  },
 ]
 
 const eventColumns: ApiColumn[] = [
@@ -156,9 +181,7 @@ function onChange(value: unknown) {
 
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
-    <p>
-      输入框相关属性由组件透传至 <code>ElInput</code>，完整列表参见 Element Plus Input 文档。
-    </p>
+    <p>输入框相关属性由组件透传至 <code>ElInput</code>，完整列表参见 Element Plus Input 文档。</p>
 
     <h3>Events</h3>
     <ApiTable :columns="eventColumns" :rows="eventRows" />

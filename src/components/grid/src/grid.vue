@@ -35,8 +35,7 @@ const props = defineProps({
 const normalizeSize = (v: number | string): string =>
   typeof v === 'number' ? `repeat(${v}, minmax(0, 1fr))` : String(v)
 
-const normalizeGap = (v: number | string): string =>
-  typeof v === 'number' ? `${v}px` : String(v)
+const normalizeGap = (v: number | string): string => (typeof v === 'number' ? `${v}px` : String(v))
 
 // 列轨以内联自定义属性下发，实际取值交给 grid.scss 中的媒体查询级联，
 // 避免行内 grid-template-columns 盖过断点样式

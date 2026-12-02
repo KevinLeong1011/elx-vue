@@ -101,12 +101,12 @@ function labelStyle(step: (typeof laidSteps.value)[number]) {
 }
 
 const textContent = computed(() =>
-  props.format
-    ? props.format(clamp(props.percentage))
-    : `${Math.round(clamp(props.percentage))}%`,
+  props.format ? props.format(clamp(props.percentage)) : `${Math.round(clamp(props.percentage))}%`,
 )
 
-function clamp(n: number) { return Math.min(100, Math.max(0, n)) }
+function clamp(n: number) {
+  return Math.min(100, Math.max(0, n))
+}
 
 function resolveColor(c: string) {
   return (THEME_SEQ as readonly string[]).includes(c) ? `var(--el-color-${c})` : c
@@ -122,7 +122,8 @@ function resolveColor(c: string) {
         :key="step._index"
         class="elx-progress__label"
         :style="labelStyle(step)"
-      >{{ step.label ?? `步骤${step._index + 1}` }}</span>
+        >{{ step.label ?? `步骤${step._index + 1}` }}</span
+      >
     </div>
 
     <!-- 步骤条（条纹分段） -->
