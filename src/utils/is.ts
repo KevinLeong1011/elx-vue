@@ -51,7 +51,11 @@ export function isDate(value: unknown): value is Date {
 
 /** 是否为 Promise */
 export function isPromise<T = any>(value: unknown): value is Promise<T> {
-  return isObject(value) && isFunction((value as Promise<T>).then) && isFunction((value as Promise<T>).catch)
+  return (
+    isObject(value) &&
+    isFunction((value as Promise<T>).then) &&
+    isFunction((value as Promise<T>).catch)
+  )
 }
 
 /**

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, TransitionGroup } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { ElCheckbox, ElCheckboxGroup } from 'element-plus'
 import type { CheckboxListOption, CheckboxListSortInfo, CheckboxListValue } from './types'
 
@@ -29,7 +29,7 @@ const props = withDefaults(
     draggable: true,
     border: true,
     disabled: false,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -52,7 +52,7 @@ watch(
   (options) => {
     innerOptions.value = [...options]
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 /** 正在拖拽项的当前索引 */
@@ -149,11 +149,7 @@ function onChange(value: (CheckboxListValue | boolean)[]) {
     @drop.prevent
   >
     <!-- FLIP 位移过渡：拖拽换位与排序提交时行平滑滑入新位置（原生拖拽幽灵独立跟手，不受影响） -->
-    <TransitionGroup
-      tag="div"
-      class="elx-checkbox-list__body"
-      move-class="elx-checkbox-list__move"
-    >
+    <TransitionGroup tag="div" class="elx-checkbox-list__body" move-class="elx-checkbox-list__move">
       <div
         v-for="(option, index) in innerOptions"
         :key="String(option.value)"

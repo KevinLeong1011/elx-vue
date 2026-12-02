@@ -230,23 +230,88 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const flexAttrRows = [
-  { name: 'direction', desc: '主轴方向，直接对应 flex-direction', type: "'row' | 'row-reverse' | 'column' | 'column-reverse'", default: "'row'" },
-  { name: 'wrap', desc: '换行，布尔值等价于 wrap / nowrap', type: "boolean / 'nowrap' | 'wrap' | 'wrap-reverse'", default: 'false' },
-  { name: 'justify', desc: '主轴对齐（justify-content）；between / around / evenly 会自动转为 space-*，也可直接写完整 CSS 值', type: "'start' | 'end' | 'center' | 'between' | 'around' | 'evenly' | …", default: '—' },
-  { name: 'align', desc: '交叉轴对齐（align-items）', type: "'start' | 'end' | 'center' | 'baseline' | 'stretch'", default: '—' },
-  { name: 'content', desc: '多行整体对齐（align-content），配合 wrap 使用，同样支持 between / around / evenly 简写', type: "'start' | 'end' | 'center' | 'between' | 'around' | 'stretch'", default: '—' },
-  { name: 'gap', desc: '间距：数字按 px，字符串原样（支持 "行距 列距" 双值），预设 small/middle/large 对应 8/16/24px', type: 'number / string', default: '0' },
-  { name: 'inline', desc: '使用 inline-flex，容器宽度随内容收缩', type: 'boolean', default: 'false' },
-  { name: 'sm / md / lg', desc: '对应断点起逐项覆盖的取值，未声明的属性沿用低一级结果', type: '{ direction, wrap, justify, align, content, gap }', default: '—' },
+  {
+    name: 'direction',
+    desc: '主轴方向，直接对应 flex-direction',
+    type: "'row' | 'row-reverse' | 'column' | 'column-reverse'",
+    default: "'row'",
+  },
+  {
+    name: 'wrap',
+    desc: '换行，布尔值等价于 wrap / nowrap',
+    type: "boolean / 'nowrap' | 'wrap' | 'wrap-reverse'",
+    default: 'false',
+  },
+  {
+    name: 'justify',
+    desc: '主轴对齐（justify-content）；between / around / evenly 会自动转为 space-*，也可直接写完整 CSS 值',
+    type: "'start' | 'end' | 'center' | 'between' | 'around' | 'evenly' | …",
+    default: '—',
+  },
+  {
+    name: 'align',
+    desc: '交叉轴对齐（align-items）',
+    type: "'start' | 'end' | 'center' | 'baseline' | 'stretch'",
+    default: '—',
+  },
+  {
+    name: 'content',
+    desc: '多行整体对齐（align-content），配合 wrap 使用，同样支持 between / around / evenly 简写',
+    type: "'start' | 'end' | 'center' | 'between' | 'around' | 'stretch'",
+    default: '—',
+  },
+  {
+    name: 'gap',
+    desc: '间距：数字按 px，字符串原样（支持 "行距 列距" 双值），预设 small/middle/large 对应 8/16/24px',
+    type: 'number / string',
+    default: '0',
+  },
+  {
+    name: 'inline',
+    desc: '使用 inline-flex，容器宽度随内容收缩',
+    type: 'boolean',
+    default: 'false',
+  },
+  {
+    name: 'sm / md / lg',
+    desc: '对应断点起逐项覆盖的取值，未声明的属性沿用低一级结果',
+    type: '{ direction, wrap, justify, align, content, gap }',
+    default: '—',
+  },
 ]
 
 const itemAttrRows = [
-  { name: 'grow', desc: 'flex-grow，不设置时保持原生 0；写 `grow` 布尔简写等价 grow=1', type: 'number / boolean', default: '—' },
-  { name: 'shrink', desc: 'flex-shrink，不设置时保持原生 1；写 `shrink` 布尔简写等价 shrink=1', type: 'number / boolean', default: '—' },
-  { name: 'basis', desc: 'flex-basis，数字按 px，可用 auto / 百分比', type: 'number / string', default: '—' },
-  { name: 'fill', desc: '语法糖，等价 flex: 1 1 0，占满剩余空间', type: 'boolean', default: 'false' },
+  {
+    name: 'grow',
+    desc: 'flex-grow，不设置时保持原生 0；写 `grow` 布尔简写等价 grow=1',
+    type: 'number / boolean',
+    default: '—',
+  },
+  {
+    name: 'shrink',
+    desc: 'flex-shrink，不设置时保持原生 1；写 `shrink` 布尔简写等价 shrink=1',
+    type: 'number / boolean',
+    default: '—',
+  },
+  {
+    name: 'basis',
+    desc: 'flex-basis，数字按 px，可用 auto / 百分比',
+    type: 'number / string',
+    default: '—',
+  },
+  {
+    name: 'fill',
+    desc: '语法糖，等价 flex: 1 1 0，占满剩余空间',
+    type: 'boolean',
+    default: 'false',
+  },
   { name: 'order', desc: '视觉排序，无需改动 DOM 顺序', type: 'number', default: '—' },
-  { name: 'self', desc: '单项交叉轴对齐（align-self），覆盖容器 align', type: "'auto' | 'start' | 'end' | 'center' | 'baseline' | 'stretch'", default: '—' },
+  {
+    name: 'self',
+    desc: '单项交叉轴对齐（align-self），覆盖容器 align',
+    type: "'auto' | 'start' | 'end' | 'center' | 'baseline' | 'stretch'",
+    default: '—',
+  },
 ]
 
 const bpColumns: ApiColumn[] = [
@@ -268,11 +333,12 @@ const bpRows = [
     <h1>Flex 弹性布局</h1>
     <p class="docs-lead">
       Element Plus 没有提供 Flex 布局组件（只有管间距的 <code>ElSpace</code> 与百分比栅格
-      <code>ElRow</code> / <code>ElCol</code>），<code>ElxFlex</code> 补齐这一段：
-      容器用 <code>direction</code> / <code>justify</code> / <code>align</code> / <code>gap</code>
-      一行声明，子项 <code>ElxFlexItem</code> 直接书写 <code>grow</code> / <code>basis</code> /
-      <code>fill</code> / <code>order</code>，并自带 <code>min-width: 0</code>
-      解决 flex 子项被长内容撑破的高频问题。断点方案与 <code>ElxGrid</code> 同构。
+      <code>ElRow</code> / <code>ElCol</code>），<code>ElxFlex</code> 补齐这一段： 容器用
+      <code>direction</code> / <code>justify</code> / <code>align</code> /
+      <code>gap</code> 一行声明，子项 <code>ElxFlexItem</code> 直接书写 <code>grow</code> /
+      <code>basis</code> / <code>fill</code> / <code>order</code>，并自带
+      <code>min-width: 0</code> 解决 flex 子项被长内容撑破的高频问题。断点方案与
+      <code>ElxGrid</code> 同构。
     </p>
 
     <h2>对齐</h2>
@@ -303,7 +369,7 @@ const bpRows = [
     <h2>间距</h2>
     <DemoBlock
       title="gap 预设与双值"
-      description="<code>gap</code> 接受数字（按 px）、<code>small</code> / <code>middle</code> / <code>large</code> 预设（8 / 16 / 24px）以及 <code>&quot;4px 20px&quot;</code> 这类「行距 列距」双值——换行时行间距由第一个值控制，这正是 <code>ElRow</code> 的 <code>gutter</code> 管不到的地方。"
+      description='<code>gap</code> 接受数字（按 px）、<code>small</code> / <code>middle</code> / <code>large</code> 预设（8 / 16 / 24px）以及 <code>"4px 20px"</code> 这类「行距 列距」双值——换行时行间距由第一个值控制，这正是 <code>ElRow</code> 的 <code>gutter</code> 管不到的地方。'
       :code="gapCode"
     >
       <div class="demo-row">
@@ -385,14 +451,7 @@ const bpRows = [
         当前视口宽度 <strong>{{ viewport }}px</strong>
         <ElTag size="small" effect="plain" round>{{ breakpoint }}</ElTag>
       </p>
-      <ElxFlex
-        direction="column"
-        :gap="8"
-        :sm="sm"
-        :md="md"
-        :lg="lg"
-        class="demo-flex__stage"
-      >
+      <ElxFlex direction="column" :gap="8" :sm="sm" :md="md" :lg="lg" class="demo-flex__stage">
         <ElxFlexItem v-for="n in 3" :key="n" fill>
           <div class="demo-flex__box" :class="{ 'is-alt': n === 2 }">{{ n }}</div>
         </ElxFlexItem>

@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import {
-  ElMessage,
-  ElOption,
-  ElRadioButton,
-  ElRadioGroup,
-  ElSelect,
-  ElTag,
-} from 'element-plus'
+import { ElMessage, ElOption, ElRadioButton, ElRadioGroup, ElSelect, ElTag } from 'element-plus'
 import type { InplaceEffect } from 'elx-vue'
 import DemoBlock from '../components/DemoBlock.vue'
 import ApiTable from '../components/ApiTable.vue'
@@ -191,16 +184,51 @@ const attrColumns: ApiColumn[] = [
 const attrRows = [
   { name: 'model-value / v-model', desc: '当前文本值', type: 'string', default: "''" },
   { name: 'type', desc: '内置编辑器类型', type: "'text' | 'textarea'", default: "'text'" },
-  { name: 'trigger', desc: '进入编辑态的触发方式', type: "'click' | 'dblclick'", default: "'click'" },
-  { name: 'effect', desc: '展示态与编辑态切换动画', type: "'fade' | 'zoom' | 'slide' | 'flip'", default: "'fade'" },
+  {
+    name: 'trigger',
+    desc: '进入编辑态的触发方式',
+    type: "'click' | 'dblclick'",
+    default: "'click'",
+  },
+  {
+    name: 'effect',
+    desc: '展示态与编辑态切换动画',
+    type: "'fade' | 'zoom' | 'slide' | 'flip'",
+    default: "'fade'",
+  },
   { name: 'disabled', desc: '是否禁用（禁用后不可进入编辑）', type: 'boolean', default: 'false' },
   { name: 'placeholder', desc: '编辑器占位文字', type: 'string', default: '请输入内容' },
   { name: 'empty-text', desc: '值为空时展示态的占位文字', type: 'string', default: '暂无内容' },
-  { name: 'maxlength', desc: '最大输入长度，透传给 ElInput', type: 'number / string', default: '—' },
-  { name: 'show-word-limit', desc: '是否显示字数统计（需配合 maxlength）', type: 'boolean', default: 'false' },
-  { name: 'autosize', desc: 'textarea 自适应高度，透传给 ElInput', type: 'boolean / object', default: '{ minRows: 2, maxRows: 6 }' },
-  { name: 'size', desc: '编辑器尺寸，透传给 ElInput', type: "'small' | 'default' | 'large'", default: "'default'" },
-  { name: 'before-change', desc: '提交前钩子，返回 false 中断提交并抖动提示，支持异步', type: '(value: string) => boolean | Promise<boolean>', default: '—' },
+  {
+    name: 'maxlength',
+    desc: '最大输入长度，透传给 ElInput',
+    type: 'number / string',
+    default: '—',
+  },
+  {
+    name: 'show-word-limit',
+    desc: '是否显示字数统计（需配合 maxlength）',
+    type: 'boolean',
+    default: 'false',
+  },
+  {
+    name: 'autosize',
+    desc: 'textarea 自适应高度，透传给 ElInput',
+    type: 'boolean / object',
+    default: '{ minRows: 2, maxRows: 6 }',
+  },
+  {
+    name: 'size',
+    desc: '编辑器尺寸，透传给 ElInput',
+    type: "'small' | 'default' | 'large'",
+    default: "'default'",
+  },
+  {
+    name: 'before-change',
+    desc: '提交前钩子，返回 false 中断提交并抖动提示，支持异步',
+    type: '(value: string) => boolean | Promise<boolean>',
+    default: '—',
+  },
 ]
 
 const eventColumns: ApiColumn[] = [
@@ -210,7 +238,11 @@ const eventColumns: ApiColumn[] = [
 ]
 
 const eventRows = [
-  { name: 'change', desc: '提交成功且值发生变化时触发', params: '(value: string, oldValue: string)' },
+  {
+    name: 'change',
+    desc: '提交成功且值发生变化时触发',
+    params: '(value: string, oldValue: string)',
+  },
   { name: 'edit', desc: '进入编辑态时触发', params: '—' },
   { name: 'cancel', desc: '点击取消按钮或按 Esc 退出编辑时触发', params: '—' },
 ]
@@ -223,7 +255,11 @@ const slotColumns: ApiColumn[] = [
 
 const slotRows = [
   { name: 'default', desc: '自定义展示态内容，缺省渲染文本值', params: '{ value: string }' },
-  { name: 'editor', desc: '自定义编辑器，通过 update 回写草稿值', params: '{ value: string, update: (value: string) => void }' },
+  {
+    name: 'editor',
+    desc: '自定义编辑器，通过 update 回写草稿值',
+    params: '{ value: string, update: (value: string) => void }',
+  },
 ]
 </script>
 
@@ -232,9 +268,9 @@ const slotRows = [
     <h1>Inplace 就地编辑</h1>
     <p class="docs-lead">
       点击文本直接在原位切换为编辑器，确认后提交、取消则还原，适用于标题、备注等轻量字段的快速修改。
-      内置 <code>fade</code> / <code>zoom</code> / <code>slide</code> / <code>flip</code>
-      四种切换动画，并附带保存成功高亮脉冲、校验失败抖动、编辑图标 hover 弹出等反馈动效；
-      支持异步 <code>before-change</code> 校验、多行文本与自定义展示 / 编辑器插槽。
+      内置 <code>fade</code> / <code>zoom</code> / <code>slide</code> /
+      <code>flip</code> 四种切换动画，并附带保存成功高亮脉冲、校验失败抖动、编辑图标 hover
+      弹出等反馈动效； 支持异步 <code>before-change</code> 校验、多行文本与自定义展示 / 编辑器插槽。
     </p>
 
     <h2>基础用法</h2>
@@ -269,7 +305,7 @@ const slotRows = [
     <h2>多行文本</h2>
     <DemoBlock
       title="多行文本"
-      description="<code>type=&quot;textarea&quot;</code> 切换为多行编辑器，高度随内容自适应；普通回车换行，<code>Ctrl / Cmd + Enter</code> 提交，配合 <code>maxlength</code> 与 <code>show-word-limit</code> 显示字数统计。"
+      description='<code>type="textarea"</code> 切换为多行编辑器，高度随内容自适应；普通回车换行，<code>Ctrl / Cmd + Enter</code> 提交，配合 <code>maxlength</code> 与 <code>show-word-limit</code> 显示字数统计。'
       :code="textareaCode"
     >
       <ElxInplace
@@ -293,7 +329,7 @@ const slotRows = [
     <h2>触发方式与禁用</h2>
     <DemoBlock
       title="触发方式与禁用"
-      description="<code>trigger=&quot;dblclick&quot;</code> 改为双击进入编辑，避免误触；<code>disabled</code> 完全禁用编辑；值为空时展示 <code>empty-text</code> 占位文字。"
+      description='<code>trigger="dblclick"</code> 改为双击进入编辑，避免误触；<code>disabled</code> 完全禁用编辑；值为空时展示 <code>empty-text</code> 占位文字。'
       :code="triggerCode"
     >
       <div class="demo-row">
@@ -318,11 +354,7 @@ const slotRows = [
             </ElTag>
           </template>
           <template #editor="{ value, update }">
-            <ElSelect
-              :model-value="value"
-              style="width: 160px"
-              @update:model-value="update"
-            >
+            <ElSelect :model-value="value" style="width: 160px" @update:model-value="update">
               <ElOption label="在线" value="online" />
               <ElOption label="忙碌" value="busy" />
               <ElOption label="离线" value="offline" />

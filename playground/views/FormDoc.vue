@@ -116,7 +116,13 @@ let nextId = 1006
 
 const members = ref<Member[]>([
   { id: 1001, name: '陈嘉伟', department: '研发中心', role: '前端工程师', createdAt: '2026-03-02' },
-  { id: 1002, name: '林雅婷', department: '产品设计部', role: 'UI 设计师', createdAt: '2026-04-11' },
+  {
+    id: 1002,
+    name: '林雅婷',
+    department: '产品设计部',
+    role: 'UI 设计师',
+    createdAt: '2026-04-11',
+  },
   { id: 1003, name: '黄志强', department: '市场运营部', role: '运营专员', createdAt: '2026-05-06' },
   { id: 1004, name: '张淑芬', department: '人力资源部', role: '人事专员', createdAt: '2026-06-18' },
   { id: 1005, name: '李建宏', department: '财务部', role: '会计', createdAt: '2026-07-09' },
@@ -227,9 +233,24 @@ const attrRows = [
   { name: 'show-footer', desc: '是否显示底部操作区', type: 'boolean', default: 'true' },
   { name: 'submit-text', desc: '提交按钮文字', type: 'string', default: "'保存'" },
   { name: 'cancel-text', desc: '取消按钮文字', type: 'string', default: "'取消'" },
-  { name: 'cols', desc: '启用内置 ElxGrid 布局时的列数，未传则保持原生块级堆叠', type: 'number | string', default: '—' },
-  { name: 'gap', desc: '网格列间距，数字按 px 处理；行间距固定为 0', type: 'number | string', default: '16' },
-  { name: 'sm', desc: '≥768px 时覆盖 cols，与 ElxGrid 断点约定一致', type: 'number | string', default: '—' },
+  {
+    name: 'cols',
+    desc: '启用内置 ElxGrid 布局时的列数，未传则保持原生块级堆叠',
+    type: 'number | string',
+    default: '—',
+  },
+  {
+    name: 'gap',
+    desc: '网格列间距，数字按 px 处理；行间距固定为 0',
+    type: 'number | string',
+    default: '16',
+  },
+  {
+    name: 'sm',
+    desc: '≥768px 时覆盖 cols，与 ElxGrid 断点约定一致',
+    type: 'number | string',
+    default: '—',
+  },
   { name: 'md', desc: '≥992px 时覆盖 cols', type: 'number | string', default: '—' },
   { name: 'lg', desc: '≥1200px 时覆盖 cols', type: 'number | string', default: '—' },
 ]
@@ -242,11 +263,31 @@ const itemAttrColumns: ApiColumn[] = [
 ]
 
 const itemAttrRows = [
-  { name: 'col-span', desc: '在 ElxGrid 中占几列，声明后字段项自动套一层 ElxGridItem', type: 'number', default: '—' },
+  {
+    name: 'col-span',
+    desc: '在 ElxGrid 中占几列，声明后字段项自动套一层 ElxGridItem',
+    type: 'number',
+    default: '—',
+  },
   { name: 'row-span', desc: '在 ElxGrid 中占几行', type: 'number', default: '—' },
-  { name: 'col-start / row-start', desc: '起始列 / 行（1 基），未设则按自动布局流放置', type: 'number', default: '—' },
-  { name: 'sm / md / lg', desc: '≥ 768 / 992 / 1200px 时覆盖 col-span，与 ElxGrid 断点约定一致', type: 'number', default: '—' },
-  { name: 'label / prop / rules …', desc: '其余属性透传给 ElFormItem（如 label、prop、required 等），插槽亦透传', type: '—', default: '—' },
+  {
+    name: 'col-start / row-start',
+    desc: '起始列 / 行（1 基），未设则按自动布局流放置',
+    type: 'number',
+    default: '—',
+  },
+  {
+    name: 'sm / md / lg',
+    desc: '≥ 768 / 992 / 1200px 时覆盖 col-span，与 ElxGrid 断点约定一致',
+    type: 'number',
+    default: '—',
+  },
+  {
+    name: 'label / prop / rules …',
+    desc: '其余属性透传给 ElFormItem（如 label、prop、required 等），插槽亦透传',
+    type: '—',
+    default: '—',
+  },
 ]
 
 const slotColumns: ApiColumn[] = [
@@ -267,17 +308,67 @@ const optionsColumns: ApiColumn[] = [
 ]
 
 const optionsRows = [
-  { name: 'data', desc: '默认表单数据（新增时的初始值），深克隆为 form.data', type: 'T', default: '—' },
-  { name: 'rules', desc: '校验规则，承载为 form.rules，ElxForm 自动绑定；模板上显式传 rules 可覆盖', type: 'FormRules', default: '—' },
+  {
+    name: 'data',
+    desc: '默认表单数据（新增时的初始值），深克隆为 form.data',
+    type: 'T',
+    default: '—',
+  },
+  {
+    name: 'rules',
+    desc: '校验规则，承载为 form.rules，ElxForm 自动绑定；模板上显式传 rules 可覆盖',
+    type: 'FormRules',
+    default: '—',
+  },
   { name: 'idKey', desc: '主键字段名，复制新增时自动剔除', type: 'string', default: "'id'" },
-  { name: 'copyOmitKeys', desc: '复制新增时额外剔除的字段（如创建时间等审计字段）', type: 'string[]', default: '—' },
-  { name: 'titles', desc: '各模式标题，用于 form.title', type: 'Partial<Record<FormMode, string>>', default: '新增 / 编辑 / 复制新增 / 查看' },
-  { name: 'loader', desc: '详情加载器：编辑 / 复制 / 查看时按主键加载，返回值写入 form.data', type: '(id: any, form: Form<T>) => MaybePromise<T>', default: '—' },
-  { name: 'saver', desc: '保存器：mode 为 create / copy 时走新增接口，edit 时走更新接口', type: '(data: T, mode: FormMode, form: Form<T>) => any', default: '—' },
-  { name: 'remover', desc: '删除器：remove(row) 时以行数据调用', type: '(data: T, form: Form<T>) => any', default: '—' },
-  { name: 'onSuccess', desc: '保存 / 删除成功后触发（自动关闭前），常用于提示与刷新列表', type: '(result: any, form: Form<T>) => void', default: '—' },
-  { name: 'onError', desc: '失败时触发；未配置时错误继续抛出', type: '(error: unknown, form: Form<T>) => void', default: '—' },
-  { name: 'closeOnSuccess', desc: '保存成功后是否自动关闭（form.visible = false）', type: 'boolean', default: 'true' },
+  {
+    name: 'copyOmitKeys',
+    desc: '复制新增时额外剔除的字段（如创建时间等审计字段）',
+    type: 'string[]',
+    default: '—',
+  },
+  {
+    name: 'titles',
+    desc: '各模式标题，用于 form.title',
+    type: 'Partial<Record<FormMode, string>>',
+    default: '新增 / 编辑 / 复制新增 / 查看',
+  },
+  {
+    name: 'loader',
+    desc: '详情加载器：编辑 / 复制 / 查看时按主键加载，返回值写入 form.data',
+    type: '(id: any, form: Form<T>) => MaybePromise<T>',
+    default: '—',
+  },
+  {
+    name: 'saver',
+    desc: '保存器：mode 为 create / copy 时走新增接口，edit 时走更新接口',
+    type: '(data: T, mode: FormMode, form: Form<T>) => any',
+    default: '—',
+  },
+  {
+    name: 'remover',
+    desc: '删除器：remove(row) 时以行数据调用',
+    type: '(data: T, form: Form<T>) => any',
+    default: '—',
+  },
+  {
+    name: 'onSuccess',
+    desc: '保存 / 删除成功后触发（自动关闭前），常用于提示与刷新列表',
+    type: '(result: any, form: Form<T>) => void',
+    default: '—',
+  },
+  {
+    name: 'onError',
+    desc: '失败时触发；未配置时错误继续抛出',
+    type: '(error: unknown, form: Form<T>) => void',
+    default: '—',
+  },
+  {
+    name: 'closeOnSuccess',
+    desc: '保存成功后是否自动关闭（form.visible = false）',
+    type: 'boolean',
+    default: 'true',
+  },
 ]
 
 const formColumns: ApiColumn[] = [
@@ -298,13 +389,41 @@ const formRows = [
   { name: 'isCreate', desc: '是否新增语义（create / copy）', type: 'boolean' },
   { name: 'isEdit', desc: '是否编辑', type: 'boolean' },
   { name: 'isView', desc: '是否查看（ElxForm 自动禁用）', type: 'boolean' },
-  { name: 'create', desc: '打开新增：恢复默认数据并合并 patch', type: '(patch?: Partial<T>) => void' },
-  { name: 'edit', desc: '打开编辑：写入行数据，配置 loader 时按主键加载详情', type: '(row: Partial<T>) => Promise<void>' },
-  { name: 'copy', desc: '打开复制新增：同编辑加载，但剔除主键与 copyOmitKeys 字段', type: '(row: Partial<T>) => Promise<void>' },
-  { name: 'view', desc: '打开查看：同编辑加载，表单只读', type: '(row: Partial<T>) => Promise<void>' },
-  { name: 'submit', desc: '校验并调用 saver 提交，成功后触发 onSuccess 并按配置关闭', type: '() => Promise<void>' },
-  { name: 'remove', desc: '调用 remover 删除，缺省删除 form.data，成功后触发 onSuccess', type: '(row?: T) => Promise<void>' },
-  { name: 'validate', desc: '校验表单（由 ElxForm 注入实现，未挂载时恒通过）', type: '() => Promise<boolean>' },
+  {
+    name: 'create',
+    desc: '打开新增：恢复默认数据并合并 patch',
+    type: '(patch?: Partial<T>) => void',
+  },
+  {
+    name: 'edit',
+    desc: '打开编辑：写入行数据，配置 loader 时按主键加载详情',
+    type: '(row: Partial<T>) => Promise<void>',
+  },
+  {
+    name: 'copy',
+    desc: '打开复制新增：同编辑加载，但剔除主键与 copyOmitKeys 字段',
+    type: '(row: Partial<T>) => Promise<void>',
+  },
+  {
+    name: 'view',
+    desc: '打开查看：同编辑加载，表单只读',
+    type: '(row: Partial<T>) => Promise<void>',
+  },
+  {
+    name: 'submit',
+    desc: '校验并调用 saver 提交，成功后触发 onSuccess 并按配置关闭',
+    type: '() => Promise<void>',
+  },
+  {
+    name: 'remove',
+    desc: '调用 remover 删除，缺省删除 form.data，成功后触发 onSuccess',
+    type: '(row?: T) => Promise<void>',
+  },
+  {
+    name: 'validate',
+    desc: '校验表单（由 ElxForm 注入实现，未挂载时恒通过）',
+    type: '() => Promise<boolean>',
+  },
   { name: 'reset', desc: '恢复打开时的数据快照并清除校验', type: '() => void' },
   { name: 'close', desc: '关闭（form.visible = false）', type: '() => void' },
 ]
@@ -314,12 +433,13 @@ const formRows = [
   <div>
     <h1>Form 表单</h1>
     <p class="docs-lead">
-      在 <code>ElForm</code> 基础上封装 <code>useForm</code> 响应式表单对象，
-      把传统 CRUD 页面分散的 <code>dialogVisible</code>、<code>isEdit</code>、
-      <code>formData</code>、<code>submitting</code> 等状态与新增、编辑、复制新增、
-      查看、提交、删除动作收拢为单一对象；组件只需接收一个 <code>form</code> 属性，
-      字段区完全由业务通过插槽自定义。校验规则由 <code>form.rules</code> 承载，
-      <code>label-width</code> 等其余属性透传给 <code>ElForm</code>。
+      在 <code>ElForm</code> 基础上封装 <code>useForm</code> 响应式表单对象， 把传统 CRUD 页面分散的
+      <code>dialogVisible</code>、<code>isEdit</code>、 <code>formData</code>、<code
+        >submitting</code
+      >
+      等状态与新增、编辑、复制新增、 查看、提交、删除动作收拢为单一对象；组件只需接收一个
+      <code>form</code> 属性， 字段区完全由业务通过插槽自定义。校验规则由
+      <code>form.rules</code> 承载， <code>label-width</code> 等其余属性透传给 <code>ElForm</code>。
     </p>
 
     <h2>基础用法</h2>
@@ -333,13 +453,25 @@ const formRows = [
           <ElInput v-model="basicForm.data.name" placeholder="请输入姓名" />
         </ElFormItem>
         <ElFormItem label="部门" prop="department">
-          <ElSelect v-model="basicForm.data.department" placeholder="请选择部门" style="width: 100%">
+          <ElSelect
+            v-model="basicForm.data.department"
+            placeholder="请选择部门"
+            style="width: 100%"
+          >
             <ElOption v-for="d in departments" :key="d" :label="d" :value="d" />
           </ElSelect>
         </ElFormItem>
       </ElxForm>
-      <div v-if="basicRecords.length" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px">
-        <ElTag v-for="(record, index) in basicRecords" :key="index" type="success" disable-transitions>
+      <div
+        v-if="basicRecords.length"
+        style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"
+      >
+        <ElTag
+          v-for="(record, index) in basicRecords"
+          :key="index"
+          type="success"
+          disable-transitions
+        >
           {{ record }}
         </ElTag>
       </div>
@@ -410,11 +542,7 @@ const formRows = [
         width="480px"
         :close-on-click-modal="false"
       >
-        <ElxForm
-          :form="crudForm"
-          label-width="80px"
-          v-loading="crudForm.loading"
-        >
+        <ElxForm v-loading="crudForm.loading" :form="crudForm" label-width="80px">
           <template #default="{ data }">
             <ElFormItem label="姓名" prop="name">
               <ElInput v-model="data.name" placeholder="请输入姓名" />
@@ -438,8 +566,8 @@ const formRows = [
     <ApiTable :columns="attrColumns" :rows="attrRows" />
     <p>
       其余非布局属性（如 <code>label-width</code>、<code>label-position</code>、
-      <code>size</code>、<code>inline</code> 等）透传给 <code>ElForm</code>，完整列表参见
-      Element Plus Form 文档。校验规则默认取 <code>form.rules</code>，模板上显式传入
+      <code>size</code>、<code>inline</code> 等）透传给 <code>ElForm</code>，完整列表参见 Element
+      Plus Form 文档。校验规则默认取 <code>form.rules</code>，模板上显式传入
       <code>rules</code> 可覆盖。
     </p>
 
@@ -447,8 +575,8 @@ const formRows = [
     <ApiTable :columns="itemAttrColumns" :rows="itemAttrRows" />
     <p>
       <code>ElxFormItem</code> 是 <code>ElFormItem</code> 的薄壳，仅在声明了 <code>col-span</code> /
-      <code>sm</code> 等网格属性时多套一层 <code>ElxGridItem</code>，其他情况直接渲染 <code>ElFormItem</code>；
-      可与原生 <code>ElFormItem</code> 混用。
+      <code>sm</code> 等网格属性时多套一层 <code>ElxGridItem</code>，其他情况直接渲染
+      <code>ElFormItem</code>； 可与原生 <code>ElFormItem</code> 混用。
     </p>
 
     <h3>Slots</h3>

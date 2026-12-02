@@ -56,8 +56,9 @@ try {
   }
 }`
 
-const envelopeCode = `// 后端字段名不同？改映射即可，无需重写拦截器
+const envelopeCode = `// 对应多个后端时，各自命名注册
 const legacy = createRequest({
+  name: 'legacy',        // 实例名，默认 'default'
   baseURL: '/legacy-api',
   successCode: '200',
   resultKeys: { code: 'retCode', message: 'retMsg', data: 'result' },
@@ -65,10 +66,17 @@ const legacy = createRequest({
 
 // 自定义鉴权头（如网关要求 token 无前缀）
 const gateway = createRequest({
+  name: 'gateway',
   getToken: () => sessionStorage.getItem('gw_token'),
   tokenHeader: 'X-Token',
   tokenPrefix: '',
 })
+
+// 在任意组件 / store 中按名获取已注册实例，无需层层传递
+import { useRequest } from 'elx-vue'
+const legacy = useRequest('legacy')
+const gateway = useRequest('gateway')
+const http   = useRequest()          // 等价于 useRequest('default')
 
 // 文件下载：响应不是信封时原样透传，配合 responseType 使用
 const blob = await gateway.get('/export', { responseType: 'blob' })`
@@ -122,12 +130,22 @@ function mockAdapter(config: InternalAxiosRequestConfig): Promise<AxiosResponse>
       respond(config, {
         code: '0',
         message: 'ok',
-        data: { list: [{ id: 1, name: 'Atlas' }, { id: 2, name: 'Nova' }], total: 42, page: 1, pageSize: 20 },
+        data: {
+          list: [
+            { id: 1, name: 'Atlas' },
+            { id: 2, name: 'Nova' },
+          ],
+          total: 42,
+          page: 1,
+          pageSize: 20,
+        },
       }),
     )
   }
   if (url.includes('/denied')) {
-    return Promise.resolve(respond(config, { code: '4001', message: '该项目已归档，不可编辑', data: null }))
+    return Promise.resolve(
+      respond(config, { code: '4001', message: '该项目已归档，不可编辑', data: null }),
+    )
   }
   if (url.includes('/unauthorized')) {
     return Promise.reject(
@@ -147,7 +165,9 @@ function mockAdapter(config: InternalAxiosRequestConfig): Promise<AxiosResponse>
   if (url.includes('/offline')) {
     return Promise.reject(new AxiosError('Network Error', 'ERR_NETWORK', config, {}))
   }
-  return Promise.resolve(respond(config, { code: '0', message: 'ok', data: { id: 1, name: '张三', role: 'PM' } }))
+  return Promise.resolve(
+    respond(config, { code: '0', message: 'ok', data: { id: 1, name: '张三', role: 'PM' } }),
+  )
 }
 
 const http = createRequest({
@@ -193,13 +213,34 @@ const optionsColumns: ApiColumn[] = [
 ]
 
 const optionsRows = [
+  {
+    name: 'name',
+    type: 'string',
+    desc: "实例名称，用于 useRequest(name) 按名获取，默认 'default'",
+  },
   { name: 'baseURL', type: 'string', desc: '接口基础地址，优先级高于 config.baseURL' },
   { name: 'timeout', type: 'number', desc: '请求超时时间（ms），默认 15000' },
-  { name: 'config', type: 'AxiosRequestConfig', desc: '原生 axios 配置基底：headers、withCredentials、responseType、adapter 等全部透传' },
-  { name: 'successCode', type: 'string', desc: "视为成功的业务状态码，默认 '0'，其余值抛 ApiError" },
-  { name: 'resultKeys', type: '{ code, message, data }', desc: '信封字段名映射，默认 code / message / data' },
-  { name: 'getToken', type: '() => string | null | Promise', desc: '请求拦截器注入的 token，支持异步（如刷新后重试）' },
-  { name: 'tokenHeader', type: "string", desc: "token 的 header 名，默认 Authorization" },
+  {
+    name: 'config',
+    type: 'AxiosRequestConfig',
+    desc: '原生 axios 配置基底：headers、withCredentials、responseType、adapter 等全部透传',
+  },
+  {
+    name: 'successCode',
+    type: 'string',
+    desc: "视为成功的业务状态码，默认 '0'，其余值抛 ApiError",
+  },
+  {
+    name: 'resultKeys',
+    type: '{ code, message, data }',
+    desc: '信封字段名映射，默认 code / message / data',
+  },
+  {
+    name: 'getToken',
+    type: '() => string | null | Promise',
+    desc: '请求拦截器注入的 token，支持异步（如刷新后重试）',
+  },
+  { name: 'tokenHeader', type: 'string', desc: 'token 的 header 名，默认 Authorization' },
   { name: 'tokenPrefix', type: 'string', desc: "token 前缀，默认 'Bearer '，网关要求裸值时传空串" },
   { name: 'onUnauthorized', type: '() => void', desc: 'HTTP 401 回调，一般用于跳登录 / 清理会话' },
 ]
@@ -211,12 +252,24 @@ const modelColumns: ApiColumn[] = [
 ]
 
 const modelRows = [
-  { name: 'createRequest', type: '函数', desc: '请求实例工厂，返回已完成拦截器装配的 HttpRequest' },
-  { name: 'HttpRequest', type: '类型', desc: '扩展 AxiosInstance：各方法直接 resolve 业务数据 T，而非 AxiosResponse' },
+  { name: 'createRequest', type: '函数', desc: '请求实例工厂，创建并注册实例，返回 HttpRequest' },
+  {
+    name: 'useRequest',
+    type: '函数',
+    desc: '按名称获取已注册的实例，默认 \"default\"；未注册则抛错',
+  },
+  {
+    name: 'HttpRequest',
+    type: '类型',
+    desc: '扩展 AxiosInstance：各方法直接 resolve 业务数据 T，而非 AxiosResponse',
+  },
   { name: 'ApiResult', type: '类型', desc: '统一响应信封，code 为 string（后端返回数字会归一化）' },
-  { name: 'PageResult', type: '类型', desc: '分页响应模型 { list, total, page?, pageSize? }，与 usePager 约定一致' },
+  {
+    name: 'PageResult',
+    type: '类型',
+    desc: '分页响应模型 { list, total, page?, pageSize? }，与 usePager 约定一致',
+  },
   { name: 'ApiError', type: '类', desc: '业务失败抛出的错误，含 code / response / request' },
-  { name: 'activeRequest', type: '变量', desc: '最近一次 createRequest 创建的实例，多实例场景建议自行持有返回值' },
 ]
 
 const errorColumns: ApiColumn[] = [
@@ -226,8 +279,16 @@ const errorColumns: ApiColumn[] = [
 ]
 
 const errorRows = [
-  { scene: 'code 非成功码', throwAs: 'ApiError', desc: '保留原始信封，message 取后端提示，可按 code 分支处理' },
-  { scene: 'HTTP 4xx / 5xx', throwAs: 'AxiosError', desc: '优先用后端信封 message，否则按状态码兜底为中文提示' },
+  {
+    scene: 'code 非成功码',
+    throwAs: 'ApiError',
+    desc: '保留原始信封，message 取后端提示，可按 code 分支处理',
+  },
+  {
+    scene: 'HTTP 4xx / 5xx',
+    throwAs: 'AxiosError',
+    desc: '优先用后端信封 message，否则按状态码兜底为中文提示',
+  },
   { scene: 'HTTP 401', throwAs: 'AxiosError', desc: '额外触发 onUnauthorized，用于统一跳登录' },
   { scene: '超时', throwAs: 'AxiosError', desc: 'ECONNABORTED 归一化为「请求超时，请稍后重试」' },
   { scene: '断网 / 无响应', throwAs: 'AxiosError', desc: '归一化为「网络连接失败，请检查网络」' },
@@ -255,8 +316,8 @@ const errorRows = [
     <h2>响应信封与自动解包</h2>
     <p>
       响应拦截器按 <code>resultKeys</code> 提取信封：<code>code</code> 命中
-      <code>successCode</code> 时只返回 <code>data</code>；否则抛
-      <code>ApiError</code>。响应体没有 <code>code</code>
+      <code>successCode</code> 时只返回 <code>data</code>；否则抛 <code>ApiError</code>。响应体没有
+      <code>code</code>
       字段（文件流、第三方接口）时原样透传，不会误判。业务状态码统一为
       <code>string</code>，后端返回数字会在提取时归一化。
     </p>
@@ -264,7 +325,9 @@ const errorRows = [
 
     <h2>错误处理</h2>
     <p>
-      失败分两类：HTTP 层（<code>AxiosError</code>，含网络、超时、4xx/5xx）与业务层（<code>ApiError</code>，HTTP 正常但
+      失败分两类：HTTP
+      层（<code>AxiosError</code>，含网络、超时、4xx/5xx）与业务层（<code>ApiError</code>，HTTP
+      正常但
       <code>code</code> 非成功码）。两者的 <code>message</code> 都已处理成可直接
       <code>ElMessage.error(e.message)</code> 展示的文案。
     </p>
@@ -273,7 +336,8 @@ const errorRows = [
 
     <h2>拦截器行为演示</h2>
     <p>
-      下面通过 axios 的 <code>adapter</code>
+      下面通过 axios 的
+      <code>adapter</code>
       挂了一个假后端，无需真实网络即可复现各条分支。点击按钮查看解析结果，同时可确认 token
       是否被请求拦截器注入、<code>onUnauthorized</code> 是否被 401 触发：
     </p>
@@ -315,15 +379,17 @@ const errorRows = [
     <h2>鉴权与多实例</h2>
     <p>
       token 由 <code>getToken</code> 提供，可以是异步函数（例如内部先刷新再返回）；注入的 header
-      名与前缀均可调整。需要对接多个后端（老系统字段名不同、网关鉴权方式不同）时，创建多个实例即可，彼此互不影响。
+      名与前缀均可调整。需要对接多个后端（老系统字段名不同、网关鉴权方式不同）时，通过
+      <code>createRequest({ name: 'xxx' })</code> 注册不同实例，在任意组件 / store 中用
+      <code>useRequest('xxx')</code> 按名获取，无需层层传递。
     </p>
     <CodeBlock :code="envelopeCode" lang="ts" label="TS" />
 
     <h2>createRequest 配置</h2>
     <p>
       合并策略：<code>config</code> 作为基底，显式的 <code>baseURL</code> /
-      <code>timeout</code> 仅在传入时覆盖，<code>timeout</code> 最终兜底
-      <code>15000</code>，避免 <code>undefined</code> 冲掉已有配置。
+      <code>timeout</code> 仅在传入时覆盖，<code>timeout</code> 最终兜底 <code>15000</code>，避免
+      <code>undefined</code> 冲掉已有配置。
     </p>
     <ApiTable :columns="optionsColumns" :rows="optionsRows" />
 

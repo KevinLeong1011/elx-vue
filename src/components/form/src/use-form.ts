@@ -109,7 +109,7 @@ const defaultTitles: Record<FormMode, string> = {
  * //       </ElDialog>
  */
 export function useForm<T extends Record<string, any> = Record<string, any>>(
-  options: UseFormOptions<T> = {}
+  options: UseFormOptions<T> = {},
 ): Form<T> {
   const idKey = options.idKey ?? 'id'
   // 默认数据快照，create 时恢复

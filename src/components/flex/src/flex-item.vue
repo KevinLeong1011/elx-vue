@@ -28,8 +28,7 @@ const props = defineProps({
   self: { type: String },
 })
 
-const normalizeSize = (v: number | string): string =>
-  typeof v === 'number' ? `${v}px` : String(v)
+const normalizeSize = (v: number | string): string => (typeof v === 'number' ? `${v}px` : String(v))
 
 // 布尔简写折算为比例数值，未传时保留原生默认
 const toRatio = (v: number | boolean | undefined, fallback: number): number =>

@@ -112,14 +112,22 @@ describe('matches - 路径与嵌套', () => {
 
 describe('matches - 逻辑操作符', () => {
   it('$or 任一子条件命中即真，空数组为假', () => {
-    expect(matches({ score: 90 }, { $or: [{ score: { $lt: 60 } }, { score: { $gte: 90 } }] })).toBe(true)
-    expect(matches({ score: 70 }, { $or: [{ score: { $lt: 60 } }, { score: { $gte: 90 } }] })).toBe(false)
+    expect(matches({ score: 90 }, { $or: [{ score: { $lt: 60 } }, { score: { $gte: 90 } }] })).toBe(
+      true,
+    )
+    expect(matches({ score: 70 }, { $or: [{ score: { $lt: 60 } }, { score: { $gte: 90 } }] })).toBe(
+      false,
+    )
     expect(matches({ score: 70 }, { $or: [] })).toBe(false)
   })
 
   it('$and 全部子条件命中才真，空数组为真', () => {
-    expect(matches({ score: 70 }, { $and: [{ score: { $gte: 60 } }, { score: { $lte: 80 } }] })).toBe(true)
-    expect(matches({ score: 90 }, { $and: [{ score: { $gte: 60 } }, { score: { $lte: 80 } }] })).toBe(false)
+    expect(
+      matches({ score: 70 }, { $and: [{ score: { $gte: 60 } }, { score: { $lte: 80 } }] }),
+    ).toBe(true)
+    expect(
+      matches({ score: 90 }, { $and: [{ score: { $gte: 60 } }, { score: { $lte: 80 } }] }),
+    ).toBe(false)
     expect(matches({ score: 70 }, { $and: [] })).toBe(true)
   })
 
@@ -136,8 +144,9 @@ describe('辅助函数', () => {
   })
 
   it('filterByQuery 组合 undefined 跳过与操作符', () => {
-    expect(filterByQuery(list, { status: undefined, score: { $gte: 75 } }).map((d) => d.name))
-      .toEqual(['alice', 'carol'])
+    expect(
+      filterByQuery(list, { status: undefined, score: { $gte: 75 } }).map((d) => d.name),
+    ).toEqual(['alice', 'carol'])
   })
 
   it('findByQuery 返回第一个命中项，无命中返回 undefined', () => {

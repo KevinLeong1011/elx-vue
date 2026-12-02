@@ -161,7 +161,12 @@ const attrRows = [
     type: "'horizontal' | 'vertical'",
     default: 'horizontal',
   },
-  { name: 'line', desc: '分隔线线型，映射到 ElDivider 的 border-style', type: "'solid' | 'dashed'", default: 'solid' },
+  {
+    name: 'line',
+    desc: '分隔线线型，映射到 ElDivider 的 border-style',
+    type: "'solid' | 'dashed'",
+    default: 'solid',
+  },
   { name: 'thickness', desc: '分隔线粗细（px）', type: 'number', default: '1' },
   { name: 'gap', desc: '分隔线与相邻子项的间距（px）', type: 'number', default: '16' },
   { name: 'color', desc: '分隔线颜色，留空则继承 --el-border-color', type: 'string', default: '—' },
@@ -188,8 +193,10 @@ const slotRows = [
   <div>
     <h1>DivideGroup 分隔线组</h1>
     <p class="docs-lead">
-      自动在默认插槽的相邻子项之间插入 <code>ElDivider</code>，省去手写分隔线、还要记得删掉末尾那一条的琐碎。
-      横排时得到竖线、纵排时得到横线，粗细 / 间距 / 线型 / 颜色全部由属性控制，子项数量变化时分隔线数量自动跟随。
+      自动在默认插槽的相邻子项之间插入
+      <code>ElDivider</code>，省去手写分隔线、还要记得删掉末尾那一条的琐碎。
+      横排时得到竖线、纵排时得到横线，粗细 / 间距 / 线型 /
+      颜色全部由属性控制，子项数量变化时分隔线数量自动跟随。
     </p>
 
     <h2>基础用法</h2>

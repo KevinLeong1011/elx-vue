@@ -6,9 +6,4 @@ export const ElxInplace = withInstall(Inplace)
 export default ElxInplace
 
 export type ElxInplaceInstance = InstanceType<typeof Inplace>
-export type {
-  InplaceBeforeChange,
-  InplaceEffect,
-  InplaceTrigger,
-  InplaceType,
-} from './src/types'
+export type { InplaceBeforeChange, InplaceEffect, InplaceTrigger, InplaceType } from './src/types'

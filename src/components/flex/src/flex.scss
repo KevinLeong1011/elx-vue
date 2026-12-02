@@ -11,12 +11,30 @@ $elx-flex-bps: (
 
 /* 可随断点覆盖的属性：CSS 属性 <- (变量名, 原生初值) */
 $elx-flex-tracks: (
-  'flex-direction': ('direction', row),
-  'flex-wrap': ('wrap', nowrap),
-  'justify-content': ('justify', normal),
-  'align-items': ('align', stretch),
-  'align-content': ('content', normal),
-  'gap': ('gap', 0px),
+  'flex-direction': (
+    'direction',
+    row,
+  ),
+  'flex-wrap': (
+    'wrap',
+    nowrap,
+  ),
+  'justify-content': (
+    'justify',
+    normal,
+  ),
+  'align-items': (
+    'align',
+    stretch,
+  ),
+  'align-content': (
+    'content',
+    normal,
+  ),
+  'gap': (
+    'gap',
+    0px,
+  ),
 );
 
 /* 断点链 base -> sm -> md -> lg 逐级累积，未声明的断点沿用低一级取值 */

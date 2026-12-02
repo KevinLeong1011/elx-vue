@@ -41,6 +41,8 @@ const paginationSlots = computed<Slots>(() => {
 })
 
 // 分页状态全部由 pager 承载，组件内部不再维护状态
+// pager 是父级 usePager 返回的响应式对象，回写其字段是本组件的既定契约
+/* eslint-disable vue/no-mutating-props */
 function onUpdateCurrentPage(value: number) {
   props.pager.currentPage = value
 }
@@ -48,6 +50,7 @@ function onUpdateCurrentPage(value: number) {
 function onUpdatePageSize(value: number) {
   props.pager.pageSize = value
 }
+/* eslint-enable vue/no-mutating-props */
 
 /** 提供给 render-data 插槽的分页数据 */
 const paginationData = computed<ElxPaginationData>(() => ({

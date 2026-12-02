@@ -1,15 +1,8 @@
+import type { PipeInput } from '../../pipe/src/types'
+
 /** 高级查询操作符 */
 export type TableQueryOperator =
-  | 'contains'
-  | 'eq'
-  | 'ne'
-  | 'gt'
-  | 'ge'
-  | 'lt'
-  | 'le'
-  | 'between'
-  | 'empty'
-  | 'notEmpty'
+  'contains' | 'eq' | 'ne' | 'gt' | 'ge' | 'lt' | 'le' | 'between' | 'empty' | 'notEmpty'
 
 /** 本地高级查询条件行，由查询参数中的 `字段__操作符` 解析 */
 export interface TableQueryCondition {
@@ -44,6 +37,19 @@ export interface TableQueryField {
 
 /** 列固定位置 */
 export type TableColumnFixed = 'left' | 'right' | false
+
+/** 导出方式：frontend 当前页前端导出，backend 全量后端导出 */
+export type TableExportKind = 'frontend' | 'backend'
+
+/** 前端导出的列数据（取可见列的 prop / label / pipe，与页面显示一致） */
+export interface TableExportColumn {
+  /** 字段路径（列 prop） */
+  prop: string
+  /** 列显示名 */
+  label: string
+  /** 列上的管道配置，导出时同样套用 */
+  pipe?: PipeInput
+}
 
 /** 列配置项（显隐 / 顺序 / 固定） */
 export interface TableColumnSetting {

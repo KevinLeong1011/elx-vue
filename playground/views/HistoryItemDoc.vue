@@ -20,15 +20,19 @@ function svgIcon(children: ReturnType<typeof h>[]) {
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
       },
-      children
+      children,
     )
 }
 
 const CheckIcon = svgIcon([h('path', { d: 'M20 6 9 17l-5-5' })])
 const ClockIcon = svgIcon([h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 7v5l3 3' })])
 const RocketIcon = svgIcon([
-  h('path', { d: 'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z' }),
-  h('path', { d: 'm12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z' }),
+  h('path', {
+    d: 'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z',
+  }),
+  h('path', {
+    d: 'm12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z',
+  }),
   h('path', { d: 'M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0' }),
   h('path', { d: 'M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5' }),
 ])
@@ -42,10 +46,30 @@ function avatar(text: string, from: string, to: string): string {
 /* ---------- 基础用法：发布历史 ---------- */
 
 const releases: { version: string; date: string; type: HistoryItemType; desc: string }[] = [
-  { version: 'v0.4.2', date: '2026-11-28 20:00', type: 'success', desc: '新增 ElxHistoryItem 历史记录项；修复分页末页删空时页码回收问题。' },
-  { version: 'v0.4.1', date: '2026-11-21 20:00', type: 'primary', desc: 'ElxInplace 新增翻转切换动画与异步提交校验钩子。' },
-  { version: 'v0.4.0', date: '2026-11-14 20:00', type: 'primary', desc: 'ElxCalendar 替代原版日历：固定 6 行网格，切换月份不再跳变。' },
-  { version: 'v0.3.9', date: '2026-11-07 20:00', type: 'info', desc: '构建流水线升级 Vite 7，类型声明自动注入入口产物。' },
+  {
+    version: 'v0.4.2',
+    date: '2026-11-28 20:00',
+    type: 'success',
+    desc: '新增 ElxHistoryItem 历史记录项；修复分页末页删空时页码回收问题。',
+  },
+  {
+    version: 'v0.4.1',
+    date: '2026-11-21 20:00',
+    type: 'primary',
+    desc: 'ElxInplace 新增翻转切换动画与异步提交校验钩子。',
+  },
+  {
+    version: 'v0.4.0',
+    date: '2026-11-14 20:00',
+    type: 'primary',
+    desc: 'ElxCalendar 替代原版日历：固定 6 行网格，切换月份不再跳变。',
+  },
+  {
+    version: 'v0.3.9',
+    date: '2026-11-07 20:00',
+    type: 'info',
+    desc: '构建流水线升级 Vite 7，类型声明自动注入入口产物。',
+  },
 ]
 
 /* ---------- 节点类型展示 ---------- */
@@ -82,9 +106,33 @@ function onResetLab() {
 /* ---------- 自定义节点：审批流 ---------- */
 
 const approvals = [
-  { step: 1, title: '提交申请', who: '林晚晴', detail: '发起组件库 v0.4.2 发布审批', time: '2026-11-28 09:12', from: '#409eff', to: '#2563c9' },
-  { step: 2, title: '部门评审', who: '沈亦舟', detail: '评审通过，附带两条回归建议', time: '2026-11-28 14:30', from: '#67c23a', to: '#3f9d1f' },
-  { step: 3, title: '归档完成', who: '系统', detail: '审批单已归档至知识库', time: '2026-11-28 16:05', from: '#7c5cff', to: '#4b2fd6' },
+  {
+    step: 1,
+    title: '提交申请',
+    who: '林晚晴',
+    detail: '发起组件库 v0.4.2 发布审批',
+    time: '2026-11-28 09:12',
+    from: '#409eff',
+    to: '#2563c9',
+  },
+  {
+    step: 2,
+    title: '部门评审',
+    who: '沈亦舟',
+    detail: '评审通过，附带两条回归建议',
+    time: '2026-11-28 14:30',
+    from: '#67c23a',
+    to: '#3f9d1f',
+  },
+  {
+    step: 3,
+    title: '归档完成',
+    who: '系统',
+    detail: '审批单已归档至知识库',
+    time: '2026-11-28 16:05',
+    from: '#7c5cff',
+    to: '#4b2fd6',
+  },
 ]
 
 /* ---------- 交互示例：操作日志 ---------- */
@@ -98,11 +146,41 @@ interface LogRecord {
 }
 
 const seedLogs: LogRecord[] = [
-  { id: 1, action: '部署发布', detail: 'v0.4.2 已推送至生产环境，耗时 42s', type: 'success', time: '2026-11-29 10:24:36' },
-  { id: 2, action: '配置变更', detail: '分页默认 pageSize 由 10 调整为 20', type: 'warning', time: '2026-11-29 09:58:12' },
-  { id: 3, action: '登录异常', detail: '检测到异地登录尝试，已自动拦截', type: 'danger', time: '2026-11-29 08:41:07' },
-  { id: 4, action: '创建组件', detail: '新建 ElxHistoryItem 组件目录与文档页', type: 'primary', time: '2026-11-28 21:15:44' },
-  { id: 5, action: '数据备份', detail: '每日增量备份完成，共 128MB', type: 'info', time: '2026-11-28 03:00:00' },
+  {
+    id: 1,
+    action: '部署发布',
+    detail: 'v0.4.2 已推送至生产环境，耗时 42s',
+    type: 'success',
+    time: '2026-11-29 10:24:36',
+  },
+  {
+    id: 2,
+    action: '配置变更',
+    detail: '分页默认 pageSize 由 10 调整为 20',
+    type: 'warning',
+    time: '2026-11-29 09:58:12',
+  },
+  {
+    id: 3,
+    action: '登录异常',
+    detail: '检测到异地登录尝试，已自动拦截',
+    type: 'danger',
+    time: '2026-11-29 08:41:07',
+  },
+  {
+    id: 4,
+    action: '创建组件',
+    detail: '新建 ElxHistoryItem 组件目录与文档页',
+    type: 'primary',
+    time: '2026-11-28 21:15:44',
+  },
+  {
+    id: 5,
+    action: '数据备份',
+    detail: '每日增量备份完成，共 128MB',
+    type: 'info',
+    time: '2026-11-28 03:00:00',
+  },
 ]
 
 const logs = ref<LogRecord[]>(seedLogs.map((l) => ({ ...l })))
@@ -110,7 +188,7 @@ const filterType = ref<'all' | HistoryItemType>('all')
 let nextLogId = 100
 
 const visibleLogs = computed(() =>
-  filterType.value === 'all' ? logs.value : logs.value.filter((l) => l.type === filterType.value)
+  filterType.value === 'all' ? logs.value : logs.value.filter((l) => l.type === filterType.value),
 )
 
 const logActionPool: { action: string; detail: string; type: HistoryItemType }[] = [
@@ -290,14 +368,39 @@ const attrColumns: ApiColumn[] = [
 
 const attrRows = [
   { name: 'timestamp', desc: '时间戳文本，可用同名插槽自定义', type: 'string', default: "''" },
-  { name: 'placement', desc: '时间戳位置：top 内容上方，bottom 内容下方', type: "'top' / 'bottom'", default: 'bottom' },
+  {
+    name: 'placement',
+    desc: '时间戳位置：top 内容上方，bottom 内容下方',
+    type: "'top' / 'bottom'",
+    default: 'bottom',
+  },
   { name: 'hide-timestamp', desc: '是否隐藏时间戳', type: 'boolean', default: 'false' },
-  { name: 'type', desc: '节点语义类型，映射 Element Plus 语义色', type: "'primary' / 'success' / 'warning' / 'danger' / 'info'", default: 'primary' },
-  { name: 'color', desc: '自定义节点颜色（CSS 颜色值），优先于 type', type: 'string', default: "''" },
+  {
+    name: 'type',
+    desc: '节点语义类型，映射 Element Plus 语义色',
+    type: "'primary' / 'success' / 'warning' / 'danger' / 'info'",
+    default: 'primary',
+  },
+  {
+    name: 'color',
+    desc: '自定义节点颜色（CSS 颜色值），优先于 type',
+    type: 'string',
+    default: "''",
+  },
   { name: 'hollow', desc: '节点是否空心', type: 'boolean', default: 'false' },
   { name: 'size', desc: '节点尺寸', type: "'normal' / 'large'", default: 'normal' },
-  { name: 'icon', desc: '节点图标组件，节点自动放大并以底色遮住连接线', type: 'Component', default: '—' },
-  { name: 'line', desc: '连接线样式，none 隐藏；最后一项自动隐藏连接线', type: "'solid' / 'dashed' / 'dotted' / 'none'", default: 'solid' },
+  {
+    name: 'icon',
+    desc: '节点图标组件，节点自动放大并以底色遮住连接线',
+    type: 'Component',
+    default: '—',
+  },
+  {
+    name: 'line',
+    desc: '连接线样式，none 隐藏；最后一项自动隐藏连接线',
+    type: "'solid' / 'dashed' / 'dotted' / 'none'",
+    default: 'solid',
+  },
 ]
 
 const slotColumns: ApiColumn[] = [
@@ -317,9 +420,9 @@ const slotRows = [
     <h1>HistoryItem 历史记录</h1>
     <p class="docs-lead">
       经典时间轴式历史记录项（仅提供列表项，不含容器）：左侧节点 + 连接线，右侧内容与时间戳。
-      节点支持五种语义色、自定义颜色、空心 / 大尺寸、图标与完全自定义插槽；
-      连接线提供实线 / 虚线 / 点线 / 隐藏四种样式，末项自动收尾。
-      将若干 <code>ElxHistoryItem</code> 依次放入任意容器即可组成操作日志、发布历史、审批流等时间轴。
+      节点支持五种语义色、自定义颜色、空心 / 大尺寸、图标与完全自定义插槽； 连接线提供实线 / 虚线 /
+      点线 / 隐藏四种样式，末项自动收尾。 将若干
+      <code>ElxHistoryItem</code> 依次放入任意容器即可组成操作日志、发布历史、审批流等时间轴。
     </p>
 
     <h2>基础用法</h2>
@@ -329,12 +432,7 @@ const slotRows = [
       :code="basicCode"
     >
       <div>
-        <ElxHistoryItem
-          v-for="r in releases"
-          :key="r.version"
-          :type="r.type"
-          :timestamp="r.date"
-        >
+        <ElxHistoryItem v-for="r in releases" :key="r.version" :type="r.type" :timestamp="r.date">
           <strong>{{ r.version }}</strong> — {{ r.desc }}
         </ElxHistoryItem>
       </div>
@@ -343,7 +441,7 @@ const slotRows = [
     <h2>节点类型与样式</h2>
     <DemoBlock
       title="语义色 / 空心 / 大节点 / 自定义颜色"
-      description="<code>hollow</code> 空心节点、<code>size=&quot;large&quot;</code> 大节点、<code>color</code> 自定义颜色（优先于 <code>type</code>）。"
+      description='<code>hollow</code> 空心节点、<code>size="large"</code> 大节点、<code>color</code> 自定义颜色（优先于 <code>type</code>）。'
       :code="typesCode"
     >
       <div>
@@ -358,10 +456,10 @@ const slotRows = [
         <ElxHistoryItem hollow type="primary" timestamp="hollow">
           <strong>空心节点</strong> — 适合未发生 / 计划中的事件
         </ElxHistoryItem>
-        <ElxHistoryItem size="large" type="success" timestamp="size=&quot;large&quot;">
+        <ElxHistoryItem size="large" type="success" timestamp='size="large"'>
           <strong>大节点</strong> — 突出关键里程碑
         </ElxHistoryItem>
-        <ElxHistoryItem color="#7c5cff" timestamp="color=&quot;#7c5cff&quot;">
+        <ElxHistoryItem color="#7c5cff" timestamp='color="#7c5cff"'>
           <strong>自定义颜色</strong> — 任意 CSS 颜色值，优先于 type
         </ElxHistoryItem>
       </div>
@@ -389,7 +487,13 @@ const slotRows = [
             <span class="history-doc__control-label">自定义颜色</span>
             <div class="history-doc__control-inline">
               <ElColorPicker v-model="labColor" size="small" />
-              <ElButton link type="primary" size="small" :disabled="!labColor" @click="labColor = ''">
+              <ElButton
+                link
+                type="primary"
+                size="small"
+                :disabled="!labColor"
+                @click="labColor = ''"
+              >
                 跟随类型
               </ElButton>
             </div>
@@ -438,7 +542,9 @@ const slotRows = [
             timestamp="2026-11-29 10:24:36"
           >
             <strong>部署流水线 #1024 已完成</strong>
-            <div class="history-doc__preview-desc">产物已推送至生产环境，耗时 42s，健康检查全部通过。</div>
+            <div class="history-doc__preview-desc">
+              产物已推送至生产环境，耗时 42s，健康检查全部通过。
+            </div>
           </ElxHistoryItem>
           <ElxHistoryItem
             :type="labType"
@@ -497,7 +603,7 @@ const slotRows = [
     <h2>时间戳</h2>
     <DemoBlock
       title="位置与自定义"
-      description="<code>placement=&quot;top&quot;</code> 将时间戳移到内容上方；<code>timestamp</code> 插槽可渲染相对时间标签等自定义内容；<code>hide-timestamp</code> 完全隐藏。"
+      description='<code>placement="top"</code> 将时间戳移到内容上方；<code>timestamp</code> 插槽可渲染相对时间标签等自定义内容；<code>hide-timestamp</code> 完全隐藏。'
       :code="timestampCode"
     >
       <div>
@@ -526,7 +632,12 @@ const slotRows = [
         <div class="history-doc__toolbar">
           <div class="history-doc__toolbar-left">
             <ElSelect v-model="filterType" style="width: 150px" size="default">
-              <ElOption v-for="o in filterOptions" :key="o.value" :label="o.label" :value="o.value" />
+              <ElOption
+                v-for="o in filterOptions"
+                :key="o.value"
+                :label="o.label"
+                :value="o.value"
+              />
             </ElSelect>
             <span class="history-doc__count">共 {{ visibleLogs.length }} 条</span>
           </div>

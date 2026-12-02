@@ -158,7 +158,10 @@ export const builtinPipes: Record<string, PipeTransform> = {
   lowercase: (value) => String(value ?? '').toLowerCase(),
   /** 单词首字母大写 */
   titlecase: (value) =>
-    String(value ?? '').replace(/\w\S*/g, (word) => word[0].toUpperCase() + word.slice(1).toLowerCase()),
+    String(value ?? '').replace(
+      /\w\S*/g,
+      (word) => word[0].toUpperCase() + word.slice(1).toLowerCase(),
+    ),
   /** 去除首尾空白 */
   trim: (value) => String(value ?? '').trim(),
   /** 截断文本，truncate:长度:后缀（默认 30 与 …） */
@@ -233,15 +236,18 @@ export const builtinPipes: Record<string, PipeTransform> = {
   /** 数组去重 */
   uniq: (value) => (Array.isArray(value) ? uniq(value) : value),
   /** 按字段去重，uniqBy:字段名 */
-  uniqBy: (value, key: string) => (Array.isArray(value) ? uniqBy(value, (item) => item?.[key]) : value),
+  uniqBy: (value, key: string) =>
+    Array.isArray(value) ? uniqBy(value, (item) => item?.[key]) : value,
   /** 过滤数组中的假值（null / undefined / false / 0 / 空串） */
   compact: (value) => (Array.isArray(value) ? compact(value) : value),
   /** 按长度分块，chunk:每块大小（默认 2） */
   chunk: (value, size = 2) => (Array.isArray(value) ? chunk(value, size) : value),
   /** 按字段分组，groupBy:字段名 */
-  groupBy: (value, key: string) => (Array.isArray(value) ? groupBy(value, (item) => item?.[key]) : value),
+  groupBy: (value, key: string) =>
+    Array.isArray(value) ? groupBy(value, (item) => item?.[key]) : value,
   /** 按字段建索引，keyBy:字段名（同键后者覆盖） */
-  keyBy: (value, key: string) => (Array.isArray(value) ? keyBy(value, (item) => item?.[key]) : value),
+  keyBy: (value, key: string) =>
+    Array.isArray(value) ? keyBy(value, (item) => item?.[key]) : value,
   /** 差集，difference:数组（也支持多个散值参数） */
   difference: (value, ...values: any[]) =>
     Array.isArray(value) ? difference(value, ...values.map(toArray)) : value,
@@ -266,10 +272,14 @@ export const builtinPipes: Record<string, PipeTransform> = {
   inRange: (value, start = 0, end?: number) => inRange(toNumberSafe(value), start, end),
   /** 挑选对象字段，pick:键1:键2…（也支持单个数组参数） */
   pick: (value, ...keys: any[]) =>
-    isObject(value) ? pick(value, keys.length === 1 && Array.isArray(keys[0]) ? keys[0] : keys) : value,
+    isObject(value)
+      ? pick(value, keys.length === 1 && Array.isArray(keys[0]) ? keys[0] : keys)
+      : value,
   /** 排除对象字段，omit:键1:键2…（也支持单个数组参数） */
   omit: (value, ...keys: any[]) =>
-    isObject(value) ? omit(value, keys.length === 1 && Array.isArray(keys[0]) ? keys[0] : keys) : value,
+    isObject(value)
+      ? omit(value, keys.length === 1 && Array.isArray(keys[0]) ? keys[0] : keys)
+      : value,
   /** 按路径取值，get:路径:兜底值（支持 a.b[0].c） */
   get: (value, path: string, fallback?: any) => get(value, path, fallback),
   /** 深拷贝（支持 Date / RegExp / Map / Set 与循环引用） */

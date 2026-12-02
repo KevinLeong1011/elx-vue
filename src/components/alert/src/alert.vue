@@ -35,7 +35,7 @@ withDefaults(
     closeText: '',
     showIcon: false,
     center: false,
-  }
+  },
 )
 
 const emit = defineEmits<{

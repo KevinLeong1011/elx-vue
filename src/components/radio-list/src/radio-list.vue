@@ -29,7 +29,7 @@ const props = withDefaults(
     draggable: true,
     border: true,
     disabled: false,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -52,7 +52,7 @@ watch(
   (options) => {
     innerOptions.value = [...options]
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 /** 正在拖拽项的当前索引 */

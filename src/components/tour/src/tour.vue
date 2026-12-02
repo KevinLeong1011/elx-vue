@@ -26,7 +26,7 @@ const props = withDefaults(
     steps: undefined,
     keys: undefined,
     current: undefined,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -59,7 +59,7 @@ watch(
   () => props.current,
   (value) => {
     if (value !== undefined) updateCurrent(value)
-  }
+  },
 )
 
 // 步骤减少（元素被卸载、命名空间切换）时把当前下标收回有效范围
@@ -73,10 +73,10 @@ watch(
     if (!open) return
     if (missing.value.length) {
       console.warn(
-        `[ElxTour] 命名空间 "${props.ns}" 中以下步骤找不到目标元素（未挂载或不可见）: ${missing.value.join(', ')}`
+        `[ElxTour] 命名空间 "${props.ns}" 中以下步骤找不到目标元素（未挂载或不可见）: ${missing.value.join(', ')}`,
       )
     }
-  }
+  },
 )
 
 watch(
@@ -85,11 +85,11 @@ watch(
     const hit = list.map((step) => step.key).filter((key) => RESERVED_KEYS.includes(key))
     if (hit.length) {
       console.warn(
-        `[ElxTour] key ${hit.join(', ')} 与内置插槽同名，请改用其他 key 或换用 steps 配置文案`
+        `[ElxTour] key ${hit.join(', ')} 与内置插槽同名，请改用其他 key 或换用 steps 配置文案`,
       )
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const currentStep = computed<TourStep | undefined>(() => steps.value[innerCurrent.value])

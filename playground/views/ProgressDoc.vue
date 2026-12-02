@@ -97,7 +97,12 @@ let t2: number
 
 const dynamicSteps = computed<ProgressStep[]>(() => [
   { label: '已完成', percentage: processed.value, color: 'success' },
-  { label: '处理中', percentage: uploaded.value - processed.value, color: 'primary', animated: true },
+  {
+    label: '处理中',
+    percentage: uploaded.value - processed.value,
+    color: 'primary',
+    animated: true,
+  },
 ])
 
 function startSim() {
@@ -175,15 +180,40 @@ const propsCols: ApiColumn[] = [
   { key: 'default', label: '默认值', width: '100px' },
 ]
 const propsRows = [
-  { prop: 'percentage', desc: '总进度（0-100），渲染为下方纯色进度条', type: 'number', default: '0' },
-  { prop: 'color', desc: '总进度条颜色，EP 主题名或 CSS 颜色', type: 'string', default: "'primary'" },
-  { prop: 'steps', desc: '步骤定义，渲染为上方条纹分段进度条', type: 'ProgressStep[]', default: '—' },
+  {
+    prop: 'percentage',
+    desc: '总进度（0-100），渲染为下方纯色进度条',
+    type: 'number',
+    default: '0',
+  },
+  {
+    prop: 'color',
+    desc: '总进度条颜色，EP 主题名或 CSS 颜色',
+    type: 'string',
+    default: "'primary'",
+  },
+  {
+    prop: 'steps',
+    desc: '步骤定义，渲染为上方条纹分段进度条',
+    type: 'ProgressStep[]',
+    default: '—',
+  },
   { prop: 'stroke-width', desc: '总进度条高度（px）', type: 'number', default: '8' },
   { prop: 'step-stroke-width', desc: '步骤条高度（px）', type: 'number', default: '6' },
   { prop: 'show-text', desc: '是否显示右侧总进度百分比文字', type: 'boolean', default: 'true' },
-  { prop: 'format', desc: '右侧文字格式化函数，参数为总进度百分比', type: '(pct: number) => string', default: '—' },
+  {
+    prop: 'format',
+    desc: '右侧文字格式化函数，参数为总进度百分比',
+    type: '(pct: number) => string',
+    default: '—',
+  },
   { prop: 'rounded', desc: '轨道两端是否圆角', type: 'boolean', default: 'true' },
-  { prop: 'track-color', desc: '两条进度条轨道背景色', type: 'string', default: 'fill-color-light' },
+  {
+    prop: 'track-color',
+    desc: '两条进度条轨道背景色',
+    type: 'string',
+    default: 'fill-color-light',
+  },
 ]
 
 const stepCols: ApiColumn[] = [
@@ -193,10 +223,30 @@ const stepCols: ApiColumn[] = [
   { key: 'default', label: '默认值', width: '100px' },
 ]
 const stepRows = [
-  { field: 'percentage', desc: '此步占总轨道宽度的比例（0-100），各步之和 ≤ 总进度', type: 'number', default: '—' },
-  { field: 'label', desc: '步骤名称，显示在步骤段正上方；不传显示"步骤1""步骤2"', type: 'string', default: '—' },
-  { field: 'color', desc: '步骤颜色，EP 主题名或任意 CSS 颜色值', type: 'string', default: '循环主题色' },
-  { field: 'animated', desc: '是否叠加斜条纹流动动画，表示该步骤正在执行中', type: 'boolean', default: 'false' },
+  {
+    field: 'percentage',
+    desc: '此步占总轨道宽度的比例（0-100），各步之和 ≤ 总进度',
+    type: 'number',
+    default: '—',
+  },
+  {
+    field: 'label',
+    desc: '步骤名称，显示在步骤段正上方；不传显示"步骤1""步骤2"',
+    type: 'string',
+    default: '—',
+  },
+  {
+    field: 'color',
+    desc: '步骤颜色，EP 主题名或任意 CSS 颜色值',
+    type: 'string',
+    default: '循环主题色',
+  },
+  {
+    field: 'animated',
+    desc: '是否叠加斜条纹流动动画，表示该步骤正在执行中',
+    type: 'boolean',
+    default: 'false',
+  },
 ]
 </script>
 
@@ -205,17 +255,17 @@ const stepRows = [
     <h1>Progress 进度条</h1>
     <p class="docs-lead">
       双层进度条设计：下方<strong>纯色总进度条</strong>展示整体完成量，
-      上方<strong>条纹分段步骤条</strong>展示各阶段分布，步骤名自动悬浮在对应段上方。
-      传入 <code>steps</code> 则渲染步骤条，不传则退化为普通单色进度条。
+      上方<strong>条纹分段步骤条</strong>展示各阶段分布，步骤名自动悬浮在对应段上方。 传入
+      <code>steps</code> 则渲染步骤条，不传则退化为普通单色进度条。
     </p>
 
     <!-- 1 -->
     <DemoBlock title="基础纯色" :code="basicCode">
-      <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
         <ElxProgress :percentage="basicPct" />
         <ElxProgress :percentage="basicPct" :stroke-width="14" />
         <ElxProgress :percentage="basicPct" color="success" />
-        <div style="display:flex;gap:8px">
+        <div style="display: flex; gap: 8px">
           <ElButton size="small" @click="basicPct = Math.min(100, basicPct + 10)">+10%</ElButton>
           <ElButton size="small" @click="basicPct = Math.max(0, basicPct - 10)">-10%</ElButton>
         </div>
@@ -228,9 +278,20 @@ const stepRows = [
       description="总进度 80%，步骤条分四段（上传、解析已完成；处理、输出正在执行条纹动画），步骤名悬浮于段上方。"
       :code="stepsCode"
     >
-      <div style="display:flex;flex-direction:column;gap:16px">
-        <ElxProgress :percentage="80" :steps="fixedSteps" :stroke-width="10" :step-stroke-width="6" />
-        <ElxProgress :percentage="80" :steps="fixedSteps" :stroke-width="14" :step-stroke-width="8" color="success" />
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <ElxProgress
+          :percentage="80"
+          :steps="fixedSteps"
+          :stroke-width="10"
+          :step-stroke-width="6"
+        />
+        <ElxProgress
+          :percentage="80"
+          :steps="fixedSteps"
+          :stroke-width="14"
+          :step-stroke-width="8"
+          color="success"
+        />
       </div>
     </DemoBlock>
 
@@ -240,7 +301,7 @@ const stepRows = [
       description="点击「开始」模拟下载——总进度纯色推进，步骤条中「处理中」段持续以条纹追赶，「已完成」段稳步增长。"
       :code="dynamicCode"
     >
-      <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
         <ElxProgress
           :percentage="uploaded"
           :steps="dynamicSteps"
@@ -248,7 +309,7 @@ const stepRows = [
           :step-stroke-width="6"
           :format="(p: number) => `${Math.round(p)}%`"
         />
-        <div style="display:flex;gap:8px">
+        <div style="display: flex; gap: 8px">
           <ElButton type="primary" size="small" @click="startSim">开始</ElButton>
           <ElButton size="small" @click="resetSim">重置</ElButton>
         </div>
@@ -275,14 +336,14 @@ const stepRows = [
       description="通过响应式控制 steps[].animated 实时开启/关闭条纹流动效果。"
       :code="toggleCode"
     >
-      <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
         <ElxProgress
           :percentage="65"
           :steps="toggleSteps"
           :stroke-width="10"
           :step-stroke-width="6"
         />
-        <div style="display:flex;align-items:center;gap:8px;font-size:14px">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
           <ElSwitch v-model="isAnimated" />
           <span>条纹动画：{{ isAnimated ? '开启' : '关闭' }}</span>
         </div>

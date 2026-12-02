@@ -15,7 +15,7 @@ withDefaults(
     columns: ApiColumn[]
     rows: Record<string, string>[]
   }>(),
-  {}
+  {},
 )
 </script>
 

@@ -20,7 +20,11 @@ interface TemplatePreset {
 
 const templatePresets: TemplatePreset[] = [
   { value: '1fr 2fr auto', label: '1fr 2fr auto', desc: '侧栏 + 主内容 + 自适应操作列' },
-  { value: 'repeat(auto-fill, minmax(140px, 1fr))', label: 'auto-fill', desc: '按最小 140px 自动填充列数' },
+  {
+    value: 'repeat(auto-fill, minmax(140px, 1fr))',
+    label: 'auto-fill',
+    desc: '按最小 140px 自动填充列数',
+  },
   { value: '180px 1fr 1fr', label: '180px 1fr 1fr', desc: '固定首列 + 两列等分' },
 ]
 
@@ -208,18 +212,58 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const gridAttrRows = [
-  { name: 'cols', desc: '列数（生成 repeat(n, minmax(0, 1fr))），或原样作为 grid-template-columns 的轨道模板', type: 'number / string', default: '12' },
-  { name: 'rows', desc: '行数或行模板，不设置则行数随内容自动增长', type: 'number / string', default: '—' },
-  { name: 'gap', desc: '网格间距，数字按 px 处理，字符串原样输出（如 "8px 16px"）', type: 'number / string', default: '8' },
-  { name: 'flow', desc: 'grid-auto-flow 取值，如 row、column、row dense', type: 'string', default: '—' },
-  { name: 'sm / md / lg', desc: '对应断点起的列数或模板，媒体查询实现，未声明时沿用低一级取值', type: 'number / string', default: '—' },
+  {
+    name: 'cols',
+    desc: '列数（生成 repeat(n, minmax(0, 1fr))），或原样作为 grid-template-columns 的轨道模板',
+    type: 'number / string',
+    default: '12',
+  },
+  {
+    name: 'rows',
+    desc: '行数或行模板，不设置则行数随内容自动增长',
+    type: 'number / string',
+    default: '—',
+  },
+  {
+    name: 'gap',
+    desc: '网格间距，数字按 px 处理，字符串原样输出（如 "8px 16px"）',
+    type: 'number / string',
+    default: '8',
+  },
+  {
+    name: 'flow',
+    desc: 'grid-auto-flow 取值，如 row、column、row dense',
+    type: 'string',
+    default: '—',
+  },
+  {
+    name: 'sm / md / lg',
+    desc: '对应断点起的列数或模板，媒体查询实现，未声明时沿用低一级取值',
+    type: 'number / string',
+    default: '—',
+  },
 ]
 
 const itemAttrRows = [
-  { name: 'col-span', desc: '占几列，超过母网格列数时自动改为占满整行（1 / -1）', type: 'number', default: '1' },
+  {
+    name: 'col-span',
+    desc: '占几列，超过母网格列数时自动改为占满整行（1 / -1）',
+    type: 'number',
+    default: '1',
+  },
   { name: 'row-span', desc: '占几行，超过 rows 时同样占满全部行', type: 'number', default: '1' },
-  { name: 'col-start', desc: '起始列（1 基），不设置则按自动布局流放置', type: 'number', default: '—' },
-  { name: 'row-start', desc: '起始行（1 基），不设置则按自动布局流放置', type: 'number', default: '—' },
+  {
+    name: 'col-start',
+    desc: '起始列（1 基），不设置则按自动布局流放置',
+    type: 'number',
+    default: '—',
+  },
+  {
+    name: 'row-start',
+    desc: '起始行（1 基），不设置则按自动布局流放置',
+    type: 'number',
+    default: '—',
+  },
 ]
 
 const bpColumns: ApiColumn[] = [
@@ -240,11 +284,12 @@ const bpRows = [
   <div>
     <h1>Grid 网格布局</h1>
     <p class="docs-lead">
-      基于原生 CSS Grid 的二维布局容器，补齐 <code>ElRow</code> / <code>ElCol</code> 覆盖不到的能力：
-      子项可同时<strong>跨列与跨行</strong>合并、列轨可直接书写 <code>1fr 2fr auto</code> 等模板、
-      支持 <code>grid-auto-flow</code> 自动回填，且 <code>gap</code> 一次管住横竖两个方向的间距。
-      只做「一行里分几列」时仍推荐原版 <code>ElRow</code> / <code>ElCol</code>；
-      需要仪表盘、图文混排、跨行卡片墙时才用 <code>ElxGrid</code>。
+      基于原生 CSS Grid 的二维布局容器，补齐 <code>ElRow</code> /
+      <code>ElCol</code> 覆盖不到的能力： 子项可同时<strong>跨列与跨行</strong>合并、列轨可直接书写
+      <code>1fr 2fr auto</code> 等模板、 支持 <code>grid-auto-flow</code> 自动回填，且
+      <code>gap</code> 一次管住横竖两个方向的间距。 只做「一行里分几列」时仍推荐原版
+      <code>ElRow</code> / <code>ElCol</code>； 需要仪表盘、图文混排、跨行卡片墙时才用
+      <code>ElxGrid</code>。
     </p>
 
     <h2>基础用法</h2>
@@ -277,12 +322,18 @@ const bpRows = [
           <div class="demo-grid__cell is-primary">主指标<br />2 列 × 2 行</div>
         </ElxGridItem>
         <ElxGridItem :col-span="2"><div class="demo-grid__cell">横向卡片 2 × 1</div></ElxGridItem>
-        <ElxGridItem :row-span="2"><div class="demo-grid__cell is-alt">纵向<br />1 × 2</div></ElxGridItem>
-        <ElxGridItem :row-span="2"><div class="demo-grid__cell is-alt">纵向<br />1 × 2</div></ElxGridItem>
+        <ElxGridItem :row-span="2"
+          ><div class="demo-grid__cell is-alt">纵向<br />1 × 2</div></ElxGridItem
+        >
+        <ElxGridItem :row-span="2"
+          ><div class="demo-grid__cell is-alt">纵向<br />1 × 2</div></ElxGridItem
+        >
         <ElxGridItem :col-span="2"><div class="demo-grid__cell">横向卡片 2 × 1</div></ElxGridItem>
       </ElxGrid>
 
-      <p class="demo-grid__hint">共 {{ cardColumns }} 列 × {{ cardRows }} 行，五块正好填满不留空隙</p>
+      <p class="demo-grid__hint">
+        共 {{ cardColumns }} 列 × {{ cardRows }} 行，五块正好填满不留空隙
+      </p>
 
       <ElxGrid :cols="3" :gap="10">
         <ElxGridItem :col-span="5">

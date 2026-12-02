@@ -19,5 +19,8 @@ export type {
   TableQueryField,
   TableColumnFixed,
   TableColumnSetting,
+  TableExportKind,
+  TableExportColumn,
 } from './src/types'
 export { createQuery, cloneQuery, filterRows, operatorOptions, countConditions } from './src/query'
+export { toCsv, exportCsv } from './src/export'

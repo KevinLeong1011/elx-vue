@@ -7,8 +7,4 @@ export default ElxDivideGroup
 
 export type ElxDivideGroupInstance = InstanceType<typeof DivideGroup>
 
-export type {
-  DivideGroupAlign,
-  DivideGroupDirection,
-  DivideGroupLine,
-} from './src/types'
+export type { DivideGroupAlign, DivideGroupDirection, DivideGroupLine } from './src/types'

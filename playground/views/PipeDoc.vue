@@ -174,12 +174,27 @@ const builtinRows = [
   { name: 'titlecase', desc: '单词首字母大写', args: '—', example: 'pipe="titlecase"' },
   { name: 'trim', desc: '去除首尾空白', args: '—', example: 'pipe="trim"' },
   { name: 'truncate', desc: '截断文本', args: '长度=30, 后缀=…', example: 'pipe="truncate:12"' },
-  { name: 'default', desc: '空值兜底（null / undefined / 空串）', args: '兜底值=-', example: 'pipe="default:暂无"' },
+  {
+    name: 'default',
+    desc: '空值兜底（null / undefined / 空串）',
+    args: '兜底值=-',
+    example: 'pipe="default:暂无"',
+  },
   { name: 'json', desc: '序列化为 JSON', args: '缩进空格数=0', example: 'pipe="json:2"' },
-  { name: 'date', desc: '日期格式化，支持 Date / 时间戳 / 日期字符串', args: '格式=YYYY-MM-DD', example: `pipe="date:'HH:mm:ss'"` },
+  {
+    name: 'date',
+    desc: '日期格式化，支持 Date / 时间戳 / 日期字符串',
+    args: '格式=YYYY-MM-DD',
+    example: `pipe="date:'HH:mm:ss'"`,
+  },
   { name: 'number', desc: '千分位分隔', args: '分隔符=,', example: 'pipe="number"' },
   { name: 'fixed', desc: '保留小数位', args: '位数=2', example: 'pipe="fixed:1"' },
-  { name: 'currency', desc: '货币格式（千分位 + 符号）', args: '符号=¥, 位数=2', example: 'pipe="currency:$"' },
+  {
+    name: 'currency',
+    desc: '货币格式（千分位 + 符号）',
+    args: '符号=¥, 位数=2',
+    example: 'pipe="currency:$"',
+  },
   { name: 'percent', desc: '百分比（×100）', args: '位数=0', example: 'pipe="percent:1"' },
   { name: 'join', desc: '数组拼接为字符串', args: '分隔符=", "', example: 'pipe="join:、"' },
   { name: 'slice', desc: '截取数组或字符串', args: '起点=0, 终点', example: 'pipe="slice:0:5"' },
@@ -190,31 +205,96 @@ const builtinRows = [
   { name: 'kebabCase', desc: '转短横线', args: '—', example: 'pipe="kebabCase"' },
   { name: 'snakeCase', desc: '转下划线', args: '—', example: 'pipe="snakeCase"' },
   { name: 'escapeHtml', desc: '转义 HTML 特殊字符', args: '—', example: 'pipe="escapeHtml"' },
-  { name: 'unescapeHtml', desc: '还原被转义的 HTML 字符', args: '—', example: 'pipe="unescapeHtml"' },
+  {
+    name: 'unescapeHtml',
+    desc: '还原被转义的 HTML 字符',
+    args: '—',
+    example: 'pipe="unescapeHtml"',
+  },
   { name: 'escapeRegExp', desc: '转义正则特殊字符', args: '—', example: 'pipe="escapeRegExp"' },
-  { name: 'template', desc: '模板插值（{{key}} 占位，支持 a.b 路径）', args: '数据对象', example: ':pipe="(v) => template(v, { name: \'张三\' })"' },
-  { name: 'toArray', desc: '包装为数组（null / undefined 返回空数组）', args: '—', example: 'pipe="toArray"' },
+  {
+    name: 'template',
+    desc: '模板插值（{{key}} 占位，支持 a.b 路径）',
+    args: '数据对象',
+    example: ':pipe="(v) => template(v, { name: \'张三\' })"',
+  },
+  {
+    name: 'toArray',
+    desc: '包装为数组（null / undefined 返回空数组）',
+    args: '—',
+    example: 'pipe="toArray"',
+  },
   { name: 'uniq', desc: '数组去重', args: '—', example: 'pipe="uniq | join"' },
   { name: 'uniqBy', desc: '按字段去重', args: '字段名', example: 'pipe="uniqBy:name"' },
   { name: 'compact', desc: '过滤数组中的假值', args: '—', example: 'pipe="compact"' },
   { name: 'chunk', desc: '按长度分块', args: '每块大小=2', example: 'pipe="chunk:3"' },
   { name: 'groupBy', desc: '按字段分组', args: '字段名', example: 'pipe="groupBy:role"' },
-  { name: 'keyBy', desc: '按字段建索引（同键后者覆盖）', args: '字段名', example: 'pipe="keyBy:name"' },
+  {
+    name: 'keyBy',
+    desc: '按字段建索引（同键后者覆盖）',
+    args: '字段名',
+    example: 'pipe="keyBy:name"',
+  },
   { name: 'difference', desc: '差集', args: '数组或多个散值', example: 'pipe="difference:[4,5]"' },
-  { name: 'intersection', desc: '交集', args: '数组或多个散值', example: 'pipe="intersection:[2,3]"' },
+  {
+    name: 'intersection',
+    desc: '交集',
+    args: '数组或多个散值',
+    example: 'pipe="intersection:[2,3]"',
+  },
   { name: 'last', desc: '取数组最后一个元素', args: '—', example: 'pipe="last"' },
   { name: 'shuffle', desc: '随机打乱数组', args: '—', example: 'pipe="shuffle"' },
   { name: 'move', desc: '移动元素位置', args: '起点=0, 终点=0', example: 'pipe="move:0:2"' },
-  { name: 'sortBy', desc: '按字段升序排序（空值键排末尾）', args: '字段名', example: 'pipe="sortBy:name"' },
-  { name: 'clamp', desc: '限制数值区间', args: '最小值=0, 最大值=100', example: 'pipe="clamp:0:10"' },
+  {
+    name: 'sortBy',
+    desc: '按字段升序排序（空值键排末尾）',
+    args: '字段名',
+    example: 'pipe="sortBy:name"',
+  },
+  {
+    name: 'clamp',
+    desc: '限制数值区间',
+    args: '最小值=0, 最大值=100',
+    example: 'pipe="clamp:0:10"',
+  },
   { name: 'round', desc: '四舍五入（正负半值对称）', args: '小数位=0', example: 'pipe="round:2"' },
-  { name: 'toNumber', desc: '安全转数字（失败返回兜底值）', args: '兜底值=0', example: 'pipe="toNumber:-1"' },
-  { name: 'inRange', desc: '判断数值是否在 [start, end) 区间', args: '起点=0, 终点', example: 'pipe="inRange:1:10"' },
-  { name: 'pick', desc: '挑选对象字段', args: '键1:键2… 或数组', example: 'pipe="pick:name | json"' },
-  { name: 'omit', desc: '排除对象字段', args: '键1:键2… 或数组', example: 'pipe="omit:tags | json"' },
-  { name: 'get', desc: '按路径取值（支持 a.b[0].c）', args: '路径, 兜底值', example: 'pipe="get:profile.city"' },
+  {
+    name: 'toNumber',
+    desc: '安全转数字（失败返回兜底值）',
+    args: '兜底值=0',
+    example: 'pipe="toNumber:-1"',
+  },
+  {
+    name: 'inRange',
+    desc: '判断数值是否在 [start, end) 区间',
+    args: '起点=0, 终点',
+    example: 'pipe="inRange:1:10"',
+  },
+  {
+    name: 'pick',
+    desc: '挑选对象字段',
+    args: '键1:键2… 或数组',
+    example: 'pipe="pick:name | json"',
+  },
+  {
+    name: 'omit',
+    desc: '排除对象字段',
+    args: '键1:键2… 或数组',
+    example: 'pipe="omit:tags | json"',
+  },
+  {
+    name: 'get',
+    desc: '按路径取值（支持 a.b[0].c）',
+    args: '路径, 兜底值',
+    example: 'pipe="get:profile.city"',
+  },
   { name: 'deepClone', desc: '深拷贝（支持循环引用）', args: '—', example: 'pipe="deepClone"' },
-  { name: 'isEmpty', desc: '判断是否为空值（空串 / 空数组 / 空对象等）', args: '—', example: 'pipe="isEmpty"' },
+  {
+    name: 'isEmpty',
+    desc: '判断是否为空值（空串 / 空数组 / 空对象等）',
+    args: '—',
+    example: 'pipe="isEmpty"',
+  },
   { name: 'isNil', desc: '判断是否为 null 或 undefined', args: '—', example: 'pipe="isNil"' },
 ]
 
@@ -267,8 +347,9 @@ const slotRows = [
     <h1>Pipe 数据管道</h1>
     <p class="docs-lead">
       Vue 3 移除了模板过滤器（filters），<code>ElxPipe</code> 以组件形式把「值 → 一串转换 → 渲染」
-      的管道模式带了回来：内置 47 个常用管道（含 utils 工具函数注册的数组 / 字符串 / 对象管道），支持 <code>name:arg | name</code> 表达式与链式数组，
-      可通过 <code>registerPipe</code> 注册自定义管道，也可以用 <code>applyPipe</code>
+      的管道模式带了回来：内置 47 个常用管道（含 utils 工具函数注册的数组 / 字符串 /
+      对象管道），支持 <code>name:arg | name</code> 表达式与链式数组， 可通过
+      <code>registerPipe</code> 注册自定义管道，也可以用 <code>applyPipe</code>
       在组件外（computed、事件处理等）复用同一套转换。
     </p>
 
@@ -369,7 +450,9 @@ const slotRows = [
     >
       <div class="pipe-demo-controls">
         <ElInputNumber v-model="price" :step="100" :controls-position="'right'" />
-        <span>computed 结果：<strong>{{ formattedPrice }}</strong></span>
+        <span
+          >computed 结果：<strong>{{ formattedPrice }}</strong></span
+        >
       </div>
     </DemoBlock>
 

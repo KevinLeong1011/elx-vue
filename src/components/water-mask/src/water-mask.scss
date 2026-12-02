@@ -1,0 +1,158 @@
+.elx-water-mask {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 蒙层底层：绝对铺满，承载 backdrop 模糊与着色 */
+.elx-water-mask__overlay,
+.elx-water-mask__surface {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--elx-wm-opacity, 1);
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
+}
+
+/* ripple 水面纹理层，叠在模糊层之上 */
+.elx-water-mask__surface {
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: soft-light;
+}
+
+/* active 开关：非 active 时淡出并隐藏 */
+.elx-water-mask:not(.is-active) {
+  .elx-water-mask__overlay,
+  .elx-water-mask__surface {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* block：蒙层拦截指针事件 */
+.elx-water-mask.is-block {
+  .elx-water-mask__overlay {
+    pointer-events: auto;
+    cursor: not-allowed;
+  }
+}
+
+/* ── frost 磨砂玻璃 ── */
+.elx-water-mask.is-frost .elx-water-mask__overlay {
+  -webkit-backdrop-filter: blur(var(--elx-wm-blur, 8px)) saturate(1.3);
+  backdrop-filter: blur(var(--elx-wm-blur, 8px)) saturate(1.3);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--el-bg-color, #fff) 22%, transparent),
+    color-mix(in srgb, var(--el-fill-color-light, #f5f7fa) 12%, transparent)
+  );
+}
+
+/* ── flow 光影流动：多层椭圆高光叠加，background-position 位移 ── */
+.elx-water-mask.is-flow .elx-water-mask__overlay {
+  -webkit-backdrop-filter: blur(var(--elx-wm-blur, 8px));
+  backdrop-filter: blur(var(--elx-wm-blur, 8px));
+  background-color: color-mix(in srgb, var(--el-bg-color, #fff) 10%, transparent);
+  background-image:
+    radial-gradient(
+      ellipse 55% 40% at 28% 42%,
+      color-mix(in srgb, var(--el-color-white, #fff) 40%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 45% 65% at 72% 60%,
+      color-mix(in srgb, var(--el-color-primary-light-7, #a0cfff) 32%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 55% 85%,
+      color-mix(in srgb, var(--el-color-white, #fff) 26%, transparent),
+      transparent 62%
+    );
+  background-size:
+    200% 200%,
+    180% 180%,
+    220% 160%;
+  background-position:
+    0% 0%,
+    100% 100%,
+    50% 0%;
+}
+
+/* 流动动画：静止（is-static）时不跑 */
+.elx-water-mask.is-flow:not(.is-static) .elx-water-mask__overlay {
+  animation:
+    elx-wm-drift-1 var(--elx-wm-duration, 6s) ease-in-out infinite alternate,
+    elx-wm-drift-2 calc(var(--elx-wm-duration, 6s) * 1.35) ease-in-out infinite alternate,
+    elx-wm-drift-3 calc(var(--elx-wm-duration, 6s) * 0.8) ease-in-out infinite alternate;
+}
+
+/* ── ripple 液态扭曲：底层仅轻模糊着色，水面纹理由 __surface 的 SVG 提供 ── */
+.elx-water-mask.is-ripple .elx-water-mask__overlay {
+  -webkit-backdrop-filter: blur(calc(var(--elx-wm-blur, 8px) * 0.55)) saturate(1.15);
+  backdrop-filter: blur(calc(var(--elx-wm-blur, 8px) * 0.55)) saturate(1.15);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--el-color-primary-light-8, #d9ecff) 16%, transparent),
+    color-mix(in srgb, var(--el-bg-color, #fff) 6%, transparent)
+  );
+}
+
+@keyframes elx-wm-drift-1 {
+  from {
+    background-position:
+      0% 0%,
+      100% 100%,
+      50% 0%;
+  }
+
+  to {
+    background-position:
+      60% 40%,
+      30% 55%,
+      70% 30%;
+  }
+}
+
+@keyframes elx-wm-drift-2 {
+  from {
+    background-position:
+      100% 100%,
+      0% 0%,
+      50% 100%;
+  }
+
+  to {
+    background-position:
+      40% 60%,
+      70% 30%,
+      20% 60%;
+  }
+}
+
+@keyframes elx-wm-drift-3 {
+  from {
+    background-position:
+      50% 0%,
+      50% 100%,
+      0% 50%;
+  }
+
+  to {
+    background-position:
+      20% 70%,
+      80% 40%,
+      60% 20%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elx-water-mask.is-flow:not(.is-static) .elx-water-mask__overlay {
+    animation: none;
+  }
+}

@@ -132,7 +132,12 @@ const propsRows = [
   { name: 'show-back', desc: '是否显示返回按钮', type: 'boolean', default: 'false' },
   { name: 'sticky', desc: '是否吸顶', type: 'boolean', default: 'false' },
   { name: 'tab-type', desc: '选项卡风格', type: "'' | 'card' | 'border-card'", default: "''" },
-  { name: 'auto', desc: '自动模式：从路由 meta 推导面包屑、Tab、标题，Tab 切换走 router.push', type: 'boolean', default: 'false' },
+  {
+    name: 'auto',
+    desc: '自动模式：从路由 meta 推导面包屑、Tab、标题，Tab 切换走 router.push',
+    type: 'boolean',
+    default: 'false',
+  },
 ]
 
 const eventsColumns: ApiColumn[] = [
@@ -164,24 +169,26 @@ const slotsRows = [
   <h2>基础用法</h2>
   <DemoBlock title="基础用法" :code="basicCode">
     <ElxPageHeader
+      v-model="activeTab"
       title="项目管理"
       subtitle="管理所有进行中的项目及其任务分配"
       :tabs="tabs"
-      v-model="activeTab"
       @tab-change="onTabChange"
     >
-      <p style="padding: 24px 0; color: #606266">当前激活的 Tab：<strong>{{ activeTab }}</strong></p>
+      <p style="padding: 24px 0; color: #606266">
+        当前激活的 Tab：<strong>{{ activeTab }}</strong>
+      </p>
     </ElxPageHeader>
   </DemoBlock>
 
   <h2>带返回与操作</h2>
   <DemoBlock title="带返回与操作" :code="extraCode">
     <ElxPageHeader
+      v-model="detailTab"
       title="需求详情 #1024"
       subtitle="最后更新于 2026-11-30"
       show-back
       :tabs="detailTabs"
-      v-model="detailTab"
       @back="onBack"
     >
       <template #extra>
@@ -191,27 +198,29 @@ const slotsRows = [
       <template #breadcrumb>
         <span style="color: #909399; font-size: 13px">首页 / 需求管理 / 详情</span>
       </template>
-      <div style="padding: 24px 0; color: #606266">当前 Tab：<strong>{{ detailTab }}</strong></div>
+      <div style="padding: 24px 0; color: #606266">
+        当前 Tab：<strong>{{ detailTab }}</strong>
+      </div>
     </ElxPageHeader>
   </DemoBlock>
 
   <h2>Card 样式 + 吸顶</h2>
   <DemoBlock title="Card 样式 + 吸顶" :code="cardCode">
-    <ElxPageHeader
-      title="数据看板"
-      tab-type="card"
-      :tabs="cardTabs"
-      v-model="cardTab"
-      sticky
-    >
+    <ElxPageHeader v-model="cardTab" title="数据看板" tab-type="card" :tabs="cardTabs" sticky>
       <div style="min-height: 80px; padding: 16px 0; color: #606266">{{ cardTab }}</div>
     </ElxPageHeader>
   </DemoBlock>
 
   <h2>Auto 路由驱动模式</h2>
-  <p class="doc-desc">设置 <code>auto</code> 后，组件自动集成核心路由模块：面包屑取 <code>useBreadcrumbs()</code>，Tab 取父路由下 <code>meta.showAs === 'tab'</code> 的兄弟路由，标题取 <code>route.meta.title</code>，切换走 <code>router.push()</code>。</p>
+  <p class="doc-desc">
+    设置 <code>auto</code> 后，组件自动集成核心路由模块：面包屑取 <code>useBreadcrumbs()</code>，Tab
+    取父路由下 <code>meta.showAs === 'tab'</code> 的兄弟路由，标题取
+    <code>route.meta.title</code>，切换走 <code>router.push()</code>。
+  </p>
   <DemoBlock title="Auto 模式（仅代码示例）" :code="autoCode">
-    <div style="padding: 16px 0; color: #909399; font-size: 13px">此模式需配合业务路由表使用，playground 无嵌套 tab 路由，仅展示写法。</div>
+    <div style="padding: 16px 0; color: #909399; font-size: 13px">
+      此模式需配合业务路由表使用，playground 无嵌套 tab 路由，仅展示写法。
+    </div>
   </DemoBlock>
 
   <h2>API</h2>

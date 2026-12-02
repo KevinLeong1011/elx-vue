@@ -108,15 +108,45 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'side', desc: '默认停靠的视口边缘，变更后重新停靠（覆盖拖动位置）', type: "'left' | 'right'", default: "'right'" },
-  { name: 'offset', desc: "纵向默认位置：'center' 垂直居中，或距视口顶部的像素值", type: 'number | string', default: "'center'" },
+  {
+    name: 'side',
+    desc: '默认停靠的视口边缘，变更后重新停靠（覆盖拖动位置）',
+    type: "'left' | 'right'",
+    default: "'right'",
+  },
+  {
+    name: 'offset',
+    desc: "纵向默认位置：'center' 垂直居中，或距视口顶部的像素值",
+    type: 'number | string',
+    default: "'center'",
+  },
   { name: 'edge-gap', desc: '与视口边缘及上下边界的间距（px）', type: 'number', default: '16' },
   { name: 'draggable', desc: '是否显示拖动手柄并允许拖动位置', type: 'boolean', default: 'true' },
-  { name: 'auto-hide', desc: '是否自动隐藏：闲置时收缩到边缘，仅露出展开手柄', type: 'boolean', default: 'false' },
-  { name: 'hide-trigger', desc: "自动隐藏后重新展开的触发方式（'click' 时仅点击手柄展开）", type: "'hover' | 'click'", default: "'hover'" },
+  {
+    name: 'auto-hide',
+    desc: '是否自动隐藏：闲置时收缩到边缘，仅露出展开手柄',
+    type: 'boolean',
+    default: 'false',
+  },
+  {
+    name: 'hide-trigger',
+    desc: "自动隐藏后重新展开的触发方式（'click' 时仅点击手柄展开）",
+    type: "'hover' | 'click'",
+    default: "'hover'",
+  },
   { name: 'hide-delay', desc: '鼠标离开后收缩的延迟（ms）', type: 'number', default: '600' },
-  { name: 'expanded (v-model)', desc: '展开状态，自动隐藏收缩时为 false', type: 'boolean', default: 'true' },
-  { name: 'storage-key', desc: '传入后将用户拖动到的位置持久化到 localStorage，刷新后恢复', type: 'string', default: '—' },
+  {
+    name: 'expanded (v-model)',
+    desc: '展开状态，自动隐藏收缩时为 false',
+    type: 'boolean',
+    default: 'true',
+  },
+  {
+    name: 'storage-key',
+    desc: '传入后将用户拖动到的位置持久化到 localStorage，刷新后恢复',
+    type: 'string',
+    default: '—',
+  },
   { name: 'z-index', desc: '层级', type: 'number', default: '2000' },
 ]
 
@@ -137,9 +167,7 @@ const slotColumns: ApiColumn[] = [
   { key: 'desc', label: '说明' },
 ]
 
-const slotRows = [
-  { name: 'default', desc: '工具栏内容，纵向排列，可放置任意自定义节点' },
-]
+const slotRows = [{ name: 'default', desc: '工具栏内容，纵向排列，可放置任意自定义节点' }]
 </script>
 
 <template>
@@ -158,7 +186,13 @@ const slotRows = [
     >
       <div class="demo-row">
         <ElSwitch v-model="showBasic" inline-prompt active-text="显" inactive-text="隐" />
-        <ElSwitch v-model="expanded" inline-prompt active-text="展" inactive-text="收" :disabled="!showBasic" />
+        <ElSwitch
+          v-model="expanded"
+          inline-prompt
+          active-text="展"
+          inactive-text="收"
+          :disabled="!showBasic"
+        />
       </div>
       <ElxSideToolbar v-if="showBasic" v-model:expanded="expanded">
         <button type="button" class="demo-tool" @click="onAction('首页')">首页</button>
@@ -264,7 +298,9 @@ const slotRows = [
   background: transparent;
   border: none;
   border-radius: 10px;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .demo-tool:hover {

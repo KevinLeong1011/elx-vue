@@ -26,7 +26,7 @@ const props = withDefaults(
     selectedOptions: undefined,
     multiple: false,
     disabled: false,
-  }
+  },
 )
 
 const emit = defineEmits<{
