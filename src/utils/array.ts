@@ -128,7 +128,9 @@ function compareKey(va: unknown, vb: unknown): number {
 
 /** 排序（升序），迭代器可返回数字或字符串，空值键排在末尾，返回新数组 */
 export function sortBy<T>(list: T[], iteratee: ((item: T) => number | string) | keyof T): T[] {
-  const getValue = isFunction(iteratee) ? iteratee : (item: T) => item?.[iteratee] as number | string
+  const getValue = isFunction(iteratee)
+    ? iteratee
+    : (item: T) => item?.[iteratee] as number | string
   return list.slice().sort((a, b) => compareKey(getValue(a), getValue(b)))
 }
 

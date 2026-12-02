@@ -66,10 +66,30 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'data', desc: '行数据，数组中每个对象是一行', type: 'Record<string, any>[]', default: '[]' },
-  { name: 'schema', desc: '列配置；不传时从 data 所有行的 key 并集自动推断并识别类型', type: 'JsonColumn[]', default: 'undefined' },
-  { name: 'empty-text', desc: '空值（null / undefined / 空串）占位符', type: 'string', default: '-' },
-  { name: '（其余属性）', desc: '透传给底层 el-table，如 border、stripe、height 等', type: '-', default: '-' },
+  {
+    name: 'data',
+    desc: '行数据，数组中每个对象是一行',
+    type: 'Record<string, any>[]',
+    default: '[]',
+  },
+  {
+    name: 'schema',
+    desc: '列配置；不传时从 data 所有行的 key 并集自动推断并识别类型',
+    type: 'JsonColumn[]',
+    default: 'undefined',
+  },
+  {
+    name: 'empty-text',
+    desc: '空值（null / undefined / 空串）占位符',
+    type: 'string',
+    default: '-',
+  },
+  {
+    name: '（其余属性）',
+    desc: '透传给底层 el-table，如 border、stripe、height 等',
+    type: '-',
+    default: '-',
+  },
 ]
 
 const columnColumns: ApiColumn[] = [
@@ -81,7 +101,11 @@ const columnColumns: ApiColumn[] = [
 const columnRows = [
   { name: 'prop', desc: '字段名（顶层 key，不支持嵌套路径）', type: 'string' },
   { name: 'label', desc: '列标题，缺省时由 prop 人性化生成（fooBar → Foo Bar）', type: 'string' },
-  { name: 'type', desc: "单元格类型，缺省时按首个非空值自动识别；'date' 可配 fmt", type: "'text' / 'boolean' / 'number' / 'date'" },
+  {
+    name: 'type',
+    desc: "单元格类型，缺省时按首个非空值自动识别；'date' 可配 fmt",
+    type: "'text' / 'boolean' / 'number' / 'date'",
+  },
   { name: 'width / minWidth', desc: '列宽调节，透传 el-table-column', type: 'string / number' },
   { name: 'fmt', desc: "type 为 'date' 时的格式串，默认 YYYY-MM-DD HH:mm:ss", type: 'string' },
 ]
@@ -91,8 +115,9 @@ const columnRows = [
   <div>
     <h1>JsonTable JSON 表格</h1>
     <p class="docs-lead">
-      把后端返回的多条 JSON 记录直接渲染成表格。列定义由<em>纯 JSON schema</em> 描述，可序列化存储到后端，不含任何函数；
-      不传 <code>schema</code> 时会从数据所有行的 key 并集自动推断列，并按首个非空值识别布尔、数字、日期等类型。
+      把后端返回的多条 JSON 记录直接渲染成表格。列定义由<em>纯 JSON schema</em>
+      描述，可序列化存储到后端，不含任何函数； 不传 <code>schema</code> 时会从数据所有行的 key
+      并集自动推断列，并按首个非空值识别布尔、数字、日期等类型。
     </p>
 
     <h2>自动推断</h2>

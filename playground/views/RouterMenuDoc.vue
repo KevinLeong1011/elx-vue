@@ -3,15 +3,7 @@ import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { ElMessage, ElSwitch, ElBadge, ElButton } from 'element-plus'
-import {
-  DataLine,
-  Document,
-  Files,
-  Folder,
-  Odometer,
-  Setting,
-  User,
-} from '@element-plus/icons-vue'
+import { DataLine, Document, Files, Folder, Odometer, Setting, User } from '@element-plus/icons-vue'
 import { buildMenuItems } from 'elx-vue'
 import type { RouteMenuItem } from 'elx-vue'
 import { ElxRouterMenu } from 'elx-vue'
@@ -33,8 +25,16 @@ const demoRoutes = [
     name: 'project',
     meta: { title: '项目管理', icon: 'Folder', showAs: 'catelog' },
     children: [
-      { path: 'list', name: 'project-list', meta: { title: '项目列表', icon: 'Document', showAs: 'menu' } },
-      { path: 'task', name: 'project-task', meta: { title: '任务看板', icon: 'DataLine', showAs: 'menu' } },
+      {
+        path: 'list',
+        name: 'project-list',
+        meta: { title: '项目列表', icon: 'Document', showAs: 'menu' },
+      },
+      {
+        path: 'task',
+        name: 'project-task',
+        meta: { title: '任务看板', icon: 'DataLine', showAs: 'menu' },
+      },
       {
         path: 'archive',
         name: 'project-archive',
@@ -53,7 +53,11 @@ const demoRoutes = [
     name: 'system',
     meta: { title: '系统设置', icon: 'Setting', showAs: 'catelog' },
     children: [
-      { path: 'user', name: 'system-user', meta: { title: '用户管理', icon: 'User', showAs: 'menu' } },
+      {
+        path: 'user',
+        name: 'system-user',
+        meta: { title: '用户管理', icon: 'User', showAs: 'menu' },
+      },
     ],
   },
 ] as unknown as RouteRecordRaw[]
@@ -192,12 +196,27 @@ const propsColumns: ApiColumn[] = [
 ]
 
 const propsRows = [
-  { name: 'menus', type: 'RouteMenuItem[]', default: '—', desc: '菜单数据，缺省时由当前路由表按 meta.showAs 推导' },
-  { name: 'icons', type: 'Record<string, Component>', default: '—', desc: '图标名到组件的映射，按 meta.icon 取用；不传则不渲染图标' },
+  {
+    name: 'menus',
+    type: 'RouteMenuItem[]',
+    default: '—',
+    desc: '菜单数据，缺省时由当前路由表按 meta.showAs 推导',
+  },
+  {
+    name: 'icons',
+    type: 'Record<string, Component>',
+    default: '—',
+    desc: '图标名到组件的映射，按 meta.icon 取用；不传则不渲染图标',
+  },
   { name: 'mode', type: "'vertical' | 'horizontal'", default: 'vertical', desc: '展开方向' },
   { name: 'collapse', type: 'boolean', default: 'false', desc: '侧栏折叠，图标以弹层展示子级' },
   { name: 'unique-opened', type: 'boolean', default: 'true', desc: '同层级只保留一个展开的分组' },
-  { name: 'active', type: 'string', default: '—', desc: '受控激活项（菜单 path），缺省跟随当前路由' },
+  {
+    name: 'active',
+    type: 'string',
+    default: '—',
+    desc: '受控激活项（菜单 path），缺省跟随当前路由',
+  },
   { name: 'navigate', type: 'boolean', default: 'true', desc: '选中后是否自动 router.push' },
   { name: 'auto-open', type: 'boolean', default: 'true', desc: '激活项变化时自动展开其祖先分组' },
   { name: 'default-openeds', type: 'string[]', default: '[]', desc: '初始展开的分组 path 列表' },
@@ -211,7 +230,11 @@ const eventsColumns: ApiColumn[] = [
 ]
 
 const eventsRows = [
-  { name: 'select', params: '(item: RouteMenuItem)', desc: '菜单项选中后触发，navigate 关闭时由业务自行跳转' },
+  {
+    name: 'select',
+    params: '(item: RouteMenuItem)',
+    desc: '菜单项选中后触发，navigate 关闭时由业务自行跳转',
+  },
 ]
 
 const slotsColumns: ApiColumn[] = [
@@ -221,7 +244,11 @@ const slotsColumns: ApiColumn[] = [
 ]
 
 const slotsRows = [
-  { name: 'title', params: '{ item: RouteMenuItem }', desc: '自定义菜单文字，可用于角标 / 徽标；逐级透传到所有子菜单' },
+  {
+    name: 'title',
+    params: '{ item: RouteMenuItem }',
+    desc: '自定义菜单文字，可用于角标 / 徽标；逐级透传到所有子菜单',
+  },
 ]
 </script>
 
@@ -249,7 +276,9 @@ const slotsRows = [
           @select="pickBasic"
         />
       </div>
-      <p class="menu-hint">当前激活：<code>{{ active }}</code></p>
+      <p class="menu-hint">
+        当前激活：<code>{{ active }}</code>
+      </p>
     </DemoBlock>
 
     <h2>折叠侧栏</h2>
@@ -286,9 +315,7 @@ const slotsRows = [
     </DemoBlock>
 
     <h2>自定义菜单文字</h2>
-    <p class="doc-desc">
-      <code>title</code> 插槽逐级透传，一处写法即可给所有层级加角标：
-    </p>
+    <p class="doc-desc"><code>title</code> 插槽逐级透传，一处写法即可给所有层级加角标：</p>
     <DemoBlock title="自定义菜单文字" :code="titleCode">
       <div class="menu-stage" style="width: 240px">
         <ElxRouterMenu

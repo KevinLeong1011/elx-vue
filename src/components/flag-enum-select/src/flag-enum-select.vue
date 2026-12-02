@@ -24,7 +24,7 @@ const props = withDefaults(
     labels: undefined,
     options: undefined,
     includeZero: false,
-  }
+  },
 )
 
 const emit = defineEmits<{

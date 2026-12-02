@@ -45,17 +45,21 @@ function pickResult(
   }
 }
 
-let activeRequest: HttpRequest
+/** 多后端实例注册表，key 为 name（默认 'default'） */
+const registry = new Map<string, HttpRequest>()
 
 /**
- * 创建带拦截器的 axios 请求实例
+ * 创建带拦截器的 axios 请求实例，并注册到实例表
  *
  * - 请求拦截器：自动注入 token
  * - 响应拦截器：解包 ApiResult 信封，成功时直接返回业务 data；
  *   业务失败抛出 ApiError；网络/HTTP 失败归一化错误信息
+ *
+ * @param options.name 实例名称，默认 'default'，多后端场景各自命名
  */
 export function createRequest(options: CreateRequestOptions = {}): HttpRequest {
   const {
+    name = 'default',
     config,
     baseURL,
     timeout,
@@ -75,7 +79,7 @@ export function createRequest(options: CreateRequestOptions = {}): HttpRequest {
     ...config,
     ...(baseURL !== undefined ? { baseURL } : {}),
     ...(timeout !== undefined ? { timeout } : {}),
-  })
+  }) as unknown as HttpRequest
 
   // 请求拦截器：注入 token
   instance.interceptors.request.use(async (reqConfig) => {
@@ -119,10 +123,22 @@ export function createRequest(options: CreateRequestOptions = {}): HttpRequest {
     },
   )
 
-  activeRequest = instance as unknown as HttpRequest
+  registry.set(name, instance)
 
-  return activeRequest   
+  return instance
 }
 
-
-export { activeRequest }
+/**
+ * 按名称获取已注册的请求实例
+ * @param name 实例名称，默认 'default'
+ * @throws 若实例尚未注册则抛出错误
+ */
+export function useRequest(name = 'default'): HttpRequest {
+  const instance = registry.get(name)
+  if (!instance) {
+    throw new Error(
+      `[elx-vue] 请求实例 "${name}" 尚未注册，请先调用 createRequest({ name: "${name}" })`,
+    )
+  }
+  return instance
+}

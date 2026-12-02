@@ -95,16 +95,46 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'direction', desc: "分栏方向：'horizontal' 左右分栏，'vertical' 上下分栏", type: "'horizontal' | 'vertical'", default: "'horizontal'" },
-  { name: 'size (v-model)', desc: '第一面板占比（百分比），折叠时对外同步 0 / 100', type: 'number', default: '—' },
+  {
+    name: 'direction',
+    desc: "分栏方向：'horizontal' 左右分栏，'vertical' 上下分栏",
+    type: "'horizontal' | 'vertical'",
+    default: "'horizontal'",
+  },
+  {
+    name: 'size (v-model)',
+    desc: '第一面板占比（百分比），折叠时对外同步 0 / 100',
+    type: 'number',
+    default: '—',
+  },
   { name: 'default-size', desc: '初始占比，双击分隔条也复位到该值', type: 'number', default: '50' },
   { name: 'min', desc: '拖动时第一面板的最小占比（百分比）', type: 'number', default: '0' },
   { name: 'max', desc: '拖动时第一面板的最大占比（百分比）', type: 'number', default: '100' },
-  { name: 'step', desc: '分隔条获得焦点后，方向键每次调整的步进（百分比）', type: 'number', default: '2' },
-  { name: 'draggable', desc: '是否允许拖动分隔条（禁用后双击、键盘也无效）', type: 'boolean', default: 'true' },
-  { name: 'collapsible', desc: '是否在分隔条上显示两侧折叠按钮', type: 'boolean', default: 'false' },
+  {
+    name: 'step',
+    desc: '分隔条获得焦点后，方向键每次调整的步进（百分比）',
+    type: 'number',
+    default: '2',
+  },
+  {
+    name: 'draggable',
+    desc: '是否允许拖动分隔条（禁用后双击、键盘也无效）',
+    type: 'boolean',
+    default: 'true',
+  },
+  {
+    name: 'collapsible',
+    desc: '是否在分隔条上显示两侧折叠按钮',
+    type: 'boolean',
+    default: 'false',
+  },
   { name: 'divider-size', desc: '分隔条粗细（px）', type: 'number', default: '6' },
-  { name: 'storage-key', desc: '传入后将分栏尺寸与折叠态持久化到 localStorage，刷新后恢复', type: 'string', default: '—' },
+  {
+    name: 'storage-key',
+    desc: '传入后将分栏尺寸与折叠态持久化到 localStorage，刷新后恢复',
+    type: 'string',
+    default: '—',
+  },
 ]
 
 const eventColumns: ApiColumn[] = [
@@ -163,7 +193,7 @@ const slotRows = [
     <h2>垂直分栏</h2>
     <DemoBlock
       title="垂直分栏"
-      description="<code>direction=&quot;vertical&quot;</code> 切换为上下分栏，<code>divider-size</code> 可加粗分隔条。"
+      description='<code>direction="vertical"</code> 切换为上下分栏，<code>divider-size</code> 可加粗分隔条。'
       :code="verticalCode"
     >
       <div class="demo-row">

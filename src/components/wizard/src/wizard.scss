@@ -27,7 +27,9 @@
     font-size: 14px;
     white-space: nowrap;
     user-select: none;
-    transition: background-color 0.2s, color 0.2s;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
 
     // 首个矩形左侧无箭头压叠，收回多余内边距
     &:first-child {
@@ -59,8 +61,8 @@
 
   // 状态色箭头，颜色跟随步骤背景
   &__step::after {
-    border-width: calc(var(--elx-wizard-height) / 2) 0
-      calc(var(--elx-wizard-height) / 2) var(--elx-wizard-tip);
+    border-width: calc(var(--elx-wizard-height) / 2) 0 calc(var(--elx-wizard-height) / 2)
+      var(--elx-wizard-tip);
     border-left-color: var(--elx-wizard-bg, var(--el-fill-color-light, #f0f2f5));
   }
 

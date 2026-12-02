@@ -1,10 +1,6 @@
 <!-- 网格子项：声明占几列几行，必须放在 elx-grid 内使用 -->
 <template>
-  <div
-    class="elx-grid-item"
-    :class="{ 'is-cols-responsive': colsResponsive }"
-    :style="itemStyle"
-  >
+  <div class="elx-grid-item" :class="{ 'is-cols-responsive': colsResponsive }" :style="itemStyle">
     <slot></slot>
   </div>
 </template>

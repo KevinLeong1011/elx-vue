@@ -35,8 +35,9 @@
     position: absolute;
     top: 0;
     height: 100%;
-    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-                width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      left 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+      width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: left, width;
 
     &.is-animated {
@@ -90,8 +91,12 @@
 }
 
 @keyframes elx-progress-stripes {
-  from { background-position: 0 0; }
-  to   { background-position: 17px 0; }
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 17px 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

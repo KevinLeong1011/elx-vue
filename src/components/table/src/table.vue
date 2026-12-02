@@ -35,19 +35,27 @@ export interface TableExpose {
 </script>
 
 <script setup lang="ts">
-import { computed, ref, watch, watchEffect, cloneVNode, useSlots, useAttrs, onBeforeUnmount, Fragment, Comment, Text, isVNode } from 'vue'
+import {
+  computed,
+  ref,
+  watch,
+  watchEffect,
+  cloneVNode,
+  useSlots,
+  useAttrs,
+  onBeforeUnmount,
+  Fragment,
+  Comment,
+  Text,
+  isVNode,
+} from 'vue'
 import type { Component, Slots, VNode } from 'vue'
 import { ElTable as ElTableRaw, ElTableColumn as ElTableColumnRaw } from 'element-plus'
 import { ElxPagination } from '../../pagination'
 import type { Pager } from '../../pagination'
 import TableToolbar from './table-toolbar.vue'
 import { cloneQuery, createQuery, filterRows } from './query'
-import type {
-  TableColumnSetting,
-  TableQueryField,
-  TableQueryState,
-  TableSavedQuery,
-} from './types'
+import type { TableColumnSetting, TableQueryField, TableQueryState, TableSavedQuery } from './types'
 
 // 模板中以通用 Component 引用，避免 EP 内部 lodash 类型渗入声明产物
 const ElTable = ElTableRaw as Component
@@ -96,7 +104,7 @@ const props = withDefaults(
     paginationProps: undefined,
     selectedKeys: undefined,
     selectedRows: undefined,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -145,7 +153,7 @@ watch(
   (query) => {
     if (query) innerQuery.value = cloneQuery(query)
   },
-  { deep: true }
+  { deep: true },
 )
 
 let queryTimer: ReturnType<typeof setTimeout> | undefined
@@ -204,7 +212,7 @@ function extractColumns(): ExtractedColumn[] {
         columnProps.prop ??
         columnProps.property ??
         columnProps.columnKey ??
-        (columnProps.type ? `type:${columnProps.type}` : columnProps.label ?? `col:${index}`)
+        (columnProps.type ? `type:${columnProps.type}` : (columnProps.label ?? `col:${index}`)),
     )
     while (used.has(key)) key = `${key}~`
     used.add(key)
@@ -329,11 +337,11 @@ const queryFields = computed<TableQueryField[]>(() => {
 })
 
 const searchFields = computed(() =>
-  Array.isArray(props.searchable) ? props.searchable : queryFields.value.map((field) => field.prop)
+  Array.isArray(props.searchable) ? props.searchable : queryFields.value.map((field) => field.prop),
 )
 
 const filteredData = computed(() =>
-  props.remote ? props.data : filterRows(props.data ?? [], innerQuery.value, searchFields.value)
+  props.remote ? props.data : filterRows(props.data ?? [], innerQuery.value, searchFields.value),
 )
 
 // ---------- 工具栏与插槽 ----------
@@ -345,14 +353,20 @@ const showToolbar = computed<boolean>(
       props.columnConfig ||
       props.savedQueries !== undefined ||
       !!slots.toolbar ||
-      !!slots['advanced-search'])
+      !!slots['advanced-search']),
 )
 
 /** 透传给 ElTable 的插槽（排除工具栏、分页与 default 插槽；default 统一走受控渲染） */
 const tableSlots = computed(() => {
   const rest: Record<string, any> = {}
   for (const name of Object.keys(slots)) {
-    if (name === 'default' || name === 'toolbar' || name === 'advanced-search' || name === 'pagination-data') continue
+    if (
+      name === 'default' ||
+      name === 'toolbar' ||
+      name === 'advanced-search' ||
+      name === 'pagination-data'
+    )
+      continue
     rest[name] = slots[name]
   }
   return rest
@@ -363,7 +377,8 @@ const autoSelectionColumn = computed(() => {
   if (props.selectedKeys === undefined && props.selectedRows === undefined) return false
   const nodes = flattenNodes(slots.default?.() ?? [])
   return !nodes.some(
-    (node) => isColumnVNode(node) && (node.props as Record<string, any> | null)?.type === 'selection'
+    (node) =>
+      isColumnVNode(node) && (node.props as Record<string, any> | null)?.type === 'selection',
   )
 })
 
@@ -384,7 +399,10 @@ function getRowKey(row: any): string | number | undefined {
 
 function onTableSelectionChange(rows: any[]) {
   if (syncingSelection) return
-  emit('update:selectedKeys', rows.map(getRowKey).filter((k): k is string | number => k !== undefined))
+  emit(
+    'update:selectedKeys',
+    rows.map(getRowKey).filter((k): k is string | number => k !== undefined),
+  )
   emit('update:selectedRows', rows)
   emit('selection-change', rows)
 }
@@ -398,8 +416,9 @@ watch(
     syncingSelection = true
     table.clearSelection()
     // selectedRows 绑定后优先以其驱动
-    const targetRows = props.selectedRows
-      ?? (props.selectedKeys
+    const targetRows =
+      props.selectedRows ??
+      (props.selectedKeys
         ? (props.data ?? []).filter((row) => props.selectedKeys!.includes(getRowKey(row)!))
         : undefined)
     if (targetRows) {
@@ -407,7 +426,7 @@ watch(
     }
     syncingSelection = false
   },
-  { deep: true }
+  { deep: true },
 )
 
 // ---------- 实例方法转发 ----------
@@ -419,12 +438,15 @@ defineExpose(
   new Proxy({} as TableExpose, {
     get: (_, key) => (key === 'resetQuery' ? resetQuery : (tableRef.value as any)?.[key]),
     has: (_, key) => key === 'resetQuery' || (tableRef.value ? key in tableRef.value : false),
-  })
+  }),
 )
 </script>
 
 <template>
-  <div class="elx-table" :class="{ 'has-toolbar': showToolbar, 'is-column-animating': columnAnimating }">
+  <div
+    class="elx-table"
+    :class="{ 'has-toolbar': showToolbar, 'is-column-animating': columnAnimating }"
+  >
     <TableToolbar
       v-if="showToolbar"
       :query="innerQuery"
@@ -451,7 +473,12 @@ defineExpose(
         />
       </template>
     </TableToolbar>
-    <ElTable ref="tableRef" :data="filteredData" v-bind="$attrs" @selection-change="onTableSelectionChange">
+    <ElTable
+      ref="tableRef"
+      :data="filteredData"
+      v-bind="$attrs"
+      @selection-change="onTableSelectionChange"
+    >
       <template v-for="(_, name) in tableSlots" #[name]="scope">
         <slot :name="name" v-bind="scope ?? {}" />
       </template>
@@ -463,11 +490,7 @@ defineExpose(
         <slot v-else name="default" />
       </template>
     </ElTable>
-    <ElxPagination
-      v-if="pager"
-      :pager="pager"
-      v-bind="paginationProps"
-    >
+    <ElxPagination v-if="pager" :pager="pager" v-bind="paginationProps">
       <template v-if="$slots['pagination-data']" #render-data="scope">
         <slot name="pagination-data" v-bind="scope" />
       </template>

@@ -47,7 +47,7 @@ const props = withDefaults(
     indent: 2,
     validateOnBlur: true,
     liveValidate: false,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -91,7 +91,7 @@ watch(
       errorMessage.value = ''
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 /** 验证 JSON */

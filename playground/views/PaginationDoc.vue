@@ -37,10 +37,61 @@ interface MemberRecord {
   createdAt: string
 }
 
-const surnames = ['陈', '林', '黄', '张', '李', '王', '吴', '刘', '蔡', '杨', '许', '郑', '谢', '郭', '洪', '邱', '曾', '廖', '赖', '徐']
-const givenNames = ['嘉伟', '雅婷', '志强', '淑芬', '建宏', '怡君', '俊杰', '美玲', '承翰', '静怡', '冠宇', '婉如', '宗翰', '佳颖', '柏翰', '思妤', '彦廷', '欣妤', '哲玮', '郁婷']
+const surnames = [
+  '陈',
+  '林',
+  '黄',
+  '张',
+  '李',
+  '王',
+  '吴',
+  '刘',
+  '蔡',
+  '杨',
+  '许',
+  '郑',
+  '谢',
+  '郭',
+  '洪',
+  '邱',
+  '曾',
+  '廖',
+  '赖',
+  '徐',
+]
+const givenNames = [
+  '嘉伟',
+  '雅婷',
+  '志强',
+  '淑芬',
+  '建宏',
+  '怡君',
+  '俊杰',
+  '美玲',
+  '承翰',
+  '静怡',
+  '冠宇',
+  '婉如',
+  '宗翰',
+  '佳颖',
+  '柏翰',
+  '思妤',
+  '彦廷',
+  '欣妤',
+  '哲玮',
+  '郁婷',
+]
 const departments = ['研发中心', '产品设计部', '市场运营部', '人力资源部', '财务部', '客户成功部']
-const roles = ['前端工程师', '后端工程师', '产品经理', 'UI 设计师', '运营专员', '测试工程师', '数据分析师', '项目经理']
+const roles = [
+  '前端工程师',
+  '后端工程师',
+  '产品经理',
+  'UI 设计师',
+  '运营专员',
+  '测试工程师',
+  '数据分析师',
+  '项目经理',
+]
 const statuses: MemberRecord['status'][] = ['在职', '在职', '在职', '试用期', '休假']
 
 /** 生成 186 条确定性演示数据 */
@@ -61,7 +112,7 @@ const tablePager = usePager()
 tablePager.total = records.length
 
 const pagedRecords = computed(() =>
-  records.slice(tablePager.offset, tablePager.offset + tablePager.pageSize)
+  records.slice(tablePager.offset, tablePager.offset + tablePager.pageSize),
 )
 
 function statusTagType(status: MemberRecord['status']) {
@@ -204,9 +255,7 @@ const slotColumns: ApiColumn[] = [
   { key: 'desc', label: '说明' },
 ]
 
-const slotRows = [
-  { name: 'render-data', desc: '分页数据展示区，位于分页器右侧，作用域参数见下表' },
-]
+const slotRows = [{ name: 'render-data', desc: '分页数据展示区，位于分页器右侧，作用域参数见下表' }]
 
 const scopeColumns: ApiColumn[] = [
   { key: 'name', label: '参数', width: '210px' },
@@ -233,13 +282,48 @@ const optionsColumns: ApiColumn[] = [
 const optionsRows = [
   { name: 'currentPage', desc: '初始页码', type: 'number', default: '1' },
   { name: 'pageSize', desc: '初始每页条数', type: 'number', default: '10' },
-  { name: 'onChange', desc: '页码或每页条数变化时触发，常用于重新拉取数据', type: '(pager: Pager) => void', default: '—' },
-  { name: 'onSuccess', desc: 'loader 成功后触发，可返回转换后的结果（返回值写入 pager）；无返回值时写入原始结果', type: '(result: PagerLoadResult<T>, pager: Pager<T>) => PagerLoadResult<T> | void', default: '—' },
-  { name: 'onError', desc: 'loader 失败时触发；未配置时错误继续抛出', type: '(error: unknown, pager: Pager<T>) => void', default: '—' },
-  { name: 'params', desc: '初始业务查询参数，克隆为 pager.params；后续用 search / reset 或直接修改', type: 'Record<string, any>', default: '—' },
-  { name: 'config', desc: '分页参数字段配置，覆盖全局 setPagerConfig', type: 'Partial<PagerConfig>', default: '—' },
-  { name: 'loader', desc: '数据加载器，params 为业务参数 + 分页参数，返回结果写入 pager', type: '(params: Record<string, any>) => MaybePromise<PagerLoadResult<T>>', default: '—' },
-  { name: 'immediate', desc: '创建时是否立即调用 loader（仅配置 loader 时生效）', type: 'boolean', default: 'true' },
+  {
+    name: 'onChange',
+    desc: '页码或每页条数变化时触发，常用于重新拉取数据',
+    type: '(pager: Pager) => void',
+    default: '—',
+  },
+  {
+    name: 'onSuccess',
+    desc: 'loader 成功后触发，可返回转换后的结果（返回值写入 pager）；无返回值时写入原始结果',
+    type: '(result: PagerLoadResult<T>, pager: Pager<T>) => PagerLoadResult<T> | void',
+    default: '—',
+  },
+  {
+    name: 'onError',
+    desc: 'loader 失败时触发；未配置时错误继续抛出',
+    type: '(error: unknown, pager: Pager<T>) => void',
+    default: '—',
+  },
+  {
+    name: 'params',
+    desc: '初始业务查询参数，克隆为 pager.params；后续用 search / reset 或直接修改',
+    type: 'Record<string, any>',
+    default: '—',
+  },
+  {
+    name: 'config',
+    desc: '分页参数字段配置，覆盖全局 setPagerConfig',
+    type: 'Partial<PagerConfig>',
+    default: '—',
+  },
+  {
+    name: 'loader',
+    desc: '数据加载器，params 为业务参数 + 分页参数，返回结果写入 pager',
+    type: '(params: Record<string, any>) => MaybePromise<PagerLoadResult<T>>',
+    default: '—',
+  },
+  {
+    name: 'immediate',
+    desc: '创建时是否立即调用 loader（仅配置 loader 时生效）',
+    type: 'boolean',
+    default: 'true',
+  },
 ]
 
 const configColumns: ApiColumn[] = [
@@ -252,7 +336,12 @@ const configColumns: ApiColumn[] = [
 const configRows = [
   { name: 'pageKey', desc: '页码字段名', type: 'string', default: "'page'" },
   { name: 'sizeKey', desc: '每页条数字段名', type: 'string', default: "'pageSize'" },
-  { name: 'offsetKey', desc: '偏移量字段名，配置后额外注入 offset（从 0 开始）', type: 'string', default: '—' },
+  {
+    name: 'offsetKey',
+    desc: '偏移量字段名，配置后额外注入 offset（从 0 开始）',
+    type: 'string',
+    default: '—',
+  },
 ]
 
 const configCode = `import { setPagerConfig } from 'elx-vue'
@@ -272,16 +361,36 @@ const pagerColumns: ApiColumn[] = [
 const pagerRows = [
   { name: 'currentPage', desc: '当前页码，可写', type: 'number' },
   { name: 'pageSize', desc: '每页条数，可写（修改后自动回到第 1 页）', type: 'number' },
-  { name: 'total', desc: '总条数，可写（本地数据分页直接赋值；配置 loader 时由返回值写入）', type: 'number | undefined' },
-  { name: 'pageCount', desc: '总页数，可写（赋值后优先于 total / pageSize 推导，置 undefined 恢复推导）', type: 'number | undefined' },
-  { name: 'offset', desc: '当前页起始条目偏移量（从 0 开始），可用于 slice / SQL offset', type: 'number' },
+  {
+    name: 'total',
+    desc: '总条数，可写（本地数据分页直接赋值；配置 loader 时由返回值写入）',
+    type: 'number | undefined',
+  },
+  {
+    name: 'pageCount',
+    desc: '总页数，可写（赋值后优先于 total / pageSize 推导，置 undefined 恢复推导）',
+    type: 'number | undefined',
+  },
+  {
+    name: 'offset',
+    desc: '当前页起始条目偏移量（从 0 开始），可用于 slice / SQL offset',
+    type: 'number',
+  },
   { name: 'start', desc: '当前页起始条目序号（从 1 开始，total 为 0 时为 0）', type: 'number' },
   { name: 'end', desc: '当前页结束条目序号', type: 'number' },
   { name: 'data', desc: 'loader 加载的当前页数据', type: 'T[]' },
   { name: 'loading', desc: 'loader 是否加载中', type: 'boolean' },
   { name: 'load', desc: '手动触发 loader 重新加载当前页数据', type: '() => Promise<void>' },
-  { name: 'params', desc: '当前业务查询参数，可直接修改（变化自动回第 1 页并重新加载）', type: 'Record<string, any>' },
-  { name: 'search', desc: '合并新参数并从第 1 页查询；不传参数时强制重新加载', type: '(params?: Record<string, any>) => Promise<void>' },
+  {
+    name: 'params',
+    desc: '当前业务查询参数，可直接修改（变化自动回第 1 页并重新加载）',
+    type: 'Record<string, any>',
+  },
+  {
+    name: 'search',
+    desc: '合并新参数并从第 1 页查询；不传参数时强制重新加载',
+    type: '(params?: Record<string, any>) => Promise<void>',
+  },
   { name: 'reset', desc: '重置为初始参数并从第 1 页查询', type: '() => Promise<void>' },
 ]
 </script>
@@ -291,9 +400,9 @@ const pagerRows = [
     <h1>Pagination 分页</h1>
     <p class="docs-lead">
       在 <code>ElPagination</code> 基础上扩展 <code>render-data</code> 作用域插槽，
-      直接输出当前页条目区间、总条数、总页数等分页数据，无需在业务侧重复计算。
-      分页状态由 <code>usePager</code> 统一承载，组件只需接收一个 <code>pager</code>
-      对象，不再暴露 <code>current-page</code>、<code>page-size</code>、<code>total</code>
+      直接输出当前页条目区间、总条数、总页数等分页数据，无需在业务侧重复计算。 分页状态由
+      <code>usePager</code> 统一承载，组件只需接收一个 <code>pager</code> 对象，不再暴露
+      <code>current-page</code>、<code>page-size</code>、<code>total</code>
       等一堆参数；其余展示属性（如 <code>layout</code>、<code>page-sizes</code>、
       <code>background</code>、<code>small</code>、<code>disabled</code> 等）透传给 ElPagination。
     </p>
@@ -365,11 +474,7 @@ const pagerRows = [
         <ElTableColumn prop="createdAt" label="入职日期" width="130" />
       </ElTable>
       <div class="demo-table-pagination">
-        <ElxPagination
-          :pager="asyncPager"
-          layout="total, prev, pager, next"
-          background
-        />
+        <ElxPagination :pager="asyncPager" layout="total, prev, pager, next" background />
       </div>
     </DemoBlock>
 
@@ -395,16 +500,15 @@ const pagerRows = [
 
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
-    <p>
-      其余属性透传给 <code>ElPagination</code>，完整列表参见 Element Plus
-      Pagination 文档。
-    </p>
+    <p>其余属性透传给 <code>ElPagination</code>，完整列表参见 Element Plus Pagination 文档。</p>
 
     <h3>Events</h3>
     <p>
-      页码与每页条数变化直接写入 <code>pager</code>，无需监听事件；
-      原生事件 <code>current-change</code>、<code>size-change</code>、
-      <code>prev-click</code>、<code>next-click</code> 亦会透传，可直接监听。
+      页码与每页条数变化直接写入 <code>pager</code>，无需监听事件； 原生事件
+      <code>current-change</code>、<code>size-change</code>、 <code>prev-click</code>、<code
+        >next-click</code
+      >
+      亦会透传，可直接监听。
     </p>
 
     <h3>Slots</h3>
@@ -412,17 +516,16 @@ const pagerRows = [
 
     <h3>render-data 插槽参数</h3>
     <ApiTable :columns="scopeColumns" :rows="scopeRows" />
-    <p>
-      对应类型 <code>ElxPaginationData</code> 已从包入口导出，可在业务代码中直接引入使用。
-    </p>
+    <p>对应类型 <code>ElxPaginationData</code> 已从包入口导出，可在业务代码中直接引入使用。</p>
 
     <h3>usePager 配置项</h3>
     <ApiTable :columns="optionsColumns" :rows="optionsRows" />
 
     <h3>分页参数全局配置</h3>
     <p>
-      注入 <code>params</code> 的分页参数默认为 <code>page</code> / <code>pageSize</code>，
-      用 <code>setPagerConfig</code> 全局调整字段名以适配后端接口约定，也可按实例用 <code>config</code> 覆盖。
+      注入 <code>params</code> 的分页参数默认为 <code>page</code> / <code>pageSize</code>， 用
+      <code>setPagerConfig</code> 全局调整字段名以适配后端接口约定，也可按实例用
+      <code>config</code> 覆盖。
     </p>
     <CodeBlock :code="configCode" lang="ts" />
     <ApiTable :columns="configColumns" :rows="configRows" />
@@ -430,8 +533,10 @@ const pagerRows = [
     <h3>Pager 字段</h3>
     <ApiTable :columns="pagerColumns" :rows="pagerRows" />
     <p>
-      <code>usePager</code> 返回响应式对象，类型 <code>Pager</code>、<code>UsePagerOptions</code>、<code>PagerLoadResult</code>
-      均已从包入口导出。总页数缩小时当前页码会自动收回有效范围；连续翻页时过期的 loader 结果会被丢弃。
+      <code>usePager</code> 返回响应式对象，类型
+      <code>Pager</code>、<code>UsePagerOptions</code>、<code>PagerLoadResult</code>
+      均已从包入口导出。总页数缩小时当前页码会自动收回有效范围；连续翻页时过期的 loader
+      结果会被丢弃。
     </p>
   </div>
 </template>

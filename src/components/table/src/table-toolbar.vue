@@ -35,7 +35,7 @@ const props = withDefaults(
     searchable: false,
     columnConfig: false,
     savedQueries: undefined,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -79,17 +79,17 @@ function closeAdvanced() {
 // ---------- 列配置 ----------
 
 const columnOptions = computed<CheckboxListOption[]>(() =>
-  props.columns.map((column) => ({ value: column.key, label: column.label }))
+  props.columns.map((column) => ({ value: column.key, label: column.label })),
 )
 
 const visibleKeys = computed(() =>
-  props.columns.filter((column) => column.visible).map((column) => column.key)
+  props.columns.filter((column) => column.visible).map((column) => column.key),
 )
 
 function onVisibleChange(keys: CheckboxListValue[]) {
   emit(
     'update:columns',
-    props.columns.map((column) => ({ ...column, visible: keys.includes(column.key) }))
+    props.columns.map((column) => ({ ...column, visible: keys.includes(column.key) })),
   )
 }
 
@@ -100,7 +100,7 @@ function onColumnReorder(options: CheckboxListOption[]) {
     'update:columns',
     options
       .map((option) => byKey.get(String(option.value)))
-      .filter((column): column is TableColumnSetting => !!column)
+      .filter((column): column is TableColumnSetting => !!column),
   )
 }
 
@@ -112,7 +112,7 @@ function cycleFixed(column: TableColumnSetting) {
     column.fixed === false ? 'left' : column.fixed === 'left' ? 'right' : false
   emit(
     'update:columns',
-    props.columns.map((item) => (item.key === column.key ? { ...item, fixed: next } : item))
+    props.columns.map((item) => (item.key === column.key ? { ...item, fixed: next } : item)),
   )
 }
 
@@ -132,7 +132,8 @@ function saveQuery() {
   }
   // 同名覆盖，避免列表无限膨胀
   const index = list.findIndex((item) => item.name === name)
-  const next = index === -1 ? [...list, snapshot] : list.map((item, i) => (i === index ? snapshot : item))
+  const next =
+    index === -1 ? [...list, snapshot] : list.map((item, i) => (i === index ? snapshot : item))
   emit('update:savedQueries', next)
   queryName.value = ''
 }
@@ -140,13 +141,19 @@ function saveQuery() {
 function applySaved(saved: TableSavedQuery) {
   emit('update:query', cloneQuery(saved.query))
   if (saved.columns?.length) {
-    emit('update:columns', saved.columns.map((col) => ({ ...col })))
+    emit(
+      'update:columns',
+      saved.columns.map((col) => ({ ...col })),
+    )
   }
   savedVisible.value = false
 }
 
 function removeSaved(index: number) {
-  emit('update:savedQueries', (props.savedQueries ?? []).filter((_, i) => i !== index))
+  emit(
+    'update:savedQueries',
+    (props.savedQueries ?? []).filter((_, i) => i !== index),
+  )
 }
 </script>
 
@@ -165,14 +172,24 @@ function removeSaved(index: number) {
         @update:model-value="onKeyword"
       >
         <template #prefix>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
         </template>
       </ElInput>
 
-      <ElButton v-if="slots['advanced-search']" plain @click="advancedVisible = true">高级查询</ElButton>
+      <ElButton v-if="slots['advanced-search']" plain @click="advancedVisible = true"
+        >高级查询</ElButton
+      >
 
       <ElDialog
         v-model="advancedVisible"
@@ -201,7 +218,15 @@ function removeSaved(index: number) {
       >
         <template #reference>
           <ElButton circle plain title="列配置">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
               <path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h8M18 18h2" />
               <circle cx="15" cy="6" r="2.5" />
               <circle cx="9" cy="12" r="2.5" />
@@ -234,7 +259,9 @@ function removeSaved(index: number) {
           </ElxCheckboxList>
           <div class="elx-table-columns__footer">
             <span>拖拽调整列顺序</span>
-            <ElButton link type="primary" size="small" @click="emit('reset-columns')">重置</ElButton>
+            <ElButton link type="primary" size="small" @click="emit('reset-columns')"
+              >重置</ElButton
+            >
           </div>
         </div>
       </ElPopover>
@@ -273,7 +300,15 @@ function removeSaved(index: number) {
                 {{ saved.name }}
               </button>
               <ElButton link type="danger" size="small" title="删除" @click="removeSaved(index)">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="13"
+                  height="13"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
                   <path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13" />
                 </svg>
               </ElButton>

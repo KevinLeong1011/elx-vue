@@ -12,13 +12,13 @@
   >
     <ElFormItem v-bind="$attrs">
       <template v-for="(_, name) in $slots" #[name]="slotProps">
-        <slot :name="name" v-bind="(slotProps as any)" />
+        <slot :name="name" v-bind="slotProps as any" />
       </template>
     </ElFormItem>
   </ElxGridItem>
   <ElFormItem v-else v-bind="$attrs">
     <template v-for="(_, name) in $slots" #[name]="slotProps">
-      <slot :name="name" v-bind="(slotProps as any)" />
+      <slot :name="name" v-bind="slotProps as any" />
     </template>
   </ElFormItem>
 </template>

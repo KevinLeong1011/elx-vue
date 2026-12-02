@@ -90,7 +90,9 @@ export function matchCondition(row: any, condition: TableQueryCondition): boolea
   const target = condition.value
   switch (condition.operator) {
     case 'contains':
-      return String(value ?? '').toLowerCase().includes(String(target ?? '').toLowerCase())
+      return String(value ?? '')
+        .toLowerCase()
+        .includes(String(target ?? '').toLowerCase())
     case 'eq':
       return compare(value, target) === 0
     case 'ne':
@@ -127,7 +129,9 @@ export function filterRows<T = any>(rows: T[], query: TableQueryState, fields: s
   return rows.filter((row) => {
     if (keyword) {
       const hit = fields.some((field) =>
-        String(get(row, field) ?? '').toLowerCase().includes(keyword)
+        String(get(row, field) ?? '')
+          .toLowerCase()
+          .includes(keyword),
       )
       if (!hit) return false
     }

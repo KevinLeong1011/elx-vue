@@ -35,7 +35,7 @@ const liveRows = ref<PivotRow[]>([...baseRows])
 function regenerate() {
   liveRows.value = baseRows.map((row) => ({
     ...row,
-    hours: Math.round((row.hours * (0.6 + Math.random() * 0.8)) * 10) / 10,
+    hours: Math.round(row.hours * (0.6 + Math.random() * 0.8) * 10) / 10,
   }))
 }
 
@@ -107,14 +107,44 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'data', desc: '统计结果行，通常是后端按维度分组聚合后的明细', type: 'PivotRow[]', default: '[]' },
-  { name: 'group-fields', desc: '分组字段，数组顺序即树的层级顺序', type: 'string[]', default: '[]' },
-  { name: 'field-schema', desc: '字段名到展示描述的映射，label 用于列头，formatter 用于单元格翻译', type: 'Record<string, PivotField>', default: '{}' },
-  { name: 'colors', desc: '分组字段名到字体颜色的映射，染该级分支整行（操作列除外）', type: 'Record<string, string>', default: '{}' },
-  { name: 'value-field', desc: '数值字段（必填）：叶子取其值，上级节点自动取子树合计', type: 'string', default: '-' },
+  {
+    name: 'data',
+    desc: '统计结果行，通常是后端按维度分组聚合后的明细',
+    type: 'PivotRow[]',
+    default: '[]',
+  },
+  {
+    name: 'group-fields',
+    desc: '分组字段，数组顺序即树的层级顺序',
+    type: 'string[]',
+    default: '[]',
+  },
+  {
+    name: 'field-schema',
+    desc: '字段名到展示描述的映射，label 用于列头，formatter 用于单元格翻译',
+    type: 'Record<string, PivotField>',
+    default: '{}',
+  },
+  {
+    name: 'colors',
+    desc: '分组字段名到字体颜色的映射，染该级分支整行（操作列除外）',
+    type: 'Record<string, string>',
+    default: '{}',
+  },
+  {
+    name: 'value-field',
+    desc: '数值字段（必填）：叶子取其值，上级节点自动取子树合计',
+    type: 'string',
+    default: '-',
+  },
   { name: 'precision', desc: '数值小数位', type: 'number', default: '2' },
   { name: 'separator', desc: '分组层级连接符，只用于标题列表头', type: 'string', default: "' > '" },
-  { name: 'height', desc: '表格像素高度，底层 el-table-v2 虚拟滚动必须有确定高度', type: 'number', default: '460' },
+  {
+    name: 'height',
+    desc: '表格像素高度，底层 el-table-v2 虚拟滚动必须有确定高度',
+    type: 'number',
+    default: '460',
+  },
 ]
 
 const fieldColumns: ApiColumn[] = [
@@ -125,7 +155,11 @@ const fieldColumns: ApiColumn[] = [
 
 const fieldRows = [
   { name: 'label', desc: '列头展示名，缺省时直接显示字段名', type: 'string' },
-  { name: 'formatter', desc: '单元格翻译函数，传入整行；分组值取它的返回值', type: '(row) => string' },
+  {
+    name: 'formatter',
+    desc: '单元格翻译函数，传入整行；分组值取它的返回值',
+    type: '(row) => string',
+  },
 ]
 </script>
 
@@ -133,7 +167,8 @@ const fieldRows = [
   <div>
     <h1>Pivot 数据透视</h1>
     <p class="docs-lead">
-      把后端按维度分组聚合出的统计明细行，按 <code>group-fields</code> 声明的层级顺序折叠成一棵可展开的合计树：
+      把后端按维度分组聚合出的统计明细行，按
+      <code>group-fields</code> 声明的层级顺序折叠成一棵可展开的合计树：
       上级节点自动累加子树数值，底层用 <code>el-table-v2</code> 虚拟滚动渲染，万行明细也不卡。
       组件内部只记<em>折叠</em>偏好，重新取数、更换分组字段都不会冲掉用户的展开状态。
     </p>

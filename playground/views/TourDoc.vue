@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { ElButton, ElInput, ElOption, ElRadioButton, ElRadioGroup, ElSelect, ElTabPane, ElTabs, ElTag } from 'element-plus'
+import {
+  ElButton,
+  ElInput,
+  ElOption,
+  ElRadioButton,
+  ElRadioGroup,
+  ElSelect,
+  ElTabPane,
+  ElTabs,
+  ElTag,
+} from 'element-plus'
 import { getTourRegistry } from 'elx-vue'
 import type { ElxTourInstance, TourStep, TourStepMeta } from 'elx-vue'
 import DemoBlock from '../components/DemoBlock.vue'
@@ -296,18 +306,58 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const directiveRows = [
-  { name: 'v-tour', desc: '使用默认命名空间 default 登记元素，绑定值即步骤 key', type: "v-tour=\"'save'\"", default: '—' },
-  { name: 'v-tour:home', desc: '指令参数作为命名空间，同页面可并行登记多套引导', type: "v-tour:home=\"'save'\"", default: '—' },
-  { name: 'v-tour:[nsVar]', desc: '动态命名空间，参数变化时自动从旧注册表迁移', type: 'v-tour:[nsVar]="\'save\'"', default: '—' },
-  { name: '对象写法', desc: '就地携带文案与排序，适合零配置页面', type: "v-tour:home=\"{ key: 'save', order: 2, title: '保存' }\"", default: '—' },
-  { name: '绑定值清空', desc: '值变为空或非法时自动注销该元素，并输出告警', type: '—', default: '—' },
+  {
+    name: 'v-tour',
+    desc: '使用默认命名空间 default 登记元素，绑定值即步骤 key',
+    type: 'v-tour="\'save\'"',
+    default: '—',
+  },
+  {
+    name: 'v-tour:home',
+    desc: '指令参数作为命名空间，同页面可并行登记多套引导',
+    type: 'v-tour:home="\'save\'"',
+    default: '—',
+  },
+  {
+    name: 'v-tour:[nsVar]',
+    desc: '动态命名空间，参数变化时自动从旧注册表迁移',
+    type: 'v-tour:[nsVar]="\'save\'"',
+    default: '—',
+  },
+  {
+    name: '对象写法',
+    desc: '就地携带文案与排序，适合零配置页面',
+    type: "v-tour:home=\"{ key: 'save', order: 2, title: '保存' }\"",
+    default: '—',
+  },
+  {
+    name: '绑定值清空',
+    desc: '值变为空或非法时自动注销该元素，并输出告警',
+    type: '—',
+    default: '—',
+  },
 ]
 
 const tourAttrRows = [
   { name: 'model-value / v-model', desc: '引导是否显示', type: 'boolean', default: 'false' },
-  { name: 'ns', desc: '读取哪个命名空间的注册表，对应指令参数', type: 'string', default: "'default'" },
-  { name: 'steps', desc: '按 key 索引的步骤文案，优先级高于指令携带的同名字段', type: 'Record<string, TourStepMeta>', default: '—' },
-  { name: 'keys', desc: '显式指定参与引导的 key 及其顺序，可用于排除与重排；未注册的 key 会在其挂载后自动补上目标', type: 'string[]', default: '—' },
+  {
+    name: 'ns',
+    desc: '读取哪个命名空间的注册表，对应指令参数',
+    type: 'string',
+    default: "'default'",
+  },
+  {
+    name: 'steps',
+    desc: '按 key 索引的步骤文案，优先级高于指令携带的同名字段',
+    type: 'Record<string, TourStepMeta>',
+    default: '—',
+  },
+  {
+    name: 'keys',
+    desc: '显式指定参与引导的 key 及其顺序，可用于排除与重排；未注册的 key 会在其挂载后自动补上目标',
+    type: 'string[]',
+    default: '—',
+  },
   { name: 'current / v-model:current', desc: '当前步骤下标', type: 'number', default: '0' },
 ]
 
@@ -318,36 +368,109 @@ const slotColumns: ApiColumn[] = [
 ]
 
 const slotRows = [
-  { name: '[key]', desc: '插槽名即 v-tour 的 key，内容替换该步骤的描述文本；未提供该插槽时按 title / description 渲染官方默认结构', params: '{ step, index, total, next, prev, goto, close }' },
-  { name: 'indicators', desc: '原样透传给 ElTour，用于自定义步骤指示器', params: '{ current, total }' },
+  {
+    name: '[key]',
+    desc: '插槽名即 v-tour 的 key，内容替换该步骤的描述文本；未提供该插槽时按 title / description 渲染官方默认结构',
+    params: '{ step, index, total, next, prev, goto, close }',
+  },
+  {
+    name: 'indicators',
+    desc: '原样透传给 ElTour，用于自定义步骤指示器',
+    params: '{ current, total }',
+  },
 ]
 
 const eventRows = [
-  { name: 'update:model-value', desc: '显示状态变化（点击关闭、完成时由 ElTour 触发）', type: '(value: boolean) => void', default: '—' },
+  {
+    name: 'update:model-value',
+    desc: '显示状态变化（点击关闭、完成时由 ElTour 触发）',
+    type: '(value: boolean) => void',
+    default: '—',
+  },
   { name: 'update:current', desc: '步骤下标变化', type: '(value: number) => void', default: '—' },
-  { name: 'change', desc: '切换到新步骤，适合在此激活页签 / 展开面板后调用 refresh', type: '(value: number) => void', default: '—' },
-  { name: 'close', desc: '引导关闭，参数为关闭时的下标', type: '(value: number) => void', default: '—' },
+  {
+    name: 'change',
+    desc: '切换到新步骤，适合在此激活页签 / 展开面板后调用 refresh',
+    type: '(value: number) => void',
+    default: '—',
+  },
+  {
+    name: 'close',
+    desc: '引导关闭，参数为关闭时的下标',
+    type: '(value: number) => void',
+    default: '—',
+  },
   { name: 'finish', desc: '走完最后一步结束引导', type: '() => void', default: '—' },
 ]
 
 const exposeRows = [
-  { name: 'steps', desc: '注册表归一化后的步骤（含 target 求值函数）', type: 'ComputedRef<TourStep[]>', default: '—' },
+  {
+    name: 'steps',
+    desc: '注册表归一化后的步骤（含 target 求值函数）',
+    type: 'ComputedRef<TourStep[]>',
+    default: '—',
+  },
   { name: 'total', desc: '步骤总数', type: 'ComputedRef<number>', default: '—' },
   { name: 'current', desc: '当前步骤下标', type: 'Ref<number>', default: '—' },
-  { name: 'missing', desc: '当前找不到可用目标的 key，打开引导时会输出告警', type: 'ComputedRef<string[]>', default: '—' },
+  {
+    name: 'missing',
+    desc: '当前找不到可用目标的 key，打开引导时会输出告警',
+    type: 'ComputedRef<string[]>',
+    default: '—',
+  },
   { name: 'refresh()', desc: '目标元素可见性变化后手动重算步骤', type: '() => void', default: '—' },
-  { name: 'isReady(key?)', desc: '目标是否已就绪，不传 key 时判断全部步骤', type: '(key?: string) => boolean', default: '—' },
-  { name: 'start / close / goto / next / prev', desc: '程序化控制引导', type: '(...)', default: '—' },
+  {
+    name: 'isReady(key?)',
+    desc: '目标是否已就绪，不传 key 时判断全部步骤',
+    type: '(key?: string) => boolean',
+    default: '—',
+  },
+  {
+    name: 'start / close / goto / next / prev',
+    desc: '程序化控制引导',
+    type: '(...)',
+    default: '—',
+  },
 ]
 
 const useTourRows = [
-  { name: 'ns', desc: '命名空间，可为 ref 以动态切换', type: 'string / Ref<string>', default: "'default'" },
-  { name: 'steps', desc: '按 key 索引的文案配置，覆盖指令携带内容', type: 'Record<string, TourStepMeta>', default: '—' },
+  {
+    name: 'ns',
+    desc: '命名空间，可为 ref 以动态切换',
+    type: 'string / Ref<string>',
+    default: "'default'",
+  },
+  {
+    name: 'steps',
+    desc: '按 key 索引的文案配置，覆盖指令携带内容',
+    type: 'Record<string, TourStepMeta>',
+    default: '—',
+  },
   { name: 'keys', desc: '显式指定参与的 key 与顺序', type: 'string[]', default: '—' },
-  { name: '→ steps / total / missing', desc: '归一化步骤、总数、缺失目标', type: 'ComputedRef', default: '—' },
-  { name: '→ visible / current', desc: '裸用 ElTour 时可直接绑定的状态', type: 'Ref', default: '—' },
-  { name: '→ registry() / refresh() / isReady()', desc: '注册表访问与重算', type: 'Function', default: '—' },
-  { name: '→ start / stop', desc: '打开与关闭引导（裸用场景）', type: '(index?: number) => void', default: '—' },
+  {
+    name: '→ steps / total / missing',
+    desc: '归一化步骤、总数、缺失目标',
+    type: 'ComputedRef',
+    default: '—',
+  },
+  {
+    name: '→ visible / current',
+    desc: '裸用 ElTour 时可直接绑定的状态',
+    type: 'Ref',
+    default: '—',
+  },
+  {
+    name: '→ registry() / refresh() / isReady()',
+    desc: '注册表访问与重算',
+    type: 'Function',
+    default: '—',
+  },
+  {
+    name: '→ start / stop',
+    desc: '打开与关闭引导（裸用场景）',
+    type: '(index?: number) => void',
+    default: '—',
+  },
 ]
 
 const metaColumns: ApiColumn[] = [
@@ -359,9 +482,13 @@ const metaColumns: ApiColumn[] = [
 const metaRows = [
   { name: 'key', desc: '步骤标识，同命名空间内唯一，同时作为插槽名', type: 'string' },
   { name: 'title / description', desc: '卡片标题与描述', type: 'string' },
-  { name: 'placement', desc: '卡片相对目标的位置', type: "TourPlacement" },
+  { name: 'placement', desc: '卡片相对目标的位置', type: 'TourPlacement' },
   { name: 'order', desc: '排序权重，越小越靠前，默认 0；同权重按注册先后', type: 'number' },
-  { name: 'stepProps', desc: '其余透传给 ElTourStep 的属性（mask / gap / showArrow / nextButtonProps 等）', type: 'Record<string, any>' },
+  {
+    name: 'stepProps',
+    desc: '其余透传给 ElTourStep 的属性（mask / gap / showArrow / nextButtonProps 等）',
+    type: 'Record<string, any>',
+  },
 ]
 </script>
 
@@ -369,8 +496,8 @@ const metaRows = [
   <div>
     <h1>Tour 自动引导</h1>
     <p class="docs-lead">
-      <code>ElxTour</code> 与 <code>v-tour</code> 指令把
-      <code>ElTour</code> 的「为每个目标声明 ref、再手写 steps 数组」收敛为：元素自证身份
+      <code>ElxTour</code> 与 <code>v-tour</code> 指令把 <code>ElTour</code> 的「为每个目标声明
+      ref、再手写 steps 数组」收敛为：元素自证身份
       <code>v-tour:ns="'key'"</code>，步骤由注册表自动推导。命名空间让同一页面的多套引导、
       组件库与业务页的引导互不干扰；目标元素后挂载、被卸载、切换可见性都能自动跟随。
     </p>
@@ -382,7 +509,12 @@ const metaRows = [
       :code="basicCode"
     >
       <div class="demo-tour__bar">
-        <ElInput v-tour:basic="'search'" placeholder="搜索用户" clearable class="demo-tour__input" />
+        <ElInput
+          v-tour:basic="'search'"
+          placeholder="搜索用户"
+          clearable
+          class="demo-tour__input"
+        />
         <ElButton v-tour:basic="'create'" type="primary">新建用户</ElButton>
         <ElButton v-tour:basic="'importBtn'">导入</ElButton>
         <ElButton v-tour:basic="'export'">导出</ElButton>
@@ -414,12 +546,7 @@ const metaRows = [
         <template #list="{ next }">
           <p class="elx-tour__text">数据列表：当前查询结果，支持排序与行内编辑。</p>
           <div class="elx-tour__actions">
-            <ElButton
-              v-if="!showAdvanced"
-              size="small"
-              type="primary"
-              @click="expandLate(next)"
-            >
+            <ElButton v-if="!showAdvanced" size="small" type="primary" @click="expandLate(next)">
               展开高级筛选并继续
             </ElButton>
             <ElButton v-else size="small" @click="next">下一步</ElButton>
@@ -436,8 +563,8 @@ const metaRows = [
     >
       <div class="demo-tour__bar">
         <ElSelect
-          v-tour:rich="'scope'"
           v-model="richScope"
+          v-tour:rich="'scope'"
           placeholder="数据范围"
           class="demo-tour__input"
         >
@@ -455,7 +582,9 @@ const metaRows = [
         <template #scope="{ step, index, total, close, next }">
           <p class="elx-tour__text">{{ step.description ?? '选择这条记录可见的数据范围。' }}</p>
           <p class="elx-tour__hint">
-            第 {{ index + 1 }} / {{ total }} 步 · key：<span class="elx-tour__mark">{{ step.key }}</span>
+            第 {{ index + 1 }} / {{ total }} 步 · key：<span class="elx-tour__mark">{{
+              step.key
+            }}</span>
           </p>
           <div class="elx-tour__actions">
             <ElButton size="small" @click="close">跳过引导</ElButton>
@@ -463,7 +592,9 @@ const metaRows = [
           </div>
         </template>
         <template #actions="{ step }">
-          <p class="elx-tour__text">行内操作直接可点（<code>target-area-clickable</code> 默认开启）。</p>
+          <p class="elx-tour__text">
+            行内操作直接可点（<code>target-area-clickable</code> 默认开启）。
+          </p>
           <p class="elx-tour__hint">插槽内容可放任意组件，本步 key = {{ step.key }}</p>
         </template>
       </ElxTour>
@@ -484,7 +615,12 @@ const metaRows = [
           </ElButton>
         </div>
         <div class="demo-tour__bar">
-          <ElInput v-tour:beta="'beta-search'" size="small" placeholder="搜索" class="demo-tour__input" />
+          <ElInput
+            v-tour:beta="'beta-search'"
+            size="small"
+            placeholder="搜索"
+            class="demo-tour__input"
+          />
           <ElButton v-tour:beta="'beta-refresh'" size="small">刷新</ElButton>
           <ElButton v-tour:beta="'beta-help'" size="small" circle>?</ElButton>
           <ElButton text type="primary" @click="betaVisible = true">
@@ -518,7 +654,9 @@ const metaRows = [
           <ElButton text type="primary" @click="dynVisible = true">开始引导</ElButton>
         </div>
         <div class="demo-tour__bar">
-          <ElTag size="small" effect="plain" round>team：{{ dynTeamKeys.join(' / ') || '空' }}</ElTag>
+          <ElTag size="small" effect="plain" round
+            >team：{{ dynTeamKeys.join(' / ') || '空' }}</ElTag
+          >
           <ElTag size="small" effect="plain" round>
             project：{{ dynProjectKeys.join(' / ') || '空' }}
           </ElTag>
@@ -617,19 +755,22 @@ const metaRows = [
         <code>missing</code> 里，先在 <code>change</code> 里让目标可见再 <code>refresh()</code>。
       </li>
       <li>
-        <strong>同 key 多元素</strong>：<code>v-for</code> 里写同一个 key 是合法的，取目标时返回首个可用节点。
+        <strong>同 key 多元素</strong>：<code>v-for</code> 里写同一个 key
+        是合法的，取目标时返回首个可用节点。
       </li>
       <li>
         <strong>同帧挂载 + 前进</strong>：注册发生在元素挂载后，若先改 <code>v-if</code> 再直接调
-        <code>next()</code>，当前帧的步骤总数仍不含新元素，会误判为末步而关闭，需 <code>await nextTick()</code>。
+        <code>next()</code>，当前帧的步骤总数仍不含新元素，会误判为末步而关闭，需
+        <code>await nextTick()</code>。
       </li>
       <li>
         <strong>目标被卸载</strong>：元素卸载会同步撤销登记，步骤总数缩小；若当前下标越界，
         <code>ElxTour</code> 会把它收回到有效范围，因此不要在引导进行中删掉尚未讲到的目标。
       </li>
       <li>
-        <strong>滚动跟随</strong>：<code>ElTour</code> 只在开关 / 目标变化与 <code>resize</code> 时量一次坐标，
-        而它内置的 <code>scrollIntoView</code> 默认平滑滚动，目标在首屏之外时会量到旧位置；
+        <strong>滚动跟随</strong>：<code>ElTour</code> 只在开关 / 目标变化与
+        <code>resize</code> 时量一次坐标， 而它内置的
+        <code>scrollIntoView</code> 默认平滑滚动，目标在首屏之外时会量到旧位置；
         <code>ElxTour</code> 在引导打开期间逐帧重算，页面与内部容器滚动时遮罩都会跟上。
       </li>
       <li>

@@ -345,12 +345,42 @@ const attrColumns: ApiColumn[] = [
 
 const attrRows = [
   { name: 'model-value / v-model', desc: '当前选中日期', type: 'Date', default: '今天' },
-  { name: 'range', desc: '可选日期范围，范围外日期禁用，翻页与年/月下拉收敛到范围内', type: '[Date, Date]', default: '—' },
-  { name: 'first-day-of-week', desc: '每周起始日，1 为周一、7 为周日', type: 'number', default: '1' },
-  { name: 'effect', desc: '月份切换动画，slide 按翻页方向滑动', type: "'slide' | 'fade' | 'none'", default: "'slide'" },
-  { name: 'cell-height', desc: '单元格高度，主区域总高度恒为其 6 倍', type: 'number / string', default: '76px（移动端 60px）' },
-  { name: 'holidays', desc: '法定节假日数据，具体节日安排由调用方提供', type: 'CalendarHoliday[]', default: '—' },
-  { name: 'show-holidays', desc: '是否展示内置节假日标记，关闭后仍可通过 date-cell 插槽自行渲染', type: 'boolean', default: 'true' },
+  {
+    name: 'range',
+    desc: '可选日期范围，范围外日期禁用，翻页与年/月下拉收敛到范围内',
+    type: '[Date, Date]',
+    default: '—',
+  },
+  {
+    name: 'first-day-of-week',
+    desc: '每周起始日，1 为周一、7 为周日',
+    type: 'number',
+    default: '1',
+  },
+  {
+    name: 'effect',
+    desc: '月份切换动画，slide 按翻页方向滑动',
+    type: "'slide' | 'fade' | 'none'",
+    default: "'slide'",
+  },
+  {
+    name: 'cell-height',
+    desc: '单元格高度，主区域总高度恒为其 6 倍',
+    type: 'number / string',
+    default: '76px（移动端 60px）',
+  },
+  {
+    name: 'holidays',
+    desc: '法定节假日数据，具体节日安排由调用方提供',
+    type: 'CalendarHoliday[]',
+    default: '—',
+  },
+  {
+    name: 'show-holidays',
+    desc: '是否展示内置节假日标记，关闭后仍可通过 date-cell 插槽自行渲染',
+    type: 'boolean',
+    default: 'true',
+  },
 ]
 
 const eventColumns: ApiColumn[] = [
@@ -360,8 +390,16 @@ const eventColumns: ApiColumn[] = [
 ]
 
 const eventRows = [
-  { name: 'change', desc: '选中日期变化时触发（点击单元格、键盘导航、回到今天）', params: '(value: Date)' },
-  { name: 'month-change', desc: '展示月份变化时触发（翻页、年/月下拉、选中跨月日期）', params: '(info: { year, month, date })' },
+  {
+    name: 'change',
+    desc: '选中日期变化时触发（点击单元格、键盘导航、回到今天）',
+    params: '(value: Date)',
+  },
+  {
+    name: 'month-change',
+    desc: '展示月份变化时触发（翻页、年/月下拉、选中跨月日期）',
+    params: '(info: { year, month, date })',
+  },
 ]
 
 const slotColumns: ApiColumn[] = [
@@ -371,8 +409,16 @@ const slotColumns: ApiColumn[] = [
 ]
 
 const slotRows = [
-  { name: 'header', desc: '自定义头部标题区域，右侧导航控件保留', params: '{ year: number, month: number, title: string }' },
-  { name: 'date-cell', desc: '自定义单元格内容，渲染在日期数下方；缺省内容展示节假日名称，提供插槽后需自行输出 cell.holidayLabel', params: 'CalendarCell' },
+  {
+    name: 'header',
+    desc: '自定义头部标题区域，右侧导航控件保留',
+    params: '{ year: number, month: number, title: string }',
+  },
+  {
+    name: 'date-cell',
+    desc: '自定义单元格内容，渲染在日期数下方；缺省内容展示节假日名称，提供插槽后需自行输出 cell.holidayLabel',
+    params: 'CalendarCell',
+  },
 ]
 
 const holidayColumns: ApiColumn[] = [
@@ -383,9 +429,19 @@ const holidayColumns: ApiColumn[] = [
 ]
 
 const holidayRows = [
-  { name: 'date', desc: '节日日期，支持「2026-10-01」字符串（也接受 . / 分隔与紧凑写法）或 Date 对象，非法条目自动忽略', type: 'string / Date', default: '—' },
+  {
+    name: 'date',
+    desc: '节日日期，支持「2026-10-01」字符串（也接受 . / 分隔与紧凑写法）或 Date 对象，非法条目自动忽略',
+    type: 'string / Date',
+    default: '—',
+  },
   { name: 'name', desc: '节日名称，缺省按类型显示「休」/「班」', type: 'string', default: '—' },
-  { name: 'type', desc: "'holiday' 法定放假、'workday' 调休补班（周末上班）", type: "'holiday' | 'workday'", default: "'holiday'" },
+  {
+    name: 'type',
+    desc: "'holiday' 法定放假、'workday' 调休补班（周末上班）",
+    type: "'holiday' | 'workday'",
+    default: "'holiday'",
+  },
 ]
 
 const cellColumns: ApiColumn[] = [
@@ -397,11 +453,23 @@ const cellColumns: ApiColumn[] = [
 const cellRows = [
   { name: 'date', desc: '单元格对应日期（时间部分已归零）', type: 'Date' },
   { name: 'day', desc: '日期数（1-31）', type: 'number' },
-  { name: 'type', desc: '所属月份：上月补位 / 当月 / 下月补位', type: "'prev-month' | 'current-month' | 'next-month'" },
+  {
+    name: 'type',
+    desc: '所属月份：上月补位 / 当月 / 下月补位',
+    type: "'prev-month' | 'current-month' | 'next-month'",
+  },
   { name: 'isToday', desc: '是否为今天', type: 'boolean' },
   { name: 'isSelected', desc: '是否为当前选中日期', type: 'boolean' },
-  { name: 'isWeekend', desc: '是否为自然周末（周六 / 周日），调休补班日仍为 true', type: 'boolean' },
-  { name: 'isRestDay', desc: '是否为休息日：自然周末或法定放假，且未被调休补班占用', type: 'boolean' },
+  {
+    name: 'isWeekend',
+    desc: '是否为自然周末（周六 / 周日），调休补班日仍为 true',
+    type: 'boolean',
+  },
+  {
+    name: 'isRestDay',
+    desc: '是否为休息日：自然周末或法定放假，且未被调休补班占用',
+    type: 'boolean',
+  },
   { name: 'isHoliday', desc: '是否为法定节假日放假日', type: 'boolean' },
   { name: 'isMakeupWorkday', desc: '是否为调休补班日', type: 'boolean' },
   { name: 'holidayName', desc: '原始节日名称，未提供 name 时为 undefined', type: 'string' },
@@ -416,9 +484,11 @@ const cellRows = [
     <h1>Calendar 日历</h1>
     <p class="docs-lead">
       替代原版 ElCalendar：主区域固定渲染 6 行 42 格，高度恒定，切换月份不再因周行数变化而跳变；
-      翻页自带方向感知的滑动过渡，头部标题同步轻滑动。保留 <code>v-model</code>、<code>range</code>、
-      周起始日与 <code>date-cell</code> / <code>header</code> 插槽等核心用法，
-      并新增年/月快速跳转、回到今天、键盘导航（方向键按天、PageUp / PageDown 按月）与法定节假日标记。
+      翻页自带方向感知的滑动过渡，头部标题同步轻滑动。保留
+      <code>v-model</code>、<code>range</code>、 周起始日与 <code>date-cell</code> /
+      <code>header</code> 插槽等核心用法，
+      并新增年/月快速跳转、回到今天、键盘导航（方向键按天、PageUp / PageDown
+      按月）与法定节假日标记。
     </p>
 
     <h2>基础用法</h2>
@@ -483,7 +553,7 @@ const cellRows = [
     <h2>法定节假日</h2>
     <DemoBlock
       title="法定节假日"
-      description="<code>holidays</code> 接收调用方提供的节日数据（结构见下方 CalendarHoliday），组件内部按日期查表渲染：放假日的日期数转为红色并展示节日名（无名称时显示「休」），<code>type=&quot;workday&quot;</code> 的调休补班日则显示蓝色「班」并按工作日配色。下例为 2026 年示例数据，已定位到国庆月份，注意 10/10（周六）为补班。"
+      description='<code>holidays</code> 接收调用方提供的节日数据（结构见下方 CalendarHoliday），组件内部按日期查表渲染：放假日的日期数转为红色并展示节日名（无名称时显示「休」），<code>type="workday"</code> 的调休补班日则显示蓝色「班」并按工作日配色。下例为 2026 年示例数据，已定位到国庆月份，注意 10/10（周六）为补班。'
       :code="holidayCode"
     >
       <div class="demo-row">
@@ -548,7 +618,8 @@ const cellRows = [
       :code="rangeCode"
     >
       <p class="demo-calendar__meta">
-        可选范围：<strong>{{ formatDate(rangeStart) }}</strong> 至 <strong>{{ formatDate(rangeEnd) }}</strong>
+        可选范围：<strong>{{ formatDate(rangeStart) }}</strong> 至
+        <strong>{{ formatDate(rangeEnd) }}</strong>
       </p>
       <ElxCalendar v-model="rangeDate" :range="range" />
     </DemoBlock>
@@ -556,7 +627,7 @@ const cellRows = [
     <h2>自定义头部与紧凑高度</h2>
     <DemoBlock
       title="自定义头部与紧凑高度"
-      description="<code>header</code> 插槽替换头部标题区域（右侧导航控件保留），作用域参数提供 <code>year</code>、<code>month</code>、<code>title</code>；<code>cell-height=&quot;56&quot;</code> 收窄为紧凑日历，适合侧栏等窄空间。"
+      description='<code>header</code> 插槽替换头部标题区域（右侧导航控件保留），作用域参数提供 <code>year</code>、<code>month</code>、<code>title</code>；<code>cell-height="56"</code> 收窄为紧凑日历，适合侧栏等窄空间。'
       :code="headerCode"
     >
       <ElxCalendar v-model="compactDate" :cell-height="56">

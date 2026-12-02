@@ -112,7 +112,9 @@ export function useAnchor(options: UseAnchorOptions = {}): UseAnchorReturn {
 
     const base = getContainerTop(container) + offset.value
     // 按文档位置排序后，取最后一个「顶边已越过基准线」的锚点
-    const ordered = [...list].sort((a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top)
+    const ordered = [...list].sort(
+      (a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top,
+    )
     let index = 0
     for (let i = 0; i < ordered.length; i += 1) {
       if (ordered[i].el.getBoundingClientRect().top - base <= 1) index = i
@@ -167,7 +169,7 @@ export function useAnchor(options: UseAnchorOptions = {}): UseAnchorReturn {
           // 基准线随 offset 下移，与 computeActive 的判定口径保持一致
           rootMargin: `-${offset.value}px 0px 0px 0px`,
           threshold: [0, 0.1, 0.5, 1],
-        }
+        },
       )
       for (const link of links.value) observer.observe(link.el)
     }
@@ -187,7 +189,7 @@ export function useAnchor(options: UseAnchorOptions = {}): UseAnchorReturn {
       if (added) setup()
       else computeActive()
     },
-    { flush: 'post' }
+    { flush: 'post' },
   )
 
   onScopeDispose(() => {
@@ -200,8 +202,10 @@ export function useAnchor(options: UseAnchorOptions = {}): UseAnchorReturn {
     const link = links.value.find((item) => item.key === key)
     if (!container || !link || !isAnchorUsable(link.el)) return
     const top = Math.max(
-      container.scrollTop + (link.el.getBoundingClientRect().top - getContainerTop(container)) - offset.value,
-      0
+      container.scrollTop +
+        (link.el.getBoundingClientRect().top - getContainerTop(container)) -
+        offset.value,
+      0,
     )
     // 锁定 spy 直到平滑滚动大致结束（scrollend 兼容性不足，用超时兜底）
     active.value = key

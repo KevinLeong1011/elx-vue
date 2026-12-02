@@ -90,10 +90,7 @@ function normalizeMenuPath(path: string): string {
  * 当前路径对应应高亮的菜单 path：先取精确匹配，再退到最长前缀，
  * 让 /project/1024 这类未进菜单的子路由仍归属它所在的菜单项。无命中返回 ''。
  */
-export function matchMenuPath(
-  items: readonly RouteMenuItem[],
-  currentPath: string
-): string {
+export function matchMenuPath(items: readonly RouteMenuItem[], currentPath: string): string {
   const current = normalizeMenuPath(currentPath)
   const list = flattenMenuItems(items)
   if (list.some((item) => normalizeMenuPath(item.path) === current)) return current
@@ -110,15 +107,13 @@ export function matchMenuPath(
 /** 当前路径对应应高亮的菜单 path（响应式，跟随路由变化） */
 export function useActiveMenuPath(
   items: MaybeRefOrGetter<RouteMenuItem[]>,
-  currentPath: MaybeRefOrGetter<string>
+  currentPath: MaybeRefOrGetter<string>,
 ): ComputedRef<string> {
   return computed(() => matchMenuPath(toValue(items), toValue(currentPath)))
 }
 
 /** 菜单项 path -> 祖先分组 path 列表，供自动展开父级 */
-export function buildMenuParentsMap(
-  items: readonly RouteMenuItem[]
-): Map<string, string[]> {
+export function buildMenuParentsMap(items: readonly RouteMenuItem[]): Map<string, string[]> {
   const map = new Map<string, string[]>()
   const walk = (list: readonly RouteMenuItem[], parents: string[]) => {
     for (const item of list) {

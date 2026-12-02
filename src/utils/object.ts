@@ -34,7 +34,11 @@ function toPath(path: string | Array<string | number>): Array<string | number> {
  * 按路径安全取值：get(obj, 'a.b[0].c', 兜底值)
  * 路径不存在时返回兜底值（默认 undefined）
  */
-export function get<T = any>(obj: unknown, path: string | Array<string | number>, fallback?: T): T | undefined {
+export function get<T = any>(
+  obj: unknown,
+  path: string | Array<string | number>,
+  fallback?: T,
+): T | undefined {
   const value = toPath(path).reduce<any>((acc, key) => (acc == null ? undefined : acc[key]), obj)
   return value === undefined ? fallback : value
 }

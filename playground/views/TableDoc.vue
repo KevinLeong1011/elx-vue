@@ -2,15 +2,44 @@
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { filterRows, registerPipe, usePager } from 'elx-vue'
-import type { ElxTableInstance, TableColumnSetting, TableQueryState, TableSavedQuery } from 'elx-vue'
+import type {
+  ElxTableInstance,
+  TableColumnSetting,
+  TableQueryState,
+  TableSavedQuery,
+} from 'elx-vue'
 import DemoBlock from '../components/DemoBlock.vue'
 import ApiTable from '../components/ApiTable.vue'
 import type { ApiColumn } from '../components/ApiTable.vue'
 
 const rows = [
-  { name: '张三', phone: '13812345678', salary: 12345.6, ratio: 0.856, joined: '2023-04-01T08:30:00', tags: ['Vue', 'TS', 'Vue'], city: '杭州' },
-  { name: '李四', phone: '13998765432', salary: 9800, ratio: 0.62, joined: '2024-01-15T09:00:00', tags: ['React'], city: '上海' },
-  { name: '王五', phone: '13711112222', salary: 15600.25, ratio: 0.935, joined: '2022-11-20T10:15:00', tags: ['Node', 'Go'], city: null },
+  {
+    name: '张三',
+    phone: '13812345678',
+    salary: 12345.6,
+    ratio: 0.856,
+    joined: '2023-04-01T08:30:00',
+    tags: ['Vue', 'TS', 'Vue'],
+    city: '杭州',
+  },
+  {
+    name: '李四',
+    phone: '13998765432',
+    salary: 9800,
+    ratio: 0.62,
+    joined: '2024-01-15T09:00:00',
+    tags: ['React'],
+    city: '上海',
+  },
+  {
+    name: '王五',
+    phone: '13711112222',
+    salary: 15600.25,
+    ratio: 0.935,
+    joined: '2022-11-20T10:15:00',
+    tags: ['Node', 'Go'],
+    city: null,
+  },
 ]
 
 // 自定义管道：手机号脱敏
@@ -34,19 +63,70 @@ function clearSelection() {
 
 // 工具栏演示数据
 const staff = [
-  { name: '张三', dept: '研发部', city: '杭州', salary: 12345.6, ratio: 0.856, joined: '2023-04-01', phone: '13812345678' },
-  { name: '李四', dept: '研发部', city: '上海', salary: 9800, ratio: 0.62, joined: '2024-01-15', phone: '13998765432' },
-  { name: '王五', dept: '测试部', city: null, salary: 15600.25, ratio: 0.935, joined: '2022-11-20', phone: '13711112222' },
-  { name: '赵六', dept: '产品部', city: '杭州', salary: 11000, ratio: 0.78, joined: '2023-08-05', phone: '13633334444' },
-  { name: '孙七', dept: '研发部', city: '北京', salary: 18900.5, ratio: 0.91, joined: '2021-03-12', phone: '13555556666' },
-  { name: '周八', dept: '测试部', city: '上海', salary: 8600, ratio: 0.55, joined: '2024-06-30', phone: '13477778888' },
+  {
+    name: '张三',
+    dept: '研发部',
+    city: '杭州',
+    salary: 12345.6,
+    ratio: 0.856,
+    joined: '2023-04-01',
+    phone: '13812345678',
+  },
+  {
+    name: '李四',
+    dept: '研发部',
+    city: '上海',
+    salary: 9800,
+    ratio: 0.62,
+    joined: '2024-01-15',
+    phone: '13998765432',
+  },
+  {
+    name: '王五',
+    dept: '测试部',
+    city: null,
+    salary: 15600.25,
+    ratio: 0.935,
+    joined: '2022-11-20',
+    phone: '13711112222',
+  },
+  {
+    name: '赵六',
+    dept: '产品部',
+    city: '杭州',
+    salary: 11000,
+    ratio: 0.78,
+    joined: '2023-08-05',
+    phone: '13633334444',
+  },
+  {
+    name: '孙七',
+    dept: '研发部',
+    city: '北京',
+    salary: 18900.5,
+    ratio: 0.91,
+    joined: '2021-03-12',
+    phone: '13555556666',
+  },
+  {
+    name: '周八',
+    dept: '测试部',
+    city: '上海',
+    salary: 8600,
+    ratio: 0.55,
+    joined: '2024-06-30',
+    phone: '13477778888',
+  },
 ]
 
 // 列配置演示
 const columnLog = ref('')
 function onColumnChange(columns: TableColumnSetting[]) {
   columnLog.value = columns
-    .map((c) => `${c.label}${c.visible ? '' : '(隐藏)'}${c.fixed ? `[${c.fixed === 'left' ? '左固定' : '右固定'}]` : ''}`)
+    .map(
+      (c) =>
+        `${c.label}${c.visible ? '' : '(隐藏)'}${c.fixed ? `[${c.fixed === 'left' ? '左固定' : '右固定'}]` : ''}`,
+    )
     .join(' / ')
 }
 
@@ -69,10 +149,16 @@ const advSalary = ref('')
 function applyAdvanced(
   query: TableQueryState,
   setQuery: (q: TableQueryState) => void,
-  close: () => void
+  close: () => void,
 ) {
   const next = withQueryParam(query, 'dept__eq', advDept.value || undefined)
-  setQuery(withQueryParam(next, 'salary__ge', advSalary.value !== '' ? Number(advSalary.value) : undefined))
+  setQuery(
+    withQueryParam(
+      next,
+      'salary__ge',
+      advSalary.value !== '' ? Number(advSalary.value) : undefined,
+    ),
+  )
   close()
 }
 
@@ -459,40 +545,131 @@ const methodRows = [
 ]
 
 const tableAttrRows = [
-  { name: 'data', desc: '表格数据；前端模式下内部按查询参数过滤后传给 ElTable', type: 'any[]', default: '—' },
-  { name: 'toolbar', desc: '工具栏显隐；缺省时任一工具功能启用或存在 toolbar 插槽即显示', type: 'boolean', default: '自动' },
-  { name: 'searchable', desc: '搜索框：true 搜索全部列字段，字符串数组指定字段', type: 'boolean / string[]', default: 'false' },
-  { name: 'column-config', desc: '启用列配置（显隐 / 拖拽排序 / 固定）', type: 'boolean', default: 'false' },
-  { name: 'remote', desc: '服务端模式：不再本地过滤，查询变化经 query 事件抛出', type: 'boolean', default: 'false' },
-  { name: 'v-model:query', desc: '查询参数 Record；本地按 keyword / logic / `字段__操作符` 过滤，服务端可任意扩展', type: 'TableQueryState', default: '—' },
-  { name: 'v-model:saved-queries', desc: '保存的查询列表；传入（含空数组）即显示查询收藏入口', type: 'TableSavedQuery[]', default: '—' },
-  { name: 'pager', desc: '分页对象（usePager 返回），传入即自动在表格底部渲染 ElxPagination', type: 'Pager', default: '—' },
-  { name: 'pagination-props', desc: '透传给 ElPagination 的属性（layout / background / page-sizes 等）', type: 'Record<string, any>', default: '—' },
-  { name: 'v-model:selected-keys', desc: '当前选中行的 key 数组（需配合 row-key）；绑定后若未手写 selection 列会自动注入选择列', type: '(string / number)[]', default: '—' },
-  { name: 'v-model:selected-rows', desc: '当前选中的行对象数组；绑定后优先驱动选中态，同样会触发选择列自动注入', type: 'any[]', default: '—' },
+  {
+    name: 'data',
+    desc: '表格数据；前端模式下内部按查询参数过滤后传给 ElTable',
+    type: 'any[]',
+    default: '—',
+  },
+  {
+    name: 'toolbar',
+    desc: '工具栏显隐；缺省时任一工具功能启用或存在 toolbar 插槽即显示',
+    type: 'boolean',
+    default: '自动',
+  },
+  {
+    name: 'searchable',
+    desc: '搜索框：true 搜索全部列字段，字符串数组指定字段',
+    type: 'boolean / string[]',
+    default: 'false',
+  },
+  {
+    name: 'column-config',
+    desc: '启用列配置（显隐 / 拖拽排序 / 固定）',
+    type: 'boolean',
+    default: 'false',
+  },
+  {
+    name: 'remote',
+    desc: '服务端模式：不再本地过滤，查询变化经 query 事件抛出',
+    type: 'boolean',
+    default: 'false',
+  },
+  {
+    name: 'v-model:query',
+    desc: '查询参数 Record；本地按 keyword / logic / `字段__操作符` 过滤，服务端可任意扩展',
+    type: 'TableQueryState',
+    default: '—',
+  },
+  {
+    name: 'v-model:saved-queries',
+    desc: '保存的查询列表；传入（含空数组）即显示查询收藏入口',
+    type: 'TableSavedQuery[]',
+    default: '—',
+  },
+  {
+    name: 'pager',
+    desc: '分页对象（usePager 返回），传入即自动在表格底部渲染 ElxPagination',
+    type: 'Pager',
+    default: '—',
+  },
+  {
+    name: 'pagination-props',
+    desc: '透传给 ElPagination 的属性（layout / background / page-sizes 等）',
+    type: 'Record<string, any>',
+    default: '—',
+  },
+  {
+    name: 'v-model:selected-keys',
+    desc: '当前选中行的 key 数组（需配合 row-key）；绑定后若未手写 selection 列会自动注入选择列',
+    type: '(string / number)[]',
+    default: '—',
+  },
+  {
+    name: 'v-model:selected-rows',
+    desc: '当前选中的行对象数组；绑定后优先驱动选中态，同样会触发选择列自动注入',
+    type: 'any[]',
+    default: '—',
+  },
 ]
 
 const tableEventRows = [
-  { name: 'query', desc: '查询参数变化（300ms 防抖），服务端模式下据此请求数据', params: '(query: TableQueryState)' },
-  { name: 'column-change', desc: '列配置变化（显隐 / 排序 / 固定）', params: '(columns: TableColumnSetting[])' },
+  {
+    name: 'query',
+    desc: '查询参数变化（300ms 防抖），服务端模式下据此请求数据',
+    params: '(query: TableQueryState)',
+  },
+  {
+    name: 'column-change',
+    desc: '列配置变化（显隐 / 排序 / 固定）',
+    params: '(columns: TableColumnSetting[])',
+  },
   { name: 'selection-change', desc: '选中行变化时触发', params: '(rows: any[])' },
   { name: 'update:query / update:saved-queries', desc: 'v-model 更新事件', params: '—' },
-  { name: 'update:selectedKeys / update:selectedRows', desc: '选中行 v-model 更新事件', params: '(keys) / (rows)' },
+  {
+    name: 'update:selectedKeys / update:selectedRows',
+    desc: '选中行 v-model 更新事件',
+    params: '(keys) / (rows)',
+  },
 ]
 
 const tableSlotRows = [
-  { name: 'toolbar', desc: '工具栏左侧区域：快捷查询组件（下拉 / 日期区间等）直接摆在这里，经 setQuery 写回查询参数', params: '{ query, setQuery }' },
-  { name: 'advanced-search', desc: '高级查询弹窗内容：点「高级查询」按钮弹出 ElDialog 承载自定义表单；提供插槽即显示按钮与工具栏', params: '{ query, fields, setQuery, close }' },
-  { name: 'pagination-data', desc: '分页器旁的条目范围信息（透传 ElxPagination render-data 插槽）', params: '{ currentPage, pageSize, total, pageCount, start, end }' },
+  {
+    name: 'toolbar',
+    desc: '工具栏左侧区域：快捷查询组件（下拉 / 日期区间等）直接摆在这里，经 setQuery 写回查询参数',
+    params: '{ query, setQuery }',
+  },
+  {
+    name: 'advanced-search',
+    desc: '高级查询弹窗内容：点「高级查询」按钮弹出 ElDialog 承载自定义表单；提供插槽即显示按钮与工具栏',
+    params: '{ query, fields, setQuery, close }',
+  },
+  {
+    name: 'pagination-data',
+    desc: '分页器旁的条目范围信息（透传 ElxPagination render-data 插槽）',
+    params: '{ currentPage, pageSize, total, pageCount, start, end }',
+  },
   { name: 'default / append / empty', desc: '列定义与 ElTable 原版插槽', params: '—' },
 ]
 
 const typeRows = [
-  { name: 'TableQueryState', desc: 'Record<string, any>；本地查询使用 keyword / logic / `字段__操作符`，如 user__eq、user__contains' },
-  { name: 'TableQueryCondition', desc: '本地解析后的条件模型 { field: string, operator: TableQueryOperator, value?: any }；between 的 value 为 [最小值, 最大值]' },
-  { name: 'TableQueryOperator', desc: 'contains / eq / ne / gt / ge / lt / le / between / empty / notEmpty' },
+  {
+    name: 'TableQueryState',
+    desc: 'Record<string, any>；本地查询使用 keyword / logic / `字段__操作符`，如 user__eq、user__contains',
+  },
+  {
+    name: 'TableQueryCondition',
+    desc: '本地解析后的条件模型 { field: string, operator: TableQueryOperator, value?: any }；between 的 value 为 [最小值, 最大值]',
+  },
+  {
+    name: 'TableQueryOperator',
+    desc: 'contains / eq / ne / gt / ge / lt / le / between / empty / notEmpty',
+  },
   { name: 'TableSavedQuery', desc: '{ name: string, query: TableQueryState }' },
-  { name: 'TableColumnSetting', desc: '{ key: string, label: string, visible: boolean, fixed: \'left\' | \'right\' | false }' },
+  {
+    name: 'TableColumnSetting',
+    desc: "{ key: string, label: string, visible: boolean, fixed: 'left' | 'right' | false }",
+  },
 ]
 </script>
 
@@ -500,17 +677,20 @@ const typeRows = [
   <div>
     <h1>Table 表格</h1>
     <p class="docs-lead">
-      <code>ElxTable</code> / <code>ElxTableColumn</code> 是 <code>ElTable</code> / <code>ElTableColumn</code>
-      的透明扩展：属性、事件、插槽与实例方法全部保留，列上新增 <code>pipe</code> 属性，
-      直接复用 <code>ElxPipe</code> 同款的管道注册表，把日期、货币、百分比、脱敏等格式化写成一个属性，
-      不再为每列手写 formatter 或模板插槽。内置工具栏提供关键词搜索、列配置（显隐 / 拖拽排序 / 固定）
-      与查询收藏，快捷查询组件经 <code>toolbar</code> 插槽直接摆在工具栏，高级查询以 <code>advanced-search</code>
+      <code>ElxTable</code> / <code>ElxTableColumn</code> 是 <code>ElTable</code> /
+      <code>ElTableColumn</code> 的透明扩展：属性、事件、插槽与实例方法全部保留，列上新增
+      <code>pipe</code> 属性， 直接复用
+      <code>ElxPipe</code> 同款的管道注册表，把日期、货币、百分比、脱敏等格式化写成一个属性，
+      不再为每列手写 formatter 或模板插槽。内置工具栏提供关键词搜索、列配置（显隐 / 拖拽排序 /
+      固定） 与查询收藏，快捷查询组件经 <code>toolbar</code> 插槽直接摆在工具栏，高级查询以
+      <code>advanced-search</code>
       插槽在弹窗中开放自定义表单，支持前端过滤与服务端事件驱动双模式。
     </p>
     <p>
       查询参数统一使用 <code>Record&lt;string, any&gt;</code>，可直接传给服务端。本地查询时，
       <code>keyword</code> 用于关键词搜索，<code>logic</code> 控制条件组合，
-      <code>user__eq</code>、<code>user__contains</code> 等 key 用于表达字段与操作符；无法识别的 key 不参与本地过滤。
+      <code>user__eq</code>、<code>user__contains</code> 等 key 用于表达字段与操作符；无法识别的 key
+      不参与本地过滤。
     </p>
 
     <h2>基础用法</h2>
@@ -614,17 +794,19 @@ const typeRows = [
         <span class="table-demo-tip">已选 {{ selectedRows.length }} 行</span>
       </div>
       <ElxTable
-        :data="staffWithId"
-        row-key="id"
         v-model:selected-keys="selectedKeys"
         v-model:selected-rows="selectedRows"
+        :data="staffWithId"
+        row-key="id"
       >
         <ElxTableColumn prop="name" label="姓名" />
         <ElxTableColumn prop="dept" label="部门" />
         <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
       </ElxTable>
       <p class="table-demo-tip">选中 keys：{{ selectedKeys.join('、') || '无' }}</p>
-      <p class="table-demo-tip">选中行姓名：{{ selectedRows.map((r) => r.name).join('、') || '无' }}</p>
+      <p class="table-demo-tip">
+        选中行姓名：{{ selectedRows.map((r) => r.name).join('、') || '无' }}
+      </p>
     </DemoBlock>
 
     <h2>工具栏、搜索与快捷查询</h2>
@@ -636,7 +818,14 @@ const typeRows = [
       <ElxTable :data="staff" searchable>
         <template #toolbar="{ query, setQuery }">
           <ElButton type="primary" size="small" @click="ElMessage.info('演示按钮')">新增</ElButton>
-          <ElSelect v-model="quickDept" placeholder="部门" clearable size="small" style="width: 110px" @change="() => applyQuick(query, setQuery)">
+          <ElSelect
+            v-model="quickDept"
+            placeholder="部门"
+            clearable
+            size="small"
+            style="width: 110px"
+            @change="() => applyQuick(query, setQuery)"
+          >
             <ElOption value="研发部" label="研发部" />
             <ElOption value="测试部" label="测试部" />
             <ElOption value="产品部" label="产品部" />
@@ -659,13 +848,21 @@ const typeRows = [
     >
       <ElxTable :data="staff" searchable>
         <template #advanced-search="{ query, setQuery, close }">
-          <ElSelect v-model="advDept" placeholder="部门" clearable size="small" style="width: 120px">
+          <ElSelect
+            v-model="advDept"
+            placeholder="部门"
+            clearable
+            size="small"
+            style="width: 120px"
+          >
             <ElOption value="研发部" label="研发部" />
             <ElOption value="测试部" label="测试部" />
             <ElOption value="产品部" label="产品部" />
           </ElSelect>
           <ElInput v-model="advSalary" placeholder="最低薪资" size="small" style="width: 110px" />
-          <ElButton size="small" type="primary" @click="applyAdvanced(query, setQuery, close)">查询</ElButton>
+          <ElButton size="small" type="primary" @click="applyAdvanced(query, setQuery, close)"
+            >查询</ElButton
+          >
         </template>
         <ElxTableColumn prop="name" label="姓名" />
         <ElxTableColumn prop="dept" label="部门" />
@@ -698,7 +895,7 @@ const typeRows = [
       description="传入 <code>v-model:saved-queries</code> 即显示收藏入口：命名保存当前查询（同名覆盖）、点击应用、删除；列表完全外部受控，持久化由使用方负责。先试试应用预置的「杭州高薪」。"
       :code="savedCode"
     >
-      <ElxTable :data="staff" searchable v-model:saved-queries="savedQueries">
+      <ElxTable v-model:saved-queries="savedQueries" :data="staff" searchable>
         <ElxTableColumn prop="name" label="姓名" />
         <ElxTableColumn prop="dept" label="部门" />
         <ElxTableColumn prop="city" label="城市" pipe="default:—" />
@@ -715,7 +912,11 @@ const typeRows = [
       <ElxTable
         :data="pager.data"
         :pager="pager"
-        :pagination-props="{ layout: 'total, sizes, prev, pager, next', background: true, pageSizes: [3, 5, 10] }"
+        :pagination-props="{
+          layout: 'total, sizes, prev, pager, next',
+          background: true,
+          pageSizes: [3, 5, 10],
+        }"
       >
         <ElxTableColumn prop="name" label="姓名" />
         <ElxTableColumn prop="dept" label="部门" />
@@ -734,8 +935,8 @@ const typeRows = [
       :code="remoteCode"
     >
       <ElxTable
-        :data="remoteData"
         v-loading="remoteLoading"
+        :data="remoteData"
         remote
         searchable
         @query="onRemoteQuery"
@@ -753,8 +954,8 @@ const typeRows = [
     <ApiTable :columns="columnAttrColumns" :rows="columnAttrRows" />
     <p>
       管道与 ElxPipe 共用同一套注册表与解析规则（详见
-      <a href="javascript:void(0)" @click="$emit('navigate', 'pipe')">Pipe 数据管道</a>）；
-      未设置 pipe 时行为与 ElTableColumn 完全一致，<code>formatter</code> 与默认插槽照常生效。
+      <a href="javascript:void(0)" @click="$emit('navigate', 'pipe')">Pipe 数据管道</a>）； 未设置
+      pipe 时行为与 ElTableColumn 完全一致，<code>formatter</code> 与默认插槽照常生效。
     </p>
 
     <h3>ElxTableColumn Slots</h3>
@@ -762,8 +963,8 @@ const typeRows = [
 
     <h3>ElxTable</h3>
     <p>
-      属性、事件与插槽（<code>append</code> / <code>empty</code>）全部透传 ElTable；
-      ref 实例方法原样转发：
+      属性、事件与插槽（<code>append</code> / <code>empty</code>）全部透传 ElTable； ref
+      实例方法原样转发：
     </p>
     <ApiTable :columns="methodColumns" :rows="methodRows" />
 
@@ -780,8 +981,10 @@ const typeRows = [
     <ApiTable :columns="methodColumns" :rows="typeRows" />
     <p>
       另导出 <code>createQuery()</code>（创建空查询参数）、<code>cloneQuery()</code>（深拷贝）、
-      <code>filterRows(rows, query, fields)</code>（与组件同款的前端过滤，可在服务端模拟或自定义场景复用）、
-      <code>operatorOptions</code>（操作符标签选项）与 <code>countConditions()</code>（统计生效条件数），供自定义高级查询表单复用。
+      <code>filterRows(rows, query, fields)</code
+      >（与组件同款的前端过滤，可在服务端模拟或自定义场景复用）、
+      <code>operatorOptions</code>（操作符标签选项）与
+      <code>countConditions()</code>（统计生效条件数），供自定义高级查询表单复用。
     </p>
   </div>
 </template>

@@ -80,6 +80,10 @@ describe('buildMenuParentsMap', () => {
 
   it('与 flattenMenuItems 覆盖同一批节点', () => {
     const map = buildMenuParentsMap(menus)
-    expect([...map.keys()].sort()).toEqual(flattenMenuItems(menus).map((i) => i.path).sort())
+    expect([...map.keys()].sort()).toEqual(
+      flattenMenuItems(menus)
+        .map((i) => i.path)
+        .sort(),
+    )
   })
 })

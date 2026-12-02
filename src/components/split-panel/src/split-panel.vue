@@ -41,7 +41,7 @@ const props = withDefaults(
     collapsible: false,
     dividerSize: 6,
     storageKey: undefined,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -97,7 +97,7 @@ if (stored?.collapsed === 'start' || stored?.collapsed === 'end') {
 }
 /** 折叠态下对外呈现的百分比（0 / 100），同时用于面板尺寸渲染 */
 const effectiveSize = computed(() =>
-  collapsed.value === 'start' ? 0 : collapsed.value === 'end' ? 100 : size.value
+  collapsed.value === 'start' ? 0 : collapsed.value === 'end' ? 100 : size.value,
 )
 
 watch(
@@ -109,7 +109,7 @@ watch(
     const next = clamp(Math.round(value))
     collapsed.value = null
     if (next !== size.value) size.value = next
-  }
+  },
 )
 
 const firstPanelStyle = computed(() => ({
@@ -127,7 +127,7 @@ function persist() {
   try {
     localStorage.setItem(
       props.storageKey,
-      JSON.stringify({ size: size.value, collapsed: collapsed.value } satisfies StoredState)
+      JSON.stringify({ size: size.value, collapsed: collapsed.value } satisfies StoredState),
     )
   } catch {
     // localStorage 不可用时静默降级

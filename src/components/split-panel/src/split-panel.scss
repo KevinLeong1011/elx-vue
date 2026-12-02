@@ -100,7 +100,9 @@
   border-radius: 4px;
   box-shadow: var(--el-box-shadow-lighter);
   opacity: 0.85;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease;
 
   svg {
     width: 10px;

@@ -11,7 +11,9 @@
   // FLIP 位移过渡（TransitionGroup move）：复合选择器提升特异性，
   // 稳压 __item 的 background 过渡，否则 Vue 探测不到 transform 过渡导致 FLIP 不激活
   &__item#{&}__move {
-    transition: transform 0.25s ease, background-color 0.2s;
+    transition:
+      transform 0.25s ease,
+      background-color 0.2s;
   }
 
   &__item {

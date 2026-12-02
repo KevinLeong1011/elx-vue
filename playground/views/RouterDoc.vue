@@ -95,7 +95,11 @@ const demoRoutes = [
   },
   // showAs: 'tab' 不进菜单，只在页头 tab 呈现
   { path: '/project/:id', name: 'project-detail', meta: { title: '项目详情', showAs: 'tab' } },
-  { path: '/settings', name: 'settings', meta: { title: '系统设置', icon: 'Setting', showAs: 'menu' } },
+  {
+    path: '/settings',
+    name: 'settings',
+    meta: { title: '系统设置', icon: 'Setting', showAs: 'menu' },
+  },
 ] as unknown as RouteRecordRaw[]
 
 const demoMenuCode = `import { buildMenuItems, buildTabItems } from 'elx-vue'
@@ -137,15 +141,31 @@ const metaColumns: ApiColumn[] = [
 ]
 
 const metaRows = [
-  { name: 'title', type: 'string', desc: '页面标题，用于面包屑与 document.title，支持 `:param` / `{param}` 插值' },
+  {
+    name: 'title',
+    type: 'string',
+    desc: '页面标题，用于面包屑与 document.title，支持 `:param` / `{param}` 插值',
+  },
   { name: 'icon', type: 'string', desc: '图标名，菜单与面包屑自取' },
-  { name: 'breadcrumb', type: 'false | CrumbInput[]', desc: 'false 隐藏本级；数组整段覆盖本级，可一次写多级' },
-  { name: 'access', type: "'public' | 'guest' | 'auth'", desc: '访问要求，就近继承父级：public 匿名可访、guest 仅未登录、auth 需登录' },
+  {
+    name: 'breadcrumb',
+    type: 'false | CrumbInput[]',
+    desc: 'false 隐藏本级；数组整段覆盖本级，可一次写多级',
+  },
+  {
+    name: 'access',
+    type: "'public' | 'guest' | 'auth'",
+    desc: '访问要求，就近继承父级：public 匿名可访、guest 仅未登录、auth 需登录',
+  },
   { name: 'perms', type: 'string | string[]', desc: '需全部命中的权限点' },
   { name: 'anyPerms', type: 'string | string[]', desc: '命中其一即可的权限点' },
   { name: 'denyTo', type: 'RouteLocationRaw', desc: '本级权限不足时的跳转，覆盖全局 forbidden' },
   { name: 'keepAlive', type: 'boolean', desc: '是否参与 keep-alive 缓存' },
-  { name: 'showAs', type: "'catelog' | 'menu' | 'tab'", desc: '显示形态：分组节点 / 菜单叶子 / 页头 tab（默认 menu）' },
+  {
+    name: 'showAs',
+    type: "'catelog' | 'menu' | 'tab'",
+    desc: '显示形态：分组节点 / 菜单叶子 / 页头 tab（默认 menu）',
+  },
 ]
 
 const optionsColumns: ApiColumn[] = [
@@ -156,15 +176,39 @@ const optionsColumns: ApiColumn[] = [
 
 const optionsRows = [
   { name: 'routes', type: 'RouteRecordRaw[]', desc: '业务路由，由业务侧提供' },
-  { name: 'systemRoutes', type: 'RouteRecordRaw[] | false', desc: '异常路由（403/404/500 + 兜底），传 false 关闭；组件由业务侧提供' },
+  {
+    name: 'systemRoutes',
+    type: 'RouteRecordRaw[] | false',
+    desc: '异常路由（403/404/500 + 兜底），传 false 关闭；组件由业务侧提供',
+  },
   { name: 'history', type: 'RouterHistory', desc: '自定义 history，优先级高于 base' },
   { name: 'base', type: 'string', desc: '部署基础路径，一般传 import.meta.env.BASE_URL' },
-  { name: 'scrollBehavior', type: 'RouterScrollBehavior | false', desc: '传 false 关闭默认滚动行为' },
+  {
+    name: 'scrollBehavior',
+    type: 'RouterScrollBehavior | false',
+    desc: '传 false 关闭默认滚动行为',
+  },
   { name: 'auth', type: 'AccessCheck', desc: '鉴权适配器，不传则不安装访问控制守卫' },
-  { name: 'access', type: 'Partial<AccessGuardOptions>', desc: '访问控制守卫配置（默认要求登录、登录/落地/403 页等）' },
-  { name: 'breadcrumb', type: 'Partial<BreadcrumbOptions>', desc: '面包屑全局配置（根节点、末级可点、标题插值等）' },
-  { name: 'title', type: '{ enable?, template? }', desc: 'document.title 维护，template 可定制标题模板' },
-  { name: 'recoverChunkError', type: 'boolean', desc: '发版后旧 chunk 加载失败时整页刷新一次，默认开启' },
+  {
+    name: 'access',
+    type: 'Partial<AccessGuardOptions>',
+    desc: '访问控制守卫配置（默认要求登录、登录/落地/403 页等）',
+  },
+  {
+    name: 'breadcrumb',
+    type: 'Partial<BreadcrumbOptions>',
+    desc: '面包屑全局配置（根节点、末级可点、标题插值等）',
+  },
+  {
+    name: 'title',
+    type: '{ enable?, template? }',
+    desc: 'document.title 维护，template 可定制标题模板',
+  },
+  {
+    name: 'recoverChunkError',
+    type: 'boolean',
+    desc: '发版后旧 chunk 加载失败时整页刷新一次，默认开启',
+  },
 ]
 </script>
 
@@ -180,8 +224,9 @@ const optionsRows = [
 
     <h2>快速开始</h2>
     <p>
-      在业务的 <code>src/router/index.ts</code> 中调用 <code>createAppRouter</code>，传入路由表与鉴权适配器即可，
-      返回标准 <code>Router</code> 实例后照常 <code>app.use(router)</code>。
+      在业务的 <code>src/router/index.ts</code> 中调用
+      <code>createAppRouter</code>，传入路由表与鉴权适配器即可， 返回标准
+      <code>Router</code> 实例后照常 <code>app.use(router)</code>。
     </p>
     <CodeBlock :code="quickStartCode" lang="ts" label="src/router/index.ts" />
 
@@ -198,23 +243,26 @@ const optionsRows = [
       访问要求在 <code>meta</code> 上声明：<code>access</code> 从叶子往根找第一个显式值，未声明时由
       <code>defaultRequireAuth</code> 决定白名单（默认要求登录）或宽松模式；<code>perms</code> /
       <code>anyPerms</code> 沿 <code>matched</code> 链累积。权限点匹配支持 <code>*</code>、
-      <code>*:*:*</code> 超管与 <code>a:b:*</code> 前缀通配。除守卫外，还暴露命令式 API 供菜单、按钮复用同一份判定：
+      <code>*:*:*</code> 超管与 <code>a:b:*</code> 前缀通配。除守卫外，还暴露命令式 API
+      供菜单、按钮复用同一份判定：
     </p>
     <CodeBlock :code="accessCode" lang="ts" label="TS" />
 
     <h2>面包屑</h2>
     <p>
-      面包屑分两层：静态层由路由 <code>matched</code> 的 <code>title</code> / <code>breadcrumb</code> /
-      <code>icon</code> 推导，并自动把 <code>:id</code> / <code>{id}</code> 插值为路由参数；动态层由自定义
-      Page 组件通过 <code>publishPageCrumbs</code> 发布，默认替换末级标题，值变化实时刷新、组件卸载自动清理。
+      面包屑分两层：静态层由路由 <code>matched</code> 的 <code>title</code> /
+      <code>breadcrumb</code> / <code>icon</code> 推导，并自动把 <code>:id</code> /
+      <code>{id}</code> 插值为路由参数；动态层由自定义 Page 组件通过
+      <code>publishPageCrumbs</code> 发布，默认替换末级标题，值变化实时刷新、组件卸载自动清理。
     </p>
     <CodeBlock :code="breadcrumbCode" lang="ts" label="TS" />
 
     <h2>菜单 / 页头 tab 推导</h2>
     <p>
       <code>buildMenuItems</code> 递归扫描路由表，只看本级 <code>meta.showAs</code>：
-      <code>catelog</code> 生成分组、<code>menu</code> 生成叶子，其余（<code>tab</code> / 未声明）不占位但继续向下收集；
-      <code>buildTabItems</code> 则收集所有 <code>showAs === 'tab'</code> 的记录供页头使用。下面的示例即由一棵演示路由树实时推导：
+      <code>catelog</code> 生成分组、<code>menu</code> 生成叶子，其余（<code>tab</code> /
+      未声明）不占位但继续向下收集； <code>buildTabItems</code> 则收集所有
+      <code>showAs === 'tab'</code> 的记录供页头使用。下面的示例即由一棵演示路由树实时推导：
     </p>
     <DemoBlock title="从路由表推导菜单" :code="demoMenuCode" lang="ts">
       <div class="router-demo">
@@ -246,7 +294,8 @@ const optionsRows = [
 
     <h2>权限点匹配</h2>
     <p>
-      <code>matchPerm(code, owned)</code> 是无副作用的纯函数，供守卫与按钮级校验共用。调整下面的权限集合与目标权限点，
+      <code>matchPerm(code, owned)</code>
+      是无副作用的纯函数，供守卫与按钮级校验共用。调整下面的权限集合与目标权限点，
       实时查看匹配结果（支持 <code>*</code>、<code>*:*:*</code> 与 <code>xxx:*</code> 通配）：
     </p>
     <DemoBlock title="matchPerm 通配匹配" :code="permCode" lang="ts">
@@ -272,8 +321,8 @@ const optionsRows = [
     <p>
       路由 query 永远是字符串，本模块提供把 <code>'true'</code> / <code>'123'</code> /
       <code>'null'</code> 规整为真实类型的 <code>routeQuery</code>，读取数值路由参数的
-      <code>routeParamInt</code> / <code>routeParamFloat</code>，以及把 query 变成响应式对象并在改动后自动
-      <code>replace</code> 回写地址栏的 <code>useRouteQuery</code>。
+      <code>routeParamInt</code> / <code>routeParamFloat</code>，以及把 query
+      变成响应式对象并在改动后自动 <code>replace</code> 回写地址栏的 <code>useRouteQuery</code>。
     </p>
     <CodeBlock :code="helperCode" lang="ts" label="TS" />
 
@@ -283,8 +332,8 @@ const optionsRows = [
     <h2>其它导出</h2>
     <ul class="router-list">
       <li>
-        <code>SYSTEM_ROUTE_NAMES</code> / <code>ROUTE_NAMES</code>：异常页与登录 / 首页的路由名约定，
-        守卫据此自动探测跳转目标。
+        <code>SYSTEM_ROUTE_NAMES</code> / <code>ROUTE_NAMES</code>：异常页与登录 /
+        首页的路由名约定， 守卫据此自动探测跳转目标。
       </li>
       <li>
         <code>useRouterMenus</code> / <code>useRouteTabs</code>：把 <code>buildMenuItems</code> /
@@ -292,7 +341,8 @@ const optionsRows = [
         <code>ElxRouterMenu</code> 封装。
       </li>
       <li>
-        <code>matchMenuPath</code> / <code>buildMenuParentsMap</code> / <code>flattenMenuItems</code>：
+        <code>matchMenuPath</code> / <code>buildMenuParentsMap</code> /
+        <code>flattenMenuItems</code>：
         把当前路由映射到应高亮的菜单（精确优先、最长前缀回退）与它的祖先分组，
         <code>ElxRouterMenu</code> 的高亮与自动展开就建立在这三个函数上。
       </li>

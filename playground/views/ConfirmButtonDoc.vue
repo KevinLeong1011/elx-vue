@@ -100,9 +100,7 @@ const slotColumns: ApiColumn[] = [
   { key: 'desc', label: '说明' },
 ]
 
-const slotRows = [
-  { name: 'default', desc: '按钮内容（文字或自定义节点）' },
-]
+const slotRows = [{ name: 'default', desc: '按钮内容（文字或自定义节点）' }]
 </script>
 
 <template>
@@ -110,8 +108,8 @@ const slotRows = [
     <h1>ConfirmButton 确认按钮</h1>
     <p class="docs-lead">
       组合 <code>ElPopconfirm</code> 与 <code>ElButton</code>，将「点击按钮 → 气泡确认 → 执行操作」
-      收敛为一个组件，适用于删除、停用等需要二次确认的危险操作。
-      未封装的属性（如 <code>type</code>、<code>size</code>、<code>plain</code>、<code>round</code>、
+      收敛为一个组件，适用于删除、停用等需要二次确认的危险操作。 未封装的属性（如
+      <code>type</code>、<code>size</code>、<code>plain</code>、<code>round</code>、
       <code>loading</code>、<code>disabled</code> 等）会透传给内部的 ElButton。
     </p>
 
@@ -177,8 +175,8 @@ const slotRows = [
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
     <p>
-      其余属性透传给 <code>ElButton</code>，完整列表参见 Element Plus
-      Button 文档；气泡定位相关属性（如 <code>placement</code>）当前版本暂未透出。
+      其余属性透传给 <code>ElButton</code>，完整列表参见 Element Plus Button
+      文档；气泡定位相关属性（如 <code>placement</code>）当前版本暂未透出。
     </p>
 
     <h3>Events</h3>

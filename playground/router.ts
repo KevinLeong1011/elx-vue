@@ -43,7 +43,13 @@ export interface DocPage {
 export const pages: DocPage[] = [
   { id: 'guide', group: '开发指南', name: '快速上手', component: GuideDoc },
   { id: 'router', group: '核心能力', name: 'Router', subtitle: '路由核心', component: RouterDoc },
-  { id: 'request', group: '核心能力', name: 'Request', subtitle: '请求核心', component: RequestDoc },
+  {
+    id: 'request',
+    group: '核心能力',
+    name: 'Request',
+    subtitle: '请求核心',
+    component: RequestDoc,
+  },
   {
     id: 'alert',
     group: '扩展组件',

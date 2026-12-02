@@ -44,7 +44,7 @@ withDefaults(
     size: 'normal',
     icon: undefined,
     line: 'solid',
-  }
+  },
 )
 
 defineSlots<{

@@ -24,7 +24,7 @@ const groups = computed(() => {
 const activeIndex = computed(() => pages.findIndex((p) => p.id === activeId.value))
 const prevPage = computed(() => (activeIndex.value > 0 ? pages[activeIndex.value - 1] : null))
 const nextPage = computed(() =>
-  activeIndex.value < pages.length - 1 ? pages[activeIndex.value + 1] : null
+  activeIndex.value < pages.length - 1 ? pages[activeIndex.value + 1] : null,
 )
 
 function navigate(id: string) {
@@ -45,7 +45,15 @@ function navigate(id: string) {
       aria-label="打开导航菜单"
       @click="sidebarOpen = !sidebarOpen"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
         <path d="M4 6h16M4 12h16M4 18h16" />
       </svg>
     </button>

@@ -31,7 +31,7 @@ const initialOrder = controlledOptions.value.map((o) => o.value)
 
 function resetOrder() {
   controlledOptions.value = [...controlledOptions.value].sort(
-    (a, b) => initialOrder.indexOf(a.value) - initialOrder.indexOf(b.value)
+    (a, b) => initialOrder.indexOf(a.value) - initialOrder.indexOf(b.value),
   )
 }
 
@@ -164,12 +164,32 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'model-value / v-model', desc: '当前选中值', type: 'string / number / boolean', default: '—' },
-  { name: 'selected-option / v-model:selected-option', desc: '当前选中的选项对象（null 表示未选）；绑定后优先于 model-value 驱动选中态', type: 'RadioListOption | null', default: '—' },
-  { name: 'options', desc: '选项数组，顺序即渲染顺序；支持 v-model:options 接收排序结果', type: 'RadioListOption[]', default: '必填' },
+  {
+    name: 'model-value / v-model',
+    desc: '当前选中值',
+    type: 'string / number / boolean',
+    default: '—',
+  },
+  {
+    name: 'selected-option / v-model:selected-option',
+    desc: '当前选中的选项对象（null 表示未选）；绑定后优先于 model-value 驱动选中态',
+    type: 'RadioListOption | null',
+    default: '—',
+  },
+  {
+    name: 'options',
+    desc: '选项数组，顺序即渲染顺序；支持 v-model:options 接收排序结果',
+    type: 'RadioListOption[]',
+    default: '必填',
+  },
   { name: 'draggable', desc: '是否允许拖拽排序', type: 'boolean', default: 'true' },
   { name: 'border', desc: '是否显示外边框，关闭后为无边框形态', type: 'boolean', default: 'true' },
-  { name: 'disabled', desc: '是否禁用整组（禁用后不可选择、不可拖拽）', type: 'boolean', default: 'false' },
+  {
+    name: 'disabled',
+    desc: '是否禁用整组（禁用后不可选择、不可拖拽）',
+    type: 'boolean',
+    default: 'false',
+  },
 ]
 
 const optionColumns: ApiColumn[] = [
@@ -192,8 +212,16 @@ const eventColumns: ApiColumn[] = [
 
 const eventRows = [
   { name: 'change', desc: '选中值变化时触发', params: '(value: RadioListValue)' },
-  { name: 'update:selectedOption', desc: '选中变化时触发，配合 v-model:selectedOption 使用', params: '(option: RadioListOption | null)' },
-  { name: 'update:options', desc: '排序变化时触发，配合 v-model:options 使用', params: '(options: RadioListOption[])' },
+  {
+    name: 'update:selectedOption',
+    desc: '选中变化时触发，配合 v-model:selectedOption 使用',
+    params: '(option: RadioListOption | null)',
+  },
+  {
+    name: 'update:options',
+    desc: '排序变化时触发，配合 v-model:options 使用',
+    params: '(options: RadioListOption[])',
+  },
   { name: 'sort-change', desc: '拖拽排序完成后触发', params: '({ oldIndex, newIndex, options })' },
 ]
 
@@ -202,9 +230,7 @@ const slotColumns: ApiColumn[] = [
   { key: 'desc', label: '说明' },
 ]
 
-const slotRows = [
-  { name: 'option', desc: '自定义选项内容，作用域参数为 { option, index }' },
-]
+const slotRows = [{ name: 'option', desc: '自定义选项内容，作用域参数为 { option, index }' }]
 </script>
 
 <template>
@@ -212,8 +238,8 @@ const slotRows = [
     <h1>RadioList 单选列表</h1>
     <p class="docs-lead">
       基于 <code>ElRadioGroup</code> + <code>ElRadioButton</code> 封装的按钮式竖排单选列表，
-      直接按住选项按钮即可拖拽排序（原生 HTML5 Drag &amp; Drop，零额外依赖）。
-      未封装的属性（如 <code>size</code>、<code>text-color</code> 等）会透传给内部的 ElRadioGroup。
+      直接按住选项按钮即可拖拽排序（原生 HTML5 Drag &amp; Drop，零额外依赖）。 未封装的属性（如
+      <code>size</code>、<code>text-color</code> 等）会透传给内部的 ElRadioGroup。
     </p>
 
     <h2>基础用法</h2>
@@ -242,9 +268,7 @@ const slotRows = [
     >
       <div class="demo-radio-list">
         <ElxRadioList v-model="controlledValue" v-model:options="controlledOptions" />
-        <p class="demo-tip">
-          当前顺序：{{ controlledOptions.map((o) => o.label).join(' → ') }}
-        </p>
+        <p class="demo-tip">当前顺序：{{ controlledOptions.map((o) => o.label).join(' → ') }}</p>
         <ElButton size="small" @click="resetOrder">重置顺序</ElButton>
       </div>
     </DemoBlock>
@@ -306,8 +330,8 @@ const slotRows = [
     <h3>Attributes</h3>
     <ApiTable :columns="attrColumns" :rows="attrRows" />
     <p>
-      其余属性透传给 <code>ElRadioGroup</code>，完整列表参见 Element Plus Radio 文档。
-      拖拽基于原生 HTML5 Drag &amp; Drop，移动端触屏暂不支持。
+      其余属性透传给 <code>ElRadioGroup</code>，完整列表参见 Element Plus Radio 文档。 拖拽基于原生
+      HTML5 Drag &amp; Drop，移动端触屏暂不支持。
     </p>
 
     <h3>RadioListOption</h3>

@@ -19,7 +19,7 @@ const props = withDefaults(
   }>(),
   {
     icons: undefined,
-  }
+  },
 )
 
 const slots = defineSlots<{
@@ -45,12 +45,7 @@ const iconComp = computed(() => {
         <slot name="title" :item="item">{{ item.title }}</slot>
       </span>
     </template>
-    <RouterMenuItem
-      v-for="child in item.children"
-      :key="child.path"
-      :item="child"
-      :icons="icons"
-    >
+    <RouterMenuItem v-for="child in item.children" :key="child.path" :item="child" :icons="icons">
       <template v-if="slots.title" #title="scope">
         <slot name="title" v-bind="scope" />
       </template>

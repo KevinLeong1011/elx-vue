@@ -158,7 +158,12 @@ function chevronIcon(right: boolean) {
   )
 }
 
-function opButton(label: string, onClick: () => void, icon?: ReturnType<typeof h>, disabled = false) {
+function opButton(
+  label: string,
+  onClick: () => void,
+  icon?: ReturnType<typeof h>,
+  disabled = false,
+) {
   return h(
     ElButton,
     { link: true, type: 'primary', disabled, onClick },
@@ -217,8 +222,18 @@ const columns = computed<any[]>(() => [
     align: 'center',
     headerCellRenderer: () =>
       opGroup([
-        opButton('全部展开', () => setAllExpanded(true), chevronIcon(true), !branchKeys.value.length),
-        opButton('全部折叠', () => setAllExpanded(false), chevronIcon(false), !branchKeys.value.length),
+        opButton(
+          '全部展开',
+          () => setAllExpanded(true),
+          chevronIcon(true),
+          !branchKeys.value.length,
+        ),
+        opButton(
+          '全部折叠',
+          () => setAllExpanded(false),
+          chevronIcon(false),
+          !branchKeys.value.length,
+        ),
       ]),
     cellRenderer: ({ rowData }: { rowData: PivotNode }) =>
       rowData.children?.length

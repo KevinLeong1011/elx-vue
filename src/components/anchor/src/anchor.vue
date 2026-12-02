@@ -24,7 +24,7 @@ const props = withDefaults(
     container: undefined,
     offset: 0,
     active: undefined,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -34,7 +34,11 @@ const emit = defineEmits<{
   (e: 'update:active', key: string): void
 }>()
 
-const { links, active: innerActive, scrollTo } = useAnchor({
+const {
+  links,
+  active: innerActive,
+  scrollTo,
+} = useAnchor({
   ns: computed(() => props.ns || undefined),
   container: computed(() => props.container),
   offset: computed(() => props.offset),

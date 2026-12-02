@@ -118,9 +118,24 @@ const propsColumns: ApiColumn[] = [
 ]
 const propsRows = [
   { name: 'ns', desc: '命名空间，对应 v-anchor 的指令参数', type: 'string', default: "'default'" },
-  { name: 'container', desc: '滚动容器（元素或选择器）；缺省时从锚点向上自动探测最近的可滚动祖先，兜底页面根滚动器', type: 'HTMLElement | string', default: '—' },
-  { name: 'offset', desc: '吸顶修正：容器顶部被固定头部遮挡的高度（px），同时作用于高亮基准线与点击定位', type: 'number', default: '0' },
-  { name: 'active', desc: '受控激活项（v-model:active），不传时由内部 scroll-spy 驱动', type: 'string', default: '—' },
+  {
+    name: 'container',
+    desc: '滚动容器（元素或选择器）；缺省时从锚点向上自动探测最近的可滚动祖先，兜底页面根滚动器',
+    type: 'HTMLElement | string',
+    default: '—',
+  },
+  {
+    name: 'offset',
+    desc: '吸顶修正：容器顶部被固定头部遮挡的高度（px），同时作用于高亮基准线与点击定位',
+    type: 'number',
+    default: '0',
+  },
+  {
+    name: 'active',
+    desc: '受控激活项（v-model:active），不传时由内部 scroll-spy 驱动',
+    type: 'string',
+    default: '—',
+  },
 ]
 
 const eventsColumns: ApiColumn[] = [
@@ -147,7 +162,10 @@ const directiveColumns: ApiColumn[] = [
 ]
 const directiveRows = [
   { name: "v-anchor:ns='key'", desc: '字符串简写，导航标题回退为 key' },
-  { name: 'v-anchor:ns="{ key, title, order, level }"', desc: '对象写法：title 为导航标题，order 排序权重（默认 0），level 取 1/2 表示二级缩进项' },
+  {
+    name: 'v-anchor:ns="{ key, title, order, level }"',
+    desc: '对象写法：title 为导航标题，order 排序权重（默认 0），level 取 1/2 表示二级缩进项',
+  },
   { name: '指令参数 ns', desc: '命名空间，同一页面多套锚点导航互不干扰；缺省为 default' },
 ]
 
@@ -168,8 +186,10 @@ const hookRows = [
 <template>
   <h1>Anchor 锚点导航</h1>
   <p class="doc-desc">
-    基于 <code>v-anchor</code> 指令的锚点导航：目标区块声明式登记，导航列表、滚动容器与高亮态全部自动推导，
-    无需手写 <code>id</code> / <code>href</code> 配对，也不要求把导航放进特定的滚动容器。
+    基于
+    <code>v-anchor</code>
+    指令的锚点导航：目标区块声明式登记，导航列表、滚动容器与高亮态全部自动推导， 无需手写
+    <code>id</code> / <code>href</code> 配对，也不要求把导航放进特定的滚动容器。
   </p>
 
   <h2>基础用法</h2>
@@ -182,13 +202,19 @@ const hookRows = [
       <div class="anchor-stage">
         <section v-anchor:basic="'intro'" class="anchor-sec">
           <h4>介绍</h4>
-          <p>ElxAnchor 通过 v-anchor 指令自动收集锚点注册表（与 ElxTour 同构的命名空间 + revision 机制），导航项按注册顺序生成。</p>
+          <p>
+            ElxAnchor 通过 v-anchor 指令自动收集锚点注册表（与 ElxTour 同构的命名空间 + revision
+            机制），导航项按注册顺序生成。
+          </p>
         </section>
         <section v-anchor:basic="{ key: 'install', title: '安装' }" class="anchor-sec">
           <h4>安装</h4>
           <p>pnpm add elx-vue，随后按需引入组件与指令。</p>
         </section>
-        <section v-anchor:basic="{ key: 'install-npm', title: 'npm 安装', level: 2 }" class="anchor-sec">
+        <section
+          v-anchor:basic="{ key: 'install-npm', title: 'npm 安装', level: 2 }"
+          class="anchor-sec"
+        >
           <h4>npm 安装</h4>
           <p>npm install elx-vue 亦可，包发布为 es / umd 双格式。</p>
         </section>
@@ -207,7 +233,8 @@ const hookRows = [
 
   <h2>吸顶修正</h2>
   <p class="doc-desc">
-    滚动容器顶部存在固定头部时，用 <code>offset</code> 下移高亮基准线与定位落点，避免目标标题被遮挡或高亮晚一拍。
+    滚动容器顶部存在固定头部时，用
+    <code>offset</code> 下移高亮基准线与定位落点，避免目标标题被遮挡或高亮晚一拍。
   </p>
   <DemoBlock title="吸顶修正" :code="stickyCode">
     <div class="anchor-flex">
@@ -235,7 +262,8 @@ const hookRows = [
 
   <h2>动态目标</h2>
   <p class="doc-desc">
-    目标区块来自 <code>v-for</code>、<code>v-if</code> 或异步渲染时，注册表的 revision 机制会让导航列表自动增删，无需手动同步。
+    目标区块来自 <code>v-for</code>、<code>v-if</code> 或异步渲染时，注册表的 revision
+    机制会让导航列表自动增删，无需手动同步。
   </p>
   <DemoBlock title="动态目标" :code="dynamicCode">
     <div class="anchor-flex">
@@ -243,7 +271,11 @@ const hookRows = [
         <div class="anchor-tools">
           <ElButton size="small" @click="addSection">追加章节</ElButton>
           <ElButton size="small" @click="removeSection">移除末尾章节</ElButton>
-          <ElButton size="small" :type="dynShowExtra ? 'primary' : 'default'" @click="dynShowExtra = !dynShowExtra">
+          <ElButton
+            size="small"
+            :type="dynShowExtra ? 'primary' : 'default'"
+            @click="dynShowExtra = !dynShowExtra"
+          >
             切换附录
           </ElButton>
         </div>
@@ -257,7 +289,11 @@ const hookRows = [
             <h4>{{ sec.title }}</h4>
             <p>该区块由 v-for 渲染，增删后右侧导航即时更新。</p>
           </section>
-          <section v-if="dynShowExtra" v-anchor:dyn="{ key: 'appendix', title: '附录' }" class="anchor-sec">
+          <section
+            v-if="dynShowExtra"
+            v-anchor:dyn="{ key: 'appendix', title: '附录' }"
+            class="anchor-sec"
+          >
             <h4>附录</h4>
             <p>v-if 控制的区块，隐藏期间不会出现在导航里。</p>
           </section>
@@ -269,7 +305,8 @@ const hookRows = [
 
   <h2>搭配 useAnchor</h2>
   <p class="doc-desc">
-    不想用内置导航时，<code>useAnchor</code> 暴露链接列表与激活态，可自由渲染（如横向面包屑、侧栏分组菜单）。
+    不想用内置导航时，<code>useAnchor</code>
+    暴露链接列表与激活态，可自由渲染（如横向面包屑、侧栏分组菜单）。
   </p>
   <DemoBlock title="useAnchor（仅代码示例）" :code="hookCode" lang="ts">
     <div style="padding: 8px 0; color: #909399; font-size: 13px">

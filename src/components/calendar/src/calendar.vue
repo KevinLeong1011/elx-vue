@@ -40,7 +40,7 @@ const props = withDefaults(
     cellHeight: undefined,
     holidays: undefined,
     showHolidays: true,
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -128,10 +128,14 @@ const sortedRange = computed<[Date, Date] | null>(() => {
 })
 
 const minKey = computed(() =>
-  sortedRange.value ? monthKey(sortedRange.value[0].getFullYear(), sortedRange.value[0].getMonth()) : null
+  sortedRange.value
+    ? monthKey(sortedRange.value[0].getFullYear(), sortedRange.value[0].getMonth())
+    : null,
 )
 const maxKey = computed(() =>
-  sortedRange.value ? monthKey(sortedRange.value[1].getFullYear(), sortedRange.value[1].getMonth()) : null
+  sortedRange.value
+    ? monthKey(sortedRange.value[1].getFullYear(), sortedRange.value[1].getMonth())
+    : null,
 )
 
 function inRange(date: Date) {
@@ -151,7 +155,7 @@ watch(
     if (key < min) setMonth(range[0].getFullYear(), range[0].getMonth())
     else if (key > max) setMonth(range[1].getFullYear(), range[1].getMonth())
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 watch(
@@ -162,7 +166,7 @@ watch(
     if (sameDay(date, selected.value)) return
     selected.value = date
     setMonth(date.getFullYear(), date.getMonth())
-  }
+  },
 )
 
 /* ---------- 翻页 ---------- */
@@ -335,7 +339,7 @@ function moveMonths(offset: number) {
   const target = new Date(base.getFullYear(), base.getMonth() + offset, 1)
   const daysInMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
   commitDate(
-    new Date(target.getFullYear(), target.getMonth(), Math.min(base.getDate(), daysInMonth))
+    new Date(target.getFullYear(), target.getMonth(), Math.min(base.getDate(), daysInMonth)),
   )
 }
 
@@ -369,7 +373,7 @@ const transitionName = computed(() => {
 })
 
 const cellHeightStyle = computed(() =>
-  typeof props.cellHeight === 'number' ? `${props.cellHeight}px` : props.cellHeight
+  typeof props.cellHeight === 'number' ? `${props.cellHeight}px` : props.cellHeight,
 )
 
 /** 单元格日期旁的无障碍描述 */
@@ -419,24 +423,72 @@ function cellAriaLabel(cell: CalendarCell) {
           <ElOption v-for="m in monthOptions" :key="m" :label="`${m} 月`" :value="m" />
         </ElSelect>
         <ElButtonGroup size="small">
-          <ElButton :disabled="!canPrevYear" title="上一年" aria-label="上一年" @click="shiftYear(-1)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ElButton
+            :disabled="!canPrevYear"
+            title="上一年"
+            aria-label="上一年"
+            @click="shiftYear(-1)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
             </svg>
           </ElButton>
-          <ElButton :disabled="!canPrevMonth" title="上一月" aria-label="上一月" @click="shiftMonth(-1)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ElButton
+            :disabled="!canPrevMonth"
+            title="上一月"
+            aria-label="上一月"
+            @click="shiftMonth(-1)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </ElButton>
           <ElButton :disabled="todayDisabled" @click="goToday">今天</ElButton>
-          <ElButton :disabled="!canNextMonth" title="下一月" aria-label="下一月" @click="shiftMonth(1)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ElButton
+            :disabled="!canNextMonth"
+            title="下一月"
+            aria-label="下一月"
+            @click="shiftMonth(1)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M9 18l6-6-6-6" />
             </svg>
           </ElButton>
-          <ElButton :disabled="!canNextYear" title="下一年" aria-label="下一年" @click="shiftYear(1)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ElButton
+            :disabled="!canNextYear"
+            title="下一年"
+            aria-label="下一年"
+            @click="shiftYear(1)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M13 17l5-5-5-5M6 17l5-5-5-5" />
             </svg>
           </ElButton>

@@ -70,10 +70,7 @@
   .elx-grid-item.is-cols-responsive {
     grid-column: var(
       --elx-grid-item-col-lg,
-      var(
-        --elx-grid-item-col-md,
-        var(--elx-grid-item-col-sm, var(--elx-grid-item-col, span 1))
-      )
+      var(--elx-grid-item-col-md, var(--elx-grid-item-col-sm, var(--elx-grid-item-col, span 1)))
     );
   }
 }

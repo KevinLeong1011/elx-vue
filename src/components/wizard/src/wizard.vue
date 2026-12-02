@@ -35,7 +35,7 @@ const props = withDefaults(
     prevText: '上一步',
     nextText: '下一步',
     finishText: '完成',
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -46,7 +46,7 @@ const emit = defineEmits<{
 
 /** 当前步骤索引，钳制在有效范围内 */
 const current = computed(() =>
-  Math.min(Math.max(props.modelValue, 0), Math.max(props.steps.length - 1, 0))
+  Math.min(Math.max(props.modelValue, 0), Math.max(props.steps.length - 1, 0)),
 )
 
 /** 从 from 起沿 step 方向查找最近的未启用步骤，找不到返回 -1 */

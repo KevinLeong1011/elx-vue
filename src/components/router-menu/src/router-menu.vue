@@ -52,7 +52,7 @@ const props = withDefaults(
     autoOpen: true,
     defaultOpeneds: () => [],
     popperClass: '',
-  }
+  },
 )
 
 const emit = defineEmits<{
@@ -71,7 +71,7 @@ const menuRef = ref<MenuInstance>()
 
 /** 未显式传 menus 时回落路由表，布局组件不必各写一份菜单 */
 const tree = computed<RouteMenuItem[]>(
-  () => props.menus ?? buildMenuItems(router.options.routes as readonly RouteRecordRaw[])
+  () => props.menus ?? buildMenuItems(router.options.routes as readonly RouteRecordRaw[]),
 )
 
 /** path -> 菜单项，供 select 回查 */
@@ -127,12 +127,7 @@ function onSelect(index: string) {
     :popper-class="popperClass || undefined"
     @select="onSelect"
   >
-    <RouterMenuItem
-      v-for="item in tree"
-      :key="item.path"
-      :item="item"
-      :icons="icons"
-    >
+    <RouterMenuItem v-for="item in tree" :key="item.path" :item="item" :icons="icons">
       <template v-if="slots.title" #title="scope">
         <slot name="title" v-bind="scope" />
       </template>

@@ -1,15 +1,6 @@
 /** 高级查询操作符 */
 export type TableQueryOperator =
-  | 'contains'
-  | 'eq'
-  | 'ne'
-  | 'gt'
-  | 'ge'
-  | 'lt'
-  | 'le'
-  | 'between'
-  | 'empty'
-  | 'notEmpty'
+  'contains' | 'eq' | 'ne' | 'gt' | 'ge' | 'lt' | 'le' | 'between' | 'empty' | 'notEmpty'
 
 /** 本地高级查询条件行，由查询参数中的 `字段__操作符` 解析 */
 export interface TableQueryCondition {
