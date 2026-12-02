@@ -53,6 +53,15 @@
     gap: 8px;
     flex-wrap: wrap;
     margin-left: auto;
+
+    > *,
+    .el-button + .el-button {
+      margin-left: 0;
+    }
+
+    > * {
+      margin-right: 0;
+    }
   }
 
   &__search {

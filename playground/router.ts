@@ -8,6 +8,7 @@ import ConfirmButtonDoc from './views/ConfirmButtonDoc.vue'
 import DivideGroupDoc from './views/DivideGroupDoc.vue'
 import ListItemDoc from './views/ListItemDoc.vue'
 import HistoryItemDoc from './views/HistoryItemDoc.vue'
+import IconDoc from './views/IconDoc.vue'
 import PaginationDoc from './views/PaginationDoc.vue'
 import RadioListDoc from './views/RadioListDoc.vue'
 import CheckboxListDoc from './views/CheckboxListDoc.vue'
@@ -70,6 +71,13 @@ export const pages: DocPage[] = [
     name: 'DivideGroup',
     subtitle: '分隔线组',
     component: DivideGroupDoc,
+  },
+  {
+    id: 'icon',
+    group: '扩展组件',
+    name: 'Icon',
+    subtitle: '图标',
+    component: IconDoc,
   },
   {
     id: 'list-item',

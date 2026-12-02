@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { ElButton, ElDialog, ElEmpty, ElInput, ElPopover } from 'element-plus'
 import { computed, ref } from 'vue'
-import { ElButton, ElDialog, ElInput, ElPopover, ElEmpty } from 'element-plus'
 import { ElxCheckboxList } from '../../checkbox-list'
 import type { CheckboxListOption, CheckboxListValue } from '../../checkbox-list/src/types'
+import Icon from '../../icon/src/icon.vue'
 import { cloneQuery } from './query'
 import type {
   TableColumnFixed,
@@ -26,6 +27,8 @@ const props = withDefaults(
     columns: TableColumnSetting[]
     /** 搜索框：true 全字段，数组指定字段 */
     searchable?: boolean | string[]
+    /** 搜索框占位符 */
+    searchPlaceholder?: string
     /** 是否启用列配置 */
     columnConfig?: boolean
     /** 保存的查询列表；传入（含空数组）即显示收藏入口 */
@@ -167,7 +170,7 @@ function removeSaved(index: number) {
         v-if="searchable"
         class="elx-table-toolbar__search"
         :model-value="typeof query.keyword === 'string' ? query.keyword : ''"
-        placeholder="搜索"
+        :placeholder="searchPlaceholder || '搜索'"
         clearable
         @update:model-value="onKeyword"
       >
@@ -187,9 +190,9 @@ function removeSaved(index: number) {
         </template>
       </ElInput>
 
-      <ElButton v-if="slots['advanced-search']" plain @click="advancedVisible = true"
-        >高级查询</ElButton
-      >
+      <ElButton v-if="slots['advanced-search']" plain @click="advancedVisible = true">
+        高级查询
+      </ElButton>
 
       <ElDialog
         v-model="advancedVisible"
@@ -275,7 +278,7 @@ function removeSaved(index: number) {
         popper-class="elx-table-toolbar__popper"
       >
         <template #reference>
-          <ElButton plain>查询收藏</ElButton>
+          <ElButton circle><Icon name="save"></Icon></ElButton>
         </template>
         <div class="elx-table-saved">
           <div class="elx-table-saved__save">

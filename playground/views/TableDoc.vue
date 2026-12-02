@@ -183,6 +183,40 @@ const pager = usePager({
   },
 })
 
+// ---- 完整工具栏示例 ----
+const fullPager = usePager({
+  pageSize: 4,
+  loader: (params) => {
+    const { page, pageSize } = params
+    const start = (page - 1) * pageSize
+    return { total: staff.length, rows: staff.slice(start, start + pageSize) }
+  },
+})
+const fullSavedQueries = ref<TableSavedQuery[]>([
+  { name: '研发高薪', query: { dept__eq: '研发部', salary__ge: 12000 } },
+])
+const fullQuickDept = ref('')
+const fullAdvDept = ref('')
+const fullAdvSalary = ref('')
+function applyFullQuick(query: TableQueryState, setQuery: (q: TableQueryState) => void) {
+  setQuery(withQueryParam(query, 'dept__eq', fullQuickDept.value || undefined))
+}
+function applyFullAdvanced(
+  query: TableQueryState,
+  setQuery: (q: TableQueryState) => void,
+  close: () => void,
+) {
+  const next = withQueryParam(query, 'dept__eq', fullAdvDept.value || undefined)
+  setQuery(
+    withQueryParam(
+      next,
+      'salary__ge',
+      fullAdvSalary.value !== '' ? Number(fullAdvSalary.value) : undefined,
+    ),
+  )
+  close()
+}
+
 // 服务端模式演示：remote 下不再本地过滤，query 事件驱动请求
 const remoteData = ref([...staff])
 const remoteLoading = ref(false)
@@ -459,6 +493,83 @@ const pager = usePager({
     <ElxTableColumn prop="name" label="姓名" />
     <ElxTableColumn prop="dept" label="部门" />
     <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+    <template #pagination-data="{ start, end, total }">
+      第 {{ start }}-{{ end }} 条 / 共 {{ total }} 条
+    </template>
+  </ElxTable>
+</template>`
+
+const fullCode = `<script setup lang="ts">
+import { ref } from 'vue'
+import { usePager } from 'elx-vue'
+import type { TableQueryState, TableSavedQuery } from 'elx-vue'
+
+const fullPager = usePager({
+  pageSize: 4,
+  loader: async (params) => {
+    const res = await api.getStaff(params)
+    return { total: res.total, rows: res.list }
+  },
+})
+const fullSavedQueries = ref<TableSavedQuery[]>([
+  { name: '研发高薪', query: { dept__eq: '研发部', salary__ge: 12000 } },
+])
+const quickDept = ref('')
+const advDept = ref('')
+const advSalary = ref('')
+
+function applyQuick(query: TableQueryState, setQuery: (q: TableQueryState) => void) {
+  const next = { ...query }
+  if (quickDept.value) next.dept__eq = quickDept.value
+  else delete next.dept__eq
+  setQuery(next)
+}
+function applyAdvanced(query: TableQueryState, setQuery: (q: TableQueryState) => void, close: () => void) {
+  const next = { ...query }
+  if (advDept.value) next.dept__eq = advDept.value
+  else delete next.dept__eq
+  if (advSalary.value !== '') next.salary__ge = Number(advSalary.value)
+  else delete next.salary__ge
+  setQuery(next)
+  close()
+}
+<\/script>
+
+<template>
+  <ElxTable
+    :data="fullPager.data"
+    :pager="fullPager"
+    searchable
+    column-config
+    border
+    v-model:saved-queries="fullSavedQueries"
+    :pagination-props="{ layout: 'total, sizes, prev, pager, next', background: true, pageSizes: [4, 6] }"
+  >
+    <template #toolbar="{ query, setQuery }">
+      <ElButton type="primary" size="small">新增</ElButton>
+      <ElSelect v-model="quickDept" placeholder="部门" clearable size="small" style="width: 110px"
+        @change="() => applyQuick(query, setQuery)">
+        <ElOption value="研发部" label="研发部" />
+        <ElOption value="测试部" label="测试部" />
+        <ElOption value="产品部" label="产品部" />
+      </ElSelect>
+    </template>
+    <template #advanced-search="{ query, setQuery, close }">
+      <ElSelect v-model="advDept" placeholder="部门" clearable size="small" style="width: 120px">
+        <ElOption value="研发部" label="研发部" />
+        <ElOption value="测试部" label="测试部" />
+        <ElOption value="产品部" label="产品部" />
+      </ElSelect>
+      <ElInput v-model="advSalary" placeholder="最低薪资" size="small" style="width: 110px" />
+      <ElButton size="small" type="primary" @click="applyAdvanced(query, setQuery, close)">查询</ElButton>
+    </template>
+    <ElxTableColumn prop="name" label="姓名" fixed="left" width="100" />
+    <ElxTableColumn prop="dept" label="部门" />
+    <ElxTableColumn prop="city" label="城市" pipe="default:—" />
+    <ElxTableColumn prop="phone" label="手机号" pipe="mask" width="130" />
+    <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+    <ElxTableColumn prop="ratio" label="完成度" pipe="percent:1" />
+    <ElxTableColumn prop="joined" label="入职日期" pipe="date" />
     <template #pagination-data="{ start, end, total }">
       第 {{ start }}-{{ end }} 条 / 共 {{ total }} 条
     </template>
@@ -922,6 +1033,78 @@ const typeRows = [
         <ElxTableColumn prop="dept" label="部门" />
         <ElxTableColumn prop="city" label="城市" pipe="default:—" />
         <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+        <template #pagination-data="{ start, end, total }">
+          第 {{ start }}-{{ end }} 条 / 共 {{ total }} 条
+        </template>
+      </ElxTable>
+    </DemoBlock>
+
+    <h2>完整工具栏示例</h2>
+    <DemoBlock
+      title="完整工具栏示例"
+      description="将 <code>searchable</code> / <code>column-config</code> / <code>toolbar</code> 插槽（快捷查询）/ <code>advanced-search</code> 插槽（高级查询弹窗）/ <code>v-model:saved-queries</code>（查询收藏）/ <code>:pager</code>（内嵌分页）全部组合在同一张表格上，还原真实业务页面的典型用法。"
+      :code="fullCode"
+    >
+      <ElxTable
+        :data="fullPager.data"
+        :pager="fullPager"
+        searchable
+        column-config
+        border
+        v-model:saved-queries="fullSavedQueries"
+        :pagination-props="{
+          layout: 'total, sizes, prev, pager, next',
+          background: true,
+          pageSizes: [4, 6],
+        }"
+      >
+        <template #toolbar="{ query, setQuery }">
+          <ElButton type="primary" size="small" @click="ElMessage.info('演示按钮')">新增</ElButton>
+          <ElSelect
+            v-model="fullQuickDept"
+            placeholder="部门"
+            clearable
+            size="small"
+            style="width: 110px"
+            @change="() => applyFullQuick(query, setQuery)"
+          >
+            <ElOption value="研发部" label="研发部" />
+            <ElOption value="测试部" label="测试部" />
+            <ElOption value="产品部" label="产品部" />
+          </ElSelect>
+        </template>
+        <template #advanced-search="{ query, setQuery, close }">
+          <ElSelect
+            v-model="fullAdvDept"
+            placeholder="部门"
+            clearable
+            size="small"
+            style="width: 120px"
+          >
+            <ElOption value="研发部" label="研发部" />
+            <ElOption value="测试部" label="测试部" />
+            <ElOption value="产品部" label="产品部" />
+          </ElSelect>
+          <ElInput
+            v-model="fullAdvSalary"
+            placeholder="最低薪资"
+            size="small"
+            style="width: 110px"
+          />
+          <ElButton
+            size="small"
+            type="primary"
+            @click="applyFullAdvanced(query, setQuery, close)"
+            >查询</ElButton
+          >
+        </template>
+        <ElxTableColumn prop="name" label="姓名" fixed="left" width="100" />
+        <ElxTableColumn prop="dept" label="部门" />
+        <ElxTableColumn prop="city" label="城市" pipe="default:—" />
+        <ElxTableColumn prop="phone" label="手机号" pipe="mask" width="130" />
+        <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+        <ElxTableColumn prop="ratio" label="完成度" pipe="percent:1" />
+        <ElxTableColumn prop="joined" label="入职日期" pipe="date" />
         <template #pagination-data="{ start, end, total }">
           第 {{ start }}-{{ end }} 条 / 共 {{ total }} 条
         </template>

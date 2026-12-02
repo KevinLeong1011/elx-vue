@@ -60,6 +60,7 @@ import '@makitdone/elx-vue/style.css'
 
 | 类别 | 组件 |
 |------|------|
+| 通用 | `ElxIcon` |
 | 布局 | `ElxFlex` `ElxGrid` `ElxSplitPanel` `ElxDivideGroup` |
 | 表单 | `ElxForm` `ElxCheckboxList` `ElxRadioList` `ElxFlagEnumSelect` `ElxInplace` |
 | 数据展示 | `ElxTable` `ElxJson` `ElxJsonTable` `ElxPivot` `ElxList` `ElxListItem` `ElxCalendar` `ElxHistoryItem` |
