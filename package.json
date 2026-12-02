@@ -39,7 +39,9 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm build",
+    "release": "pnpm lint && pnpm format:check && pnpm test && pnpm build && npm version patch && pnpm publish --no-git-checks && git push origin --follow-tags",
+    "release:next": "pnpm lint && pnpm format:check && pnpm test && pnpm build && npm version prerelease && pnpm publish --tag next --no-git-checks && git push origin --follow-tags"
   },
   "dependencies": {
     "@vueuse/core": "^15.1.0"

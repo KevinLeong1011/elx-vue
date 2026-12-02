@@ -121,6 +121,8 @@ pnpm lint
 pnpm build
 ```
 
+发布版本请执行 `pnpm release`（稳定版）或 `pnpm release:next`（预发布版），详见 [发布](#发布) 小节。
+
 ## 目录结构
 
 ```
@@ -132,6 +134,43 @@ src/
 playground/       文档与 Demo 站点
 tests/            单元测试（vitest）
 ```
+
+## 发布
+
+> [!IMPORTANT]
+> 执行以下任一命令前，请确保 git 工作区干净（无未提交改动）。流程中的 `npm version` 会在工作区脏时中止；`origin` 指向 [gitee.com/makitdone/elx-vue](https://gitee.com/makitdone/elx-vue.git)。
+
+发布链路（两条命令共用）：
+
+```
+lint → format:check → test → build → npm version → publish → git push --follow-tags
+```
+
+任一步失败即中断，不会执行到发布与推送。
+
+### pnpm release
+
+发布稳定版（`latest`），版本递增使用 `npm version patch`：
+
+```bash
+pnpm release
+```
+
+- 版本号：补丁号 +1，例如 `0.1.0 → 0.1.1`
+- `npm version` 自动生成版本 commit 与 tag（如 `v0.1.1`）
+- `pnpm publish --no-git-checks` 发布后，`git push origin --follow-tags` 将 commit 与 tag 推送到 Gitee
+
+### pnpm release:next
+
+发布预发布版，版本递增使用 `npm version prerelease`：
+
+```bash
+pnpm release:next
+```
+
+- 版本号：追加预发布序号，例如 `0.1.0 → 0.1.1-0`；若已是预发布版则继续 `0.1.1-1`、`0.1.1-2`…
+- 通过 `pnpm publish --tag next` 发布，不占用 `latest`，安装需显式指定：`pnpm add @makitdone/elx-vue@next`
+- 同样自动生成并推送版本 commit 与 tag
 
 ## License
 
