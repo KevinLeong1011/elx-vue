@@ -34,6 +34,16 @@ const borderCode = `<div class="demo-card-grid">
   <ElxCard header="无边框 + 阴影" :border="false">隐藏边框但保留阴影</ElxCard>
 </div>`
 
+const variantCode = `<ElxCard header="elevated（默认）">
+  卡片浮于页面之上，依靠外阴影 / 边框与背景区分。
+</ElxCard>
+
+<ElxCard header="sunken（凹进）" variant="sunken">
+  <pre class="sunken-log">[12:03:01] build start
+[12:03:04] 177 modules transformed
+[12:03:06] built in 26.44s</pre>
+</ElxCard>`
+
 const attrColumns: ApiColumn[] = [
   { key: 'name', label: '属性名', width: '180px' },
   { key: 'desc', label: '说明' },
@@ -44,6 +54,12 @@ const attrColumns: ApiColumn[] = [
 const attrRows = [
   { name: 'size', desc: '尺寸，控制头部与底部的高度', type: 'large / default / small', default: 'default' },
   { name: 'border', desc: '是否显示外边框', type: 'boolean', default: 'true' },
+  {
+    name: 'variant',
+    desc: '视觉层次，sunken 为凹进页面效果（忽略 shadow）',
+    type: 'elevated / sunken',
+    default: 'elevated',
+  },
   { name: 'header', desc: '头部标题（透传 ElCard）', type: 'string', default: '—' },
   { name: 'footer', desc: '底部内容（透传 ElCard）', type: 'string', default: '—' },
   { name: 'shadow', desc: '阴影显示时机（透传 ElCard）', type: 'always / hover / never', default: 'always' },
@@ -126,6 +142,22 @@ const slotRows = [
       </div>
     </DemoBlock>
 
+    <h2>凹进页面</h2>
+    <DemoBlock
+      title="凹进页面"
+      description="variant 设为 sunken 得到内阴影 + 略深底色的凹陷效果，适合只读信息区、代码/日志预览、禁用态容器等“嵌在页面里”的场景。"
+      :code="variantCode"
+    >
+      <div class="demo-col">
+        <ElxCard header="elevated（默认）"> 卡片浮于页面之上，依靠外阴影 / 边框与背景区分。 </ElxCard>
+        <ElxCard header="sunken（凹进）" variant="sunken">
+          <pre class="sunken-log">[12:03:01] build start
+[12:03:04] 177 modules transformed
+[12:03:06] built in 26.44s</pre>
+        </ElxCard>
+      </div>
+    </DemoBlock>
+
     <h2>API</h2>
 
     <h3>Attributes</h3>
@@ -148,5 +180,14 @@ const slotRows = [
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.sunken-log {
+  margin: 0;
+  font-family: var(--el-font-family-mono, monospace);
+  font-size: var(--el-font-size-small, 13px);
+  line-height: 1.7;
+  color: var(--el-text-color-regular);
+  white-space: pre-wrap;
 }
 </style>

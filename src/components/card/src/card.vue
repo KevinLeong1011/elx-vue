@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ElCard } from 'element-plus'
-import type { ElxCardSize } from './types'
+import type { ElxCardSize, ElxCardVariant } from './types'
 
 defineOptions({
   name: 'ElxCard',
@@ -13,10 +13,13 @@ withDefaults(
     size?: ElxCardSize
     /** 是否显示外边框，关闭后仅保留圆角与阴影 */
     border?: boolean
+    /** 视觉层次，sunken 为凹进页面效果（内阴影 + 略深底色，忽略 shadow） */
+    variant?: ElxCardVariant
   }>(),
   {
     size: 'default',
     border: true,
+    variant: 'elevated',
   },
 )
 
@@ -33,7 +36,7 @@ defineSlots<{
 <template>
   <ElCard
     class="elx-card"
-    :class="[`is-${size}`, { 'is-borderless': !border }]"
+    :class="[`is-${size}`, `is-${variant}`, { 'is-borderless': !border }]"
     v-bind="$attrs"
   >
     <template v-if="$slots.header" #header>
