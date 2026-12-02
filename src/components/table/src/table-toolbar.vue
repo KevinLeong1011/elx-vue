@@ -5,6 +5,8 @@ import { computed, ref } from 'vue'
 import { ElxCheckboxList } from '../../checkbox-list'
 import type { CheckboxListOption, CheckboxListValue } from '../../checkbox-list/src/types'
 import Icon from '../../icon/src/icon.vue'
+import { useLocale } from '../../../locale'
+import type { PartialLocaleMessages } from '../../../locale'
 import { exportCsv } from './export'
 import { cloneQuery } from './query'
 import type {
@@ -49,6 +51,8 @@ const props = withDefaults(
     exportable?: boolean | TableExportKind
     /** 前端导出的文件名 */
     exportFileName?: string
+    /** 局部文案覆盖，优先级高于祖先 provide 的语言包 */
+    locale?: PartialLocaleMessages
   }>(),
   {
     searchable: false,
@@ -88,6 +92,12 @@ const slots = defineSlots<{
   /** 上传弹窗内容：不传则用内置的拖拽文件选择区 */
   upload?(props: { close: () => void }): any
 }>()
+
+// ---------- 文案 ----------
+
+/** 语言包：默认 zh-CN，祖先 provide 与组件级 locale prop 逐级覆盖 */
+const lang = useLocale(() => props.locale)
+const tableText = computed(() => lang.value.table)
 
 // ---------- 搜索 ----------
 
@@ -136,7 +146,11 @@ function onColumnReorder(options: CheckboxListOption[]) {
   )
 }
 
-const fixedText: Record<string, string> = { left: '左固定', right: '右固定', false: '不固定' }
+const fixedText = computed<Record<string, string>>(() => ({
+  left: tableText.value.fixedLeft,
+  right: tableText.value.fixedRight,
+  false: tableText.value.fixedNone,
+}))
 
 /** 循环切换固定位置：不固定 → 左固定 → 右固定 */
 function cycleFixed(column: TableColumnSetting) {
@@ -231,7 +245,9 @@ const exportKind = computed<TableExportKind>(() =>
 )
 
 const exportTitle = computed(() =>
-  exportKind.value === 'frontend' ? '导出当前页数据为 CSV' : '按当前查询条件由后端导出全部数据',
+  exportKind.value === 'frontend'
+    ? tableText.value.exportFrontendTip
+    : tableText.value.exportBackendTip,
 )
 
 function onExport() {
@@ -254,7 +270,7 @@ function onExport() {
         v-if="searchable"
         class="elx-table-toolbar__search"
         :model-value="typeof query.keyword === 'string' ? query.keyword : ''"
-        :placeholder="searchPlaceholder || '搜索'"
+        :placeholder="searchPlaceholder || tableText.search"
         clearable
         @update:model-value="onKeyword"
       >
@@ -275,12 +291,12 @@ function onExport() {
       </ElInput>
 
       <ElButton v-if="slots['advanced-search']" plain @click="advancedVisible = true">
-        高级查询
+        {{ tableText.advancedQuery }}
       </ElButton>
 
       <ElDialog
         v-model="advancedVisible"
-        title="高级查询"
+        :title="tableText.advancedQuery"
         width="480"
         append-to-body
         class="elx-table-advanced-dialog"
@@ -315,7 +331,7 @@ function onExport() {
         >
           <path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
         </svg>
-        导出
+        {{ tableText.export }}
       </ElButton>
 
       <ElButton
@@ -336,12 +352,12 @@ function onExport() {
         >
           <path d="M12 21V10m0 0 4 4m-4-4-4 4M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" />
         </svg>
-        上传
+        {{ tableText.upload }}
       </ElButton>
 
       <ElDialog
         v-model="uploadVisible"
-        title="数据导入"
+        :title="tableText.importTitle"
         width="480"
         append-to-body
         class="elx-table-upload-dialog"
@@ -369,9 +385,9 @@ function onExport() {
                 <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2" />
                 <path d="M12 12v6m0 0 2.5-2.5M12 18l-2.5-2.5" />
               </svg>
-              下载模板
+              {{ tableText.downloadTemplate }}
             </ElButton>
-            <span class="elx-table-upload__tip">请按模板格式填写数据后上传</span>
+            <span class="elx-table-upload__tip">{{ tableText.uploadTip }}</span>
           </div>
           <slot name="upload" :close="closeUpload">
             <ElUpload v-model:file-list="fileList" drag action="#" :auto-upload="false" multiple>
@@ -389,16 +405,16 @@ function onExport() {
                   <path d="M12 17V9m0 0 3 3m-3-3-3 3" />
                   <path d="M17.5 19a4.5 4.5 0 0 0 .87-8.89A7 7 0 0 0 4.9 12.3 4 4 0 0 0 6.5 19z" />
                 </svg>
-                <div>将文件拖到此处，或点击选择文件</div>
+                <div>{{ tableText.uploadDragTip }}</div>
               </div>
             </ElUpload>
           </slot>
         </div>
         <!-- 自定义上传内容时由插槽自己控制提交与收起 -->
         <template v-if="!slots.upload" #footer>
-          <ElButton @click="closeUpload">取消</ElButton>
+          <ElButton @click="closeUpload">{{ tableText.cancel }}</ElButton>
           <ElButton type="primary" :disabled="!fileList.length" @click="submitUpload">
-            确定上传
+            {{ tableText.confirmUpload }}
           </ElButton>
         </template>
       </ElDialog>
@@ -411,7 +427,7 @@ function onExport() {
         popper-class="elx-table-toolbar__popper"
       >
         <template #reference>
-          <ElButton circle plain title="列配置">
+          <ElButton circle plain :title="tableText.columnConfig">
             <svg
               viewBox="0 0 24 24"
               width="14"
@@ -444,7 +460,7 @@ function onExport() {
                 size="small"
                 :type="columns.find((c) => c.key === option.value)?.fixed ? 'primary' : 'info'"
                 class="elx-table-columns__fixed"
-                title="点击切换：不固定 → 左固定 → 右固定"
+                :title="tableText.fixedSwitchTip"
                 @click.prevent.stop="cycleFixed(columns.find((c) => c.key === option.value)!)"
               >
                 {{ fixedText[String(columns.find((c) => c.key === option.value)?.fixed ?? false)] }}
@@ -452,9 +468,9 @@ function onExport() {
             </template>
           </ElxCheckboxList>
           <div class="elx-table-columns__footer">
-            <span>拖拽调整列顺序</span>
+            <span>{{ tableText.dragToSort }}</span>
             <ElButton link type="primary" size="small" @click="emit('reset-columns')">
-              重置
+              {{ tableText.reset }}
             </ElButton>
           </div>
         </div>
@@ -475,12 +491,12 @@ function onExport() {
           <div class="elx-table-saved__save">
             <ElInput
               v-model="queryName"
-              placeholder="命名保存当前查询"
+              :placeholder="tableText.savedQueryNamePlaceholder"
               size="small"
               @keyup.enter="saveQuery"
             />
             <ElButton size="small" type="primary" :disabled="!queryName.trim()" @click="saveQuery">
-              保存
+              {{ tableText.save }}
             </ElButton>
           </div>
           <ul v-if="savedQueries.length" class="elx-table-saved__list">
@@ -488,12 +504,18 @@ function onExport() {
               <button
                 class="elx-table-saved__name"
                 type="button"
-                title="应用该查询"
+                :title="tableText.applySavedTip"
                 @click="applySaved(saved)"
               >
                 {{ saved.name }}
               </button>
-              <ElButton link type="danger" size="small" title="删除" @click="removeSaved(index)">
+              <ElButton
+                link
+                type="danger"
+                size="small"
+                :title="tableText.remove"
+                @click="removeSaved(index)"
+              >
                 <svg
                   viewBox="0 0 24 24"
                   width="13"
@@ -508,7 +530,7 @@ function onExport() {
               </ElButton>
             </li>
           </ul>
-          <ElEmpty v-else :image-size="48" description="暂无保存的查询" />
+          <ElEmpty v-else :image-size="48" :description="tableText.emptySavedQuery" />
         </div>
       </ElPopover>
     </div>

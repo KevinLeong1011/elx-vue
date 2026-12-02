@@ -6,6 +6,7 @@ declare const __VERSION__: string
 
 export * from './components'
 export * from './core'
+export * from './locale'
 export * from './utils'
 export { withInstall } from './utils/with-install'
 export type { SFCWithInstall } from './utils/with-install'
