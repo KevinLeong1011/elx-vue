@@ -53,6 +53,15 @@
           transparent 6px,
           transparent 12px
         );
+        // 条纹高光挂到 --el-color-white，主题改白色时随之变化；
+        // 不支持 color-mix 的浏览器会丢弃本条声明，保留上方 rgba 写法
+        background-image: repeating-linear-gradient(
+          45deg,
+          color-mix(in srgb, var(--el-color-white, #fff) 28%, transparent) 0px,
+          color-mix(in srgb, var(--el-color-white, #fff) 28%, transparent) 6px,
+          transparent 6px,
+          transparent 12px
+        );
         background-size: 17px 17px;
         animation: elx-progress-stripes 0.75s linear infinite;
       }

@@ -22,7 +22,7 @@
     min-width: 0;
     height: var(--elx-wizard-height);
     padding: 0 calc(var(--elx-wizard-tip) + 18px) 0 calc(var(--elx-wizard-tip) + 10px);
-    background: var(--elx-wizard-bg, var(--el-fill-color-light, #f0f2f5));
+    background: var(--elx-wizard-bg, var(--el-fill-color-light, #f5f7fa));
     color: var(--el-text-color-regular, #606266);
     font-size: 14px;
     white-space: nowrap;
@@ -63,7 +63,7 @@
   &__step::after {
     border-width: calc(var(--elx-wizard-height) / 2) 0 calc(var(--elx-wizard-height) / 2)
       var(--elx-wizard-tip);
-    border-left-color: var(--elx-wizard-bg, var(--el-fill-color-light, #f0f2f5));
+    border-left-color: var(--elx-wizard-bg, var(--el-fill-color-light, #f5f7fa));
   }
 
   &__marker {
@@ -108,7 +108,7 @@
   // 进行中
   &__step.is-process {
     --elx-wizard-bg: var(--el-color-primary, #409eff);
-    color: #fff;
+    color: var(--el-color-white, #fff);
   }
 
   &__step.is-disabled {
