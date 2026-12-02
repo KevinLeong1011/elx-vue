@@ -67,6 +67,51 @@
   &__search {
     width: 220px;
   }
+
+  // 带图标的一键式按钮：图标与文字之间留少量间隙
+  &__btn svg {
+    margin-right: 4px;
+  }
+}
+
+// ---------- 上传（导入）弹窗 ----------
+
+.elx-table-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__template svg {
+    margin-right: 4px;
+  }
+
+  &__tip {
+    font-size: var(--el-font-size-extra-small);
+    color: var(--el-text-color-secondary);
+  }
+
+  &__drag {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--el-text-color-regular);
+    font-size: var(--el-font-size-small);
+  }
+
+  .el-upload {
+    width: 100%;
+  }
+
+  .el-upload-dragger {
+    padding: 24px 12px;
+  }
 }
 
 // ---------- 高级查询弹窗 ----------

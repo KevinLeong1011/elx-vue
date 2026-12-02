@@ -183,6 +183,40 @@ const pager = usePager({
   },
 })
 
+// 上传导出演示：前端导出只拿当前页，故单独建一个分页实例避免与其他演示互干扰
+const ioPager = usePager({
+  pageSize: 4,
+  loader: (params) => {
+    const { page, pageSize } = params
+    const start = (page - 1) * pageSize
+    return { total: staff.length, rows: staff.slice(start, start + pageSize) }
+  },
+})
+const uploadLog = ref('')
+
+function onIoUpload(files: File[], close: () => void) {
+  uploadLog.value = files
+    .map((file) => `${file.name}（${(file.size / 1024).toFixed(1)} KB）`)
+    .join('、')
+  ElMessage.success(`已提交 ${files.length} 个文件`)
+  // 上传成功后收起对话框；失败时不调 close 即可保留弹窗
+  close()
+}
+
+function onIoExport(payload: { kind: 'backend'; query: TableQueryState }) {
+  ElMessage.info(`后端导出：由业务按查询参数请求全量数据（${JSON.stringify(payload.query)}）`)
+}
+
+function onIoTemplate() {
+  const csv = '姓名,部门,城市,薪资\n张三,研发部,杭州,12345.6'
+  const url = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = '员工导入模板.csv'
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
 // ---- 完整工具栏示例 ----
 const fullPager = usePager({
   pageSize: 4,
@@ -499,6 +533,69 @@ const pager = usePager({
   </ElxTable>
 </template>`
 
+const uploadExportCode = `<script setup lang="ts">
+import { ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import type { TableQueryState } from 'elx-vue'
+
+const uploadLog = ref('')
+
+// 上传对话框确认：组件只给出选中的文件与 close，真正的上传接口由业务调
+function onUpload(files: File[], close: () => void) {
+  uploadLog.value = files.map((file) => file.name).join('、')
+  // await api.importStaff(files)
+  close() // 上传成功后收起；失败时不调即可保留弹窗
+}
+
+// 后端导出：exportable="backend" 时点击导出按钮抛出当前查询参数，由业务请求并下载全量数据
+function onExport(payload: { kind: 'backend'; query: TableQueryState }) {
+  ElMessage.info('导出全部：' + JSON.stringify(payload.query))
+}
+
+// 未提供 template-url 时，模板下载抛事件给业务（例如拼 CSV / 请求模板接口）
+function onDownloadTemplate() {
+  const csv = '姓名,部门,城市,薪资\\n张三,研发部,杭州,12345.6'
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = '员工导入模板.csv'
+  link.click()
+  URL.revokeObjectURL(url)
+}
+<\/script>
+
+<template>
+  <!-- exportable 缺省即前端导出：只拿当前页可见列直接下载 CSV -->
+  <ElxTable
+    :data="pager.data"
+    :pager="pager"
+    searchable
+    column-config
+    uploadable
+    exportable
+    export-file-name="员工列表"
+    @upload="onUpload"
+    @download-template="onDownloadTemplate"
+  >
+    <ElxTableColumn prop="name" label="姓名" />
+    <ElxTableColumn prop="dept" label="部门" />
+    <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+  </ElxTable>
+
+  <!-- 改为后端导出：同一个按钮只走一种方式，不提供下拉选择 -->
+  <ElxTable :data="staff" exportable="backend" @export="onExport">
+    <ElxTableColumn prop="name" label="姓名" />
+    <ElxTableColumn prop="dept" label="部门" />
+  </ElxTable>
+
+  <!-- 弹窗内容场景差异大时可用 upload 插槽自行放控件（此时无底部确定按钮） -->
+  <ElxTable :data="pager.data" uploadable>
+    <template #upload="{ close }">
+      <ElButton @click="close">自定义内容</ElButton>
+    </template>
+  </ElxTable>
+</template>`
+
 const fullCode = `<script setup lang="ts">
 import { ref } from 'vue'
 import { usePager } from 'elx-vue'
@@ -514,6 +611,14 @@ const fullPager = usePager({
 const fullSavedQueries = ref<TableSavedQuery[]>([
   { name: '研发高薪', query: { dept__eq: '研发部', salary__ge: 12000 } },
 ])
+// 导入与导出与「上传与导出」一节同写法：组件只交文件 / 查询参数，落地由业务完成
+function onUpload(files: File[], close: () => void) {
+  // await api.importStaff(files)
+  close()
+}
+function onDownloadTemplate() {
+  // 生成并下载模板文件
+}
 const quickDept = ref('')
 const advDept = ref('')
 const advSalary = ref('')
@@ -542,7 +647,11 @@ function applyAdvanced(query: TableQueryState, setQuery: (q: TableQueryState) =>
     searchable
     column-config
     border
+    uploadable
+    exportable
     v-model:saved-queries="fullSavedQueries"
+    @upload="onUpload"
+    @download-template="onDownloadTemplate"
     :pagination-props="{ layout: 'total, sizes, prev, pager, next', background: true, pageSizes: [4, 6] }"
   >
     <template #toolbar="{ query, setQuery }">
@@ -722,6 +831,30 @@ const tableAttrRows = [
     type: 'any[]',
     default: '—',
   },
+  {
+    name: 'uploadable',
+    desc: '工具栏右侧显示上传按钮，点击弹出含模板下载的导入对话框',
+    type: 'boolean',
+    default: 'false',
+  },
+  {
+    name: 'template-url',
+    desc: '导入对话框内模板下载地址；不传则点击时抛 download-template 事件由业务生成',
+    type: 'string',
+    default: '—',
+  },
+  {
+    name: 'exportable',
+    desc: "工具栏右侧显示导出按钮，导出方式由该属性定死：true / 'frontend' 导出当前页 CSV，'backend' 抛 export 事件",
+    type: 'boolean / TableExportKind',
+    default: 'false',
+  },
+  {
+    name: 'export-file-name',
+    desc: '前端导出（当前页）的文件名，自动补 .csv 后缀',
+    type: 'string',
+    default: "'export'",
+  },
 ]
 
 const tableEventRows = [
@@ -742,6 +875,21 @@ const tableEventRows = [
     desc: '选中行 v-model 更新事件',
     params: '(keys) / (rows)',
   },
+  {
+    name: 'upload',
+    desc: '上传对话框确认；拿到文件列表与 close，上传成功后调 close 收起弹窗',
+    params: '(files: File[], close: () => void)',
+  },
+  {
+    name: 'download-template',
+    desc: '未传 template-url 时，导入对话框内点击「下载模板」抛出',
+    params: '()',
+  },
+  {
+    name: 'export',
+    desc: "exportable 为 'backend' 时点击导出按钮抛出；'frontend' 由组件直接下载 CSV，不抛事件",
+    params: "(payload: { kind: 'backend', query })",
+  },
 ]
 
 const tableSlotRows = [
@@ -754,6 +902,11 @@ const tableSlotRows = [
     name: 'advanced-search',
     desc: '高级查询弹窗内容：点「高级查询」按钮弹出 ElDialog 承载自定义表单；提供插槽即显示按钮与工具栏',
     params: '{ query, fields, setQuery, close }',
+  },
+  {
+    name: 'upload',
+    desc: '上传（导入）弹窗内容：不传则用内置的拖拽文件选择区；提供插槽时需自行控制提交与 close',
+    params: '{ close }',
   },
   {
     name: 'pagination-data',
@@ -781,6 +934,11 @@ const typeRows = [
     name: 'TableColumnSetting',
     desc: "{ key: string, label: string, visible: boolean, fixed: 'left' | 'right' | false }",
   },
+  { name: 'TableExportKind', desc: "'frontend'（当前页） | 'backend'（全量）" },
+  {
+    name: 'TableExportColumn',
+    desc: '{ prop: string, label: string, pipe?: PipeInput }；前端导出使用的可见列描述',
+  },
 ]
 </script>
 
@@ -795,7 +953,9 @@ const typeRows = [
       不再为每列手写 formatter 或模板插槽。内置工具栏提供关键词搜索、列配置（显隐 / 拖拽排序 /
       固定） 与查询收藏，快捷查询组件经 <code>toolbar</code> 插槽直接摆在工具栏，高级查询以
       <code>advanced-search</code>
-      插槽在弹窗中开放自定义表单，支持前端过滤与服务端事件驱动双模式。
+      插槽在弹窗中开放自定义表单，支持前端过滤与服务端事件驱动双模式。工具栏右侧还可开启
+      <code>uploadable</code>（含模板下载的导入对话框）与 <code>exportable</code>（当前页前端导出或
+      全量后端导出，由属性二选一）。
     </p>
     <p>
       查询参数统一使用 <code>Record&lt;string, any&gt;</code>，可直接传给服务端。本地查询时，
@@ -1014,6 +1174,40 @@ const typeRows = [
       </ElxTable>
     </DemoBlock>
 
+    <h2>上传与导出</h2>
+    <DemoBlock
+      title="上传与导出"
+      description="工具栏右侧新增两个入口：<code>uploadable</code> 弹出导入对话框（内含模板下载），未绑 <code>template-url</code> 时经 <code>download-template</code> 事件交由业务生成模板，确认后以 <code>upload</code> 事件抛出文件与 <code>close</code>；<code>exportable</code> 只放一个导出按钮，导出方式由属性定死而非下拉选择：缺省 / <code>'frontend'</code> 直接导出当前页可见列为 CSV（列上 <code>pipe</code> 同样生效），<code>'backend'</code> 经 <code>export</code> 事件抛出查询参数由后端全量导出。"
+      :code="uploadExportCode"
+    >
+      <ElxTable
+        :data="ioPager.data"
+        :pager="ioPager"
+        searchable
+        column-config
+        uploadable
+        exportable
+        export-file-name="员工列表"
+        @upload="onIoUpload"
+        @download-template="onIoTemplate"
+      >
+        <ElxTableColumn prop="name" label="姓名" />
+        <ElxTableColumn prop="dept" label="部门" />
+        <ElxTableColumn prop="city" label="城市" pipe="default:—" />
+        <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+        <ElxTableColumn prop="joined" label="入职日期" pipe="date" />
+      </ElxTable>
+      <p class="table-demo-tip">最近上传：{{ uploadLog || '暂无' }}</p>
+      <p class="table-demo-tip table-demo-gap">
+        下表为 <code>exportable="backend"</code>：按钮依旧只有一个，点击不下载，只抛出查询参数。
+      </p>
+      <ElxTable :data="staff" exportable="backend" @export="onIoExport">
+        <ElxTableColumn prop="name" label="姓名" />
+        <ElxTableColumn prop="dept" label="部门" />
+        <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+      </ElxTable>
+    </DemoBlock>
+
     <h2>内嵌分页</h2>
     <DemoBlock
       title="内嵌分页"
@@ -1042,7 +1236,7 @@ const typeRows = [
     <h2>完整工具栏示例</h2>
     <DemoBlock
       title="完整工具栏示例"
-      description="将 <code>searchable</code> / <code>column-config</code> / <code>toolbar</code> 插槽（快捷查询）/ <code>advanced-search</code> 插槽（高级查询弹窗）/ <code>v-model:saved-queries</code>（查询收藏）/ <code>:pager</code>（内嵌分页）全部组合在同一张表格上，还原真实业务页面的典型用法。"
+      description="将 <code>searchable</code> / <code>column-config</code> / <code>toolbar</code> 插槽（快捷查询）/ <code>advanced-search</code> 插槽（高级查询弹窗）/ <code>v-model:saved-queries</code>（查询收藏）/ <code>uploadable</code>（导入）/ <code>exportable</code>（导出）/ <code>:pager</code>（内嵌分页）全部组合在同一张表格上，还原真实业务页面的典型用法。"
       :code="fullCode"
     >
       <ElxTable
@@ -1051,12 +1245,16 @@ const typeRows = [
         searchable
         column-config
         border
+        uploadable
+        exportable
         v-model:saved-queries="fullSavedQueries"
         :pagination-props="{
           layout: 'total, sizes, prev, pager, next',
           background: true,
           pageSizes: [4, 6],
         }"
+        @upload="onIoUpload"
+        @download-template="onIoTemplate"
       >
         <template #toolbar="{ query, setQuery }">
           <ElButton type="primary" size="small" @click="ElMessage.info('演示按钮')">新增</ElButton>
@@ -1091,10 +1289,7 @@ const typeRows = [
             size="small"
             style="width: 110px"
           />
-          <ElButton
-            size="small"
-            type="primary"
-            @click="applyFullAdvanced(query, setQuery, close)"
+          <ElButton size="small" type="primary" @click="applyFullAdvanced(query, setQuery, close)"
             >查询</ElButton
           >
         </template>
@@ -1183,5 +1378,9 @@ const typeRows = [
 .table-demo-tip {
   font-size: 12px;
   color: var(--el-text-color-secondary);
+}
+
+.table-demo-gap {
+  margin-top: 12px;
 }
 </style>

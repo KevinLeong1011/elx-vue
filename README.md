@@ -58,15 +58,15 @@ import '@makitdone/elx-vue/style.css'
 
 ## 组件一览
 
-| 类别 | 组件 |
-|------|------|
-| 通用 | `ElxIcon` |
-| 布局 | `ElxFlex` `ElxGrid` `ElxSplitPanel` `ElxDivideGroup` |
-| 表单 | `ElxForm` `ElxCheckboxList` `ElxRadioList` `ElxFlagEnumSelect` `ElxInplace` |
+| 类别     | 组件                                                                                                  |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| 通用     | `ElxIcon`                                                                                             |
+| 布局     | `ElxFlex` `ElxGrid` `ElxSplitPanel` `ElxDivideGroup`                                                  |
+| 表单     | `ElxForm` `ElxCheckboxList` `ElxRadioList` `ElxFlagEnumSelect` `ElxInplace`                           |
 | 数据展示 | `ElxTable` `ElxJson` `ElxJsonTable` `ElxPivot` `ElxList` `ElxListItem` `ElxCalendar` `ElxHistoryItem` |
-| 导航 | `ElxAnchor` `ElxRouterMenu` `ElxPageHeader` `ElxPagination` `ElxSideToolbar` |
-| 反馈 | `ElxAlert` `ElxConfirmButton` `ElxProgress` `ElxTour` `ElxWizard` |
-| 工具 | `ElxPipe` |
+| 导航     | `ElxAnchor` `ElxRouterMenu` `ElxPageHeader` `ElxPagination` `ElxSideToolbar`                          |
+| 反馈     | `ElxAlert` `ElxConfirmButton` `ElxProgress` `ElxTour` `ElxWizard`                                     |
+| 工具     | `ElxPipe`                                                                                             |
 
 ## 核心能力
 

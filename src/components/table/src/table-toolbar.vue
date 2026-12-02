@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { ElButton, ElDialog, ElEmpty, ElInput, ElPopover } from 'element-plus'
+import { ElButton, ElDialog, ElEmpty, ElInput, ElPopover, ElUpload } from 'element-plus'
+import type { UploadUserFile } from 'element-plus'
 import { computed, ref } from 'vue'
 import { ElxCheckboxList } from '../../checkbox-list'
 import type { CheckboxListOption, CheckboxListValue } from '../../checkbox-list/src/types'
 import Icon from '../../icon/src/icon.vue'
+import { exportCsv } from './export'
 import { cloneQuery } from './query'
 import type {
+  TableExportColumn,
+  TableExportKind,
   TableColumnFixed,
   TableColumnSetting,
   TableQueryField,
@@ -33,11 +37,29 @@ const props = withDefaults(
     columnConfig?: boolean
     /** 保存的查询列表；传入（含空数组）即显示收藏入口 */
     savedQueries?: TableSavedQuery[]
+    /** 当前页行数据，前端导出取此数据 */
+    data?: any[]
+    /** 导出列（可见叶子列的 prop / label / pipe） */
+    exportColumns?: TableExportColumn[]
+    /** 上传入口：true 显示按钮与内置对话框 */
+    uploadable?: boolean
+    /** 模板下载地址；不传则点击时抛出 download-template 事件 */
+    templateUrl?: string
+    /** 导出入口与方式：true / 'frontend' 导出当前页 CSV，'backend' 抛事件交后端全量导出 */
+    exportable?: boolean | TableExportKind
+    /** 前端导出的文件名 */
+    exportFileName?: string
   }>(),
   {
     searchable: false,
     columnConfig: false,
     savedQueries: undefined,
+    data: undefined,
+    exportColumns: undefined,
+    uploadable: false,
+    templateUrl: undefined,
+    exportable: false,
+    exportFileName: 'export',
   },
 )
 
@@ -46,6 +68,11 @@ const emit = defineEmits<{
   (e: 'update:savedQueries', queries: TableSavedQuery[]): void
   (e: 'update:columns', columns: TableColumnSetting[]): void
   (e: 'reset-columns'): void
+  (e: 'download-template'): void
+  /** 上传对话框确认：抛出选中文件与 close，业务上传成功后调 close 收起 */
+  (e: 'upload', files: File[], close: () => void): void
+  /** 后端导出：携带查询参数，由业务请求并下载（前端导出由组件直接下载 CSV，不抛事件） */
+  (e: 'export', payload: { kind: 'backend'; query: TableQueryState }): void
 }>()
 
 const slots = defineSlots<{
@@ -58,6 +85,8 @@ const slots = defineSlots<{
     setQuery: (query: TableQueryState) => void
     close: () => void
   }): any
+  /** 上传弹窗内容：不传则用内置的拖拽文件选择区 */
+  upload?(props: { close: () => void }): any
 }>()
 
 // ---------- 搜索 ----------
@@ -158,6 +187,61 @@ function removeSaved(index: number) {
     (props.savedQueries ?? []).filter((_, i) => i !== index),
   )
 }
+
+// ---------- 上传 ----------
+
+const uploadVisible = ref(false)
+const fileList = ref<UploadUserFile[]>([])
+
+function closeUpload() {
+  uploadVisible.value = false
+}
+
+/** 关闭后清空已选文件，下次打开不残留 */
+function onUploadClosed() {
+  fileList.value = []
+}
+
+function submitUpload() {
+  // raw 在 EP 类型上是 File 与 uid 的交叉，对外只抛标准 File
+  const files = fileList.value
+    .map((file) => file.raw as File | undefined)
+    .filter((file): file is File => !!file)
+  if (!files.length) return
+  emit('upload', files, closeUpload)
+}
+
+/** 模板下载：有地址走浏览器下载，否则交业务生成文件 */
+function downloadTemplate() {
+  if (!props.templateUrl) {
+    emit('download-template')
+    return
+  }
+  const link = document.createElement('a')
+  link.href = props.templateUrl
+  link.download = ''
+  link.click()
+}
+
+// ---------- 导出 ----------
+
+/** 单一导出方式：一个按钮只走一种，由 exportable 指定，不做下拉选择 */
+const exportKind = computed<TableExportKind>(() =>
+  props.exportable === 'backend' ? 'backend' : 'frontend',
+)
+
+const exportTitle = computed(() =>
+  exportKind.value === 'frontend' ? '导出当前页数据为 CSV' : '按当前查询条件由后端导出全部数据',
+)
+
+function onExport() {
+  // 前端导出只拿当前页数据直接导出 CSV；后端导出抛事件，由业务按查询参数全量导出
+  if (exportKind.value === 'frontend') {
+    exportCsv(props.data ?? [], props.exportColumns ?? [], props.exportFileName)
+    return
+  }
+  emit('export', { kind: 'backend', query: props.query })
+}
 </script>
 
 <template>
@@ -212,6 +296,113 @@ function removeSaved(index: number) {
         </div>
       </ElDialog>
 
+      <ElButton
+        v-if="exportable"
+        plain
+        class="elx-table-toolbar__btn"
+        :title="exportTitle"
+        @click="onExport"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+        </svg>
+        导出
+      </ElButton>
+
+      <ElButton
+        v-if="uploadable"
+        plain
+        class="elx-table-toolbar__btn"
+        @click="uploadVisible = true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 21V10m0 0 4 4m-4-4-4 4M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" />
+        </svg>
+        上传
+      </ElButton>
+
+      <ElDialog
+        v-model="uploadVisible"
+        title="数据导入"
+        width="480"
+        append-to-body
+        class="elx-table-upload-dialog"
+        @closed="onUploadClosed"
+      >
+        <div class="elx-table-upload">
+          <div class="elx-table-upload__header">
+            <ElButton
+              link
+              type="primary"
+              class="elx-table-upload__template"
+              @click="downloadTemplate"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2" />
+                <path d="M12 12v6m0 0 2.5-2.5M12 18l-2.5-2.5" />
+              </svg>
+              下载模板
+            </ElButton>
+            <span class="elx-table-upload__tip">请按模板格式填写数据后上传</span>
+          </div>
+          <slot name="upload" :close="closeUpload">
+            <ElUpload v-model:file-list="fileList" drag action="#" :auto-upload="false" multiple>
+              <div class="elx-table-upload__drag">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="28"
+                  height="28"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 17V9m0 0 3 3m-3-3-3 3" />
+                  <path d="M17.5 19a4.5 4.5 0 0 0 .87-8.89A7 7 0 0 0 4.9 12.3 4 4 0 0 0 6.5 19z" />
+                </svg>
+                <div>将文件拖到此处，或点击选择文件</div>
+              </div>
+            </ElUpload>
+          </slot>
+        </div>
+        <!-- 自定义上传内容时由插槽自己控制提交与收起 -->
+        <template v-if="!slots.upload" #footer>
+          <ElButton @click="closeUpload">取消</ElButton>
+          <ElButton type="primary" :disabled="!fileList.length" @click="submitUpload">
+            确定上传
+          </ElButton>
+        </template>
+      </ElDialog>
+
       <ElPopover
         v-if="columnConfig"
         placement="bottom-end"
@@ -262,9 +453,9 @@ function removeSaved(index: number) {
           </ElxCheckboxList>
           <div class="elx-table-columns__footer">
             <span>拖拽调整列顺序</span>
-            <ElButton link type="primary" size="small" @click="emit('reset-columns')"
-              >重置</ElButton
-            >
+            <ElButton link type="primary" size="small" @click="emit('reset-columns')">
+              重置
+            </ElButton>
           </div>
         </div>
       </ElPopover>

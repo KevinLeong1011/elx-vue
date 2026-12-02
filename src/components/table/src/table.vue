@@ -55,7 +55,14 @@ import { ElxPagination } from '../../pagination'
 import type { Pager } from '../../pagination'
 import TableToolbar from './table-toolbar.vue'
 import { cloneQuery, createQuery, filterRows } from './query'
-import type { TableColumnSetting, TableQueryField, TableQueryState, TableSavedQuery } from './types'
+import type {
+  TableExportColumn,
+  TableExportKind,
+  TableColumnSetting,
+  TableQueryField,
+  TableQueryState,
+  TableSavedQuery,
+} from './types'
 
 // 模板中以通用 Component 引用，避免 EP 内部 lodash 类型渗入声明产物
 const ElTable = ElTableRaw as Component
@@ -91,6 +98,14 @@ const props = withDefaults(
     selectedKeys?: (string | number)[]
     /** 当前选中的行对象数组，支持 v-model:selectedRows；绑定后优先驱动选中态 */
     selectedRows?: any[]
+    /** 上传入口：工具栏显示上传按钮，点击弹出含模板下载的对话框 */
+    uploadable?: boolean
+    /** 模板下载地址；不传则点击模板下载时抛出 download-template 事件 */
+    templateUrl?: string
+    /** 导出入口与方式：true / 'frontend' 导出当前页 CSV，'backend' 抛事件交后端全量导出 */
+    exportable?: boolean | TableExportKind
+    /** 前端导出的文件名 */
+    exportFileName?: string
   }>(),
   {
     data: undefined,
@@ -104,6 +119,10 @@ const props = withDefaults(
     paginationProps: undefined,
     selectedKeys: undefined,
     selectedRows: undefined,
+    uploadable: false,
+    templateUrl: undefined,
+    exportable: false,
+    exportFileName: 'export',
   },
 )
 
@@ -118,6 +137,12 @@ const emit = defineEmits<{
   (e: 'update:selectedRows', rows: any[]): void
   /** 选中行变化 */
   (e: 'selection-change', rows: any[]): void
+  /** 上传对话框内点击模板下载（未提供 template-url 时） */
+  (e: 'download-template'): void
+  /** 上传对话框确认：抛出选中文件与 close，上传成功后调 close 收起对话框 */
+  (e: 'upload', files: File[], close: () => void): void
+  /** 后端导出：携带查询参数，由业务请求并下载 */
+  (e: 'export', payload: { kind: 'backend'; query: TableQueryState }): void
 }>()
 
 const slots: Slots = useSlots()
@@ -140,6 +165,8 @@ defineSlots<{
   }): any
   /** 分页器 render-data 插槽透传 */
   'pagination-data'?(props: any): any
+  /** 上传弹窗内容：不传则用内置的拖拽文件选择区 */
+  upload?(props: { close: () => void }): any
   /** 其余插槽原样透传 ElTable */
   [name: string]: ((props: any) => any) | undefined
 }>()
@@ -310,30 +337,56 @@ function renderColumns(): VNode[] {
 
 // ---------- 查询字段与过滤 ----------
 
-/** 递归收集叶子列的 prop 作为可查询字段（分组列展开） */
-const queryFields = computed<TableQueryField[]>(() => {
-  const fields: TableQueryField[] = []
-  const seen = new Set<string>()
-  const walk = (nodes: VNode[]) => {
-    for (const node of flattenNodes(nodes)) {
-      if (!isColumnVNode(node)) continue
-      const columnProps = (node.props ?? {}) as Record<string, any>
-      const children = node.children as { default?: (scope: any) => unknown } | null
-      const subNodes = children?.default?.({ row: {}, column: {}, $index: -1 })
-      const sub = flattenNodes(Array.isArray(subNodes) ? subNodes : [subNodes])
-      if (sub.some(isColumnVNode)) {
-        walk(sub)
-        continue
-      }
-      const prop = columnProps.prop ?? columnProps.property
-      if (prop && !seen.has(String(prop))) {
-        seen.add(String(prop))
-        fields.push({ prop: String(prop), label: String(columnProps.label ?? prop) })
-      }
+/** 叶子列字段：额外记录所属顶层列的配置键，供导出按列显隐与顺序取舍 */
+interface LeafColumn extends TableExportColumn {
+  owner: string
+}
+
+/** 递归收集叶子列的 prop / label / pipe（分组列展开） */
+function collectLeafColumns(nodes: VNode[], owner: string, out: LeafColumn[], seen: Set<string>) {
+  for (const node of flattenNodes(nodes)) {
+    if (!isColumnVNode(node)) continue
+    const columnProps = (node.props ?? {}) as Record<string, any>
+    const children = node.children as { default?: (scope: any) => unknown } | null
+    const subNodes = children?.default?.({ row: {}, column: {}, $index: -1 })
+    const sub = flattenNodes(Array.isArray(subNodes) ? subNodes : [subNodes])
+    if (sub.some(isColumnVNode)) {
+      collectLeafColumns(sub, owner, out, seen)
+      continue
+    }
+    const prop = columnProps.prop ?? columnProps.property
+    if (prop && !seen.has(String(prop))) {
+      seen.add(String(prop))
+      out.push({
+        owner,
+        prop: String(prop),
+        label: String(columnProps.label ?? prop),
+        pipe: columnProps.pipe,
+      })
     }
   }
-  walk(extractColumns().map((column) => column.vnode))
-  return fields
+}
+
+const leafColumns = computed<LeafColumn[]>(() => {
+  const out: LeafColumn[] = []
+  const seen = new Set<string>()
+  for (const column of extractColumns()) collectLeafColumns([column.vnode], column.key, out, seen)
+  return out
+})
+
+const queryFields = computed<TableQueryField[]>(() =>
+  leafColumns.value.map(({ prop, label }) => ({ prop, label })),
+)
+
+/** 导出列：启用列配置时仅取可见列，并按配置顺序排列 */
+const exportColumns = computed<TableExportColumn[]>(() => {
+  if (!props.columnConfig) return leafColumns.value
+  const order = new Map(
+    columnSettings.value.filter((item) => item.visible).map((item, index) => [item.key, index]),
+  )
+  return leafColumns.value
+    .filter((column) => order.has(column.owner))
+    .sort((a, b) => order.get(a.owner)! - order.get(b.owner)!)
 })
 
 const searchFields = computed(() =>
@@ -351,6 +404,8 @@ const showToolbar = computed<boolean>(
     props.toolbar ??
     (!!props.searchable ||
       props.columnConfig ||
+      props.uploadable ||
+      !!props.exportable ||
       props.savedQueries !== undefined ||
       !!slots.toolbar ||
       !!slots['advanced-search']),
@@ -364,6 +419,7 @@ const tableSlots = computed(() => {
       name === 'default' ||
       name === 'toolbar' ||
       name === 'advanced-search' ||
+      name === 'upload' ||
       name === 'pagination-data'
     )
       continue
@@ -452,13 +508,22 @@ defineExpose(
       :query="innerQuery"
       :fields="queryFields"
       :columns="columnSettings"
+      :data="filteredData"
+      :export-columns="exportColumns"
       :searchable="searchable"
       :column-config="columnConfig"
       :saved-queries="savedQueries"
+      :uploadable="uploadable"
+      :template-url="templateUrl"
+      :exportable="exportable"
+      :export-file-name="exportFileName"
       @update:query="onQueryChange"
       @update:saved-queries="emit('update:savedQueries', $event)"
       @update:columns="onColumnsChange"
       @reset-columns="onResetColumns"
+      @download-template="emit('download-template')"
+      @upload="(files: File[], close: () => void) => emit('upload', files, close)"
+      @export="emit('export', $event)"
     >
       <template #toolbar="{ query, setQuery }">
         <slot name="toolbar" :query="query" :set-query="setQuery" />
@@ -471,6 +536,9 @@ defineExpose(
           :set-query="setQuery"
           :close="close"
         />
+      </template>
+      <template v-if="$slots.upload" #upload="{ close }">
+        <slot name="upload" :close="close" />
       </template>
     </TableToolbar>
     <ElTable
