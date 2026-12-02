@@ -1,6 +1,7 @@
 export * from './alert'
 export * from './anchor'
 export * from './calendar'
+export * from './card'
 export * from './checkbox-list'
 export * from './confirm-button'
 export * from './divide-group'

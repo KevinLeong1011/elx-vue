@@ -1,0 +1,26 @@
+.elx-card {
+  // 头部/底部上下内边距，按 size 覆盖，控制区块高度；水平方向沿用卡片自身变量
+  --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) - 2px);
+
+  .el-card__header,
+  .el-card__footer {
+    padding: var(--elx-card-section-padding-y) var(--el-card-padding, 20px);
+  }
+
+  &.is-large {
+    --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) + 4px);
+  }
+
+  &.is-default {
+    --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) - 2px);
+  }
+
+  &.is-small {
+    --elx-card-section-padding-y: calc(var(--el-card-padding, 20px) - 8px);
+  }
+
+  // 无边框模式：叠加根类与修饰类提升特异性，覆盖 ElCard 的默认 1px 实线边框
+  &.is-borderless {
+    border: none;
+  }
+}
