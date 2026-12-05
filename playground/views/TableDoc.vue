@@ -179,7 +179,7 @@ const pager = usePager({
   loader: (params) => {
     const { page, pageSize } = params
     const start = (page - 1) * pageSize
-    return { total: staff.length, rows: staff.slice(start, start + pageSize) }
+    return { total: staff.length, data: staff.slice(start, start + pageSize) }
   },
 })
 
@@ -189,7 +189,7 @@ const ioPager = usePager({
   loader: (params) => {
     const { page, pageSize } = params
     const start = (page - 1) * pageSize
-    return { total: staff.length, rows: staff.slice(start, start + pageSize) }
+    return { total: staff.length, data: staff.slice(start, start + pageSize) }
   },
 })
 const uploadLog = ref('')
@@ -223,7 +223,7 @@ const fullPager = usePager({
   loader: (params) => {
     const { page, pageSize } = params
     const start = (page - 1) * pageSize
-    return { total: staff.length, rows: staff.slice(start, start + pageSize) }
+    return { total: staff.length, data: staff.slice(start, start + pageSize) }
   },
 })
 const fullSavedQueries = ref<TableSavedQuery[]>([
@@ -513,7 +513,7 @@ const pager = usePager({
   loader: async (params) => {
     // params 自动包含 page / pageSize 及业务参数
     const res = await api.getStaff(params)
-    return { total: res.total, rows: res.list }
+    return { total: res.total, data: res.list }
   },
 })
 <\/script>
@@ -605,7 +605,7 @@ const fullPager = usePager({
   pageSize: 4,
   loader: async (params) => {
     const res = await api.getStaff(params)
-    return { total: res.total, rows: res.list }
+    return { total: res.total, data: res.list }
   },
 })
 const fullSavedQueries = ref<TableSavedQuery[]>([

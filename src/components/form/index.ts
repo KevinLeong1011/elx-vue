@@ -8,7 +8,7 @@ export const ElxFormItem = withInstall(FormItem)
 export default ElxForm
 
 export { useForm } from './src/use-form'
-export type { Form, FormMode, UseFormOptions } from './src/use-form'
+export type { Form, FormMode, Modal, UseFormOptions } from './src/use-form'
 
 export type ElxFormInstance = InstanceType<typeof Form>
 export type ElxFormItemInstance = InstanceType<typeof FormItem>

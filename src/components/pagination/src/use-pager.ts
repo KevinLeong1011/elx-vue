@@ -8,7 +8,7 @@ export interface PagerLoadResult<T = any> {
   /** 总页数（与 total 二选一） */
   pageCount?: number
   /** 当前页数据 */
-  rows?: T[]
+  data?: T[]
 }
 
 /** 分页参数字段配置，决定注入 params 的字段名 */
@@ -32,29 +32,31 @@ export function setPagerConfig(config: Partial<PagerConfig>): void {
 }
 
 /** usePager 配置项 */
-export interface UsePagerOptions<T = any> {
+export interface PageOptions<T = any, P extends object = Record<string, any>> {
   /** 初始页码，默认 1 */
   currentPage?: number
   /** 初始每页条数，默认 10 */
   pageSize?: number
   /** 初始业务查询参数，克隆为 pager.params；后续用 search / reset 或直接修改 pager.params */
-  params?: Record<string, any>
+  params?: P
   /** 数据加载器，params 为业务参数 + 分页参数，返回结果写入 pager */
-  loader?: (params: Record<string, any>) => PagerLoadResult<T> | Promise<PagerLoadResult<T>>
+  loader?: (params: P & Record<string, any>) => PagerLoadResult<T> | Promise<PagerLoadResult<T>>
   /** 页码或每页条数变化时触发，常用于重新拉取列表数据 */
-  onChange?: (pager: Pager<T>) => void
+  onChange?: (pager: Pager<T, P>) => void
   /** loader 成功后触发，可返回转换后的结果（返回值写入 pager）；无返回值时写入原始结果 */
-  onSuccess?: (result: PagerLoadResult<T>, pager: Pager<T>) => PagerLoadResult<T> | void
+  onSuccess?: (result: PagerLoadResult<T>, pager: Pager<T, P>) => PagerLoadResult<T> | void
   /** loader 失败时触发；未配置时错误继续抛出 */
-  onError?: (error: unknown, pager: Pager<T>) => void
+  onError?: (error: unknown, pager: Pager<T, P>) => void
   /** 分页参数字段配置，覆盖全局 setPagerConfig */
   config?: Partial<PagerConfig>
   /** 创建时是否立即调用 loader，默认 true（仅配置 loader 时生效） */
   immediate?: boolean
+  /** params 变化是否自动触发回第 1 页并重载，默认 true；置 false 后需手动调用 search() */
+  autoSearch?: boolean
 }
 
 /** 响应式分页对象，可直接传递给 ElxPagination 的 pager 属性 */
-export interface Pager<T = any> {
+export interface Pager<T = any, P extends object = Record<string, any>> {
   /** 当前页码，可写 */
   currentPage: number
   /** 每页条数，可写（修改后自动回到第 1 页） */
@@ -74,11 +76,13 @@ export interface Pager<T = any> {
   /** loader 是否加载中 */
   readonly loading: boolean
   /** 手动触发 loader 重新加载当前页数据（未配置 loader 时为空操作）；传入 params 时作为本次请求的临时覆盖参数合并（不落库、不改页码） */
-  load: (params?: Record<string, any>) => Promise<void>
+  load: (params?: Partial<P>) => Promise<void>
+  /** 重新加载当前页数据（不回第 1 页），语义上用于操作成功后刷新列表 */
+  refresh: () => Promise<void>
   /** 当前业务查询参数，可直接修改（变化自动回第 1 页并重新加载） */
-  params: Record<string, any>
+  params: P
   /** 合并新参数并从第 1 页查询；不传参数时强制重新加载 */
-  search: (params?: Record<string, any>) => Promise<void>
+  search: (params?: Partial<P>) => Promise<void>
   /** 重置为初始参数并从第 1 页查询 */
   reset: () => Promise<void>
 }
@@ -95,7 +99,7 @@ export interface Pager<T = any> {
  * pager.reset() // 重置为初始参数
  * // 模板中：<ElxPagination :pager="pager" />
  */
-export function usePager<T = any>(options: UsePagerOptions<T> = {}): Pager<T> {
+export function usePager<T = any, P extends object = Record<string, any>>(options: PageOptions<T, P> = {}): Pager<T, P> {
   const currentPage = ref(options.currentPage ?? 1)
   const pageSize = ref(options.pageSize ?? 10)
   const total = ref<number | undefined>(undefined)
@@ -163,17 +167,17 @@ export function usePager<T = any>(options: UsePagerOptions<T> = {}): Pager<T> {
     const token = ++loadToken
     loading.value = true
     try {
-      const raw = await options.loader(buildParams(override))
+      const raw = await options.loader(buildParams(override) as P & Record<string, any>)
       if (token !== loadToken) return
       // onSuccess 可转换数据：返回值作为最终写入的结果
-      const result = options.onSuccess?.(raw, pager) ?? raw
+      const result = options.onSuccess?.(raw, pager as unknown as Pager<T, P>) ?? raw
       if (result.total !== undefined) total.value = result.total
       if (result.pageCount !== undefined) pageCountOption.value = result.pageCount
-      if (result.rows !== undefined) data.value = result.rows
+      if (result.data !== undefined) data.value = result.data
     } catch (error) {
       // 过期请求的失败不上报，避免误导
       if (token !== loadToken) return
-      if (options.onError) options.onError(error, pager)
+      if (options.onError) options.onError(error, pager as unknown as Pager<T, P>)
       else throw error
     } finally {
       if (token === loadToken) loading.value = false
@@ -194,10 +198,16 @@ export function usePager<T = any>(options: UsePagerOptions<T> = {}): Pager<T> {
     data,
     loading,
     load,
+    refresh,
     params,
     search,
     reset,
   })
+
+  /** 重新加载当前页数据，常用于增删改成功后刷新列表 */
+  function refresh(): Promise<void> {
+    return load()
+  }
 
   /** 合并新参数并从第 1 页查询 */
   async function search(next?: Record<string, any>): Promise<void> {
@@ -218,24 +228,26 @@ export function usePager<T = any>(options: UsePagerOptions<T> = {}): Pager<T> {
 
   if (options.onChange || options.loader) {
     watch([currentPage, pageSize], () => {
-      options.onChange?.(pager)
+      options.onChange?.(pager as unknown as Pager<T, P>)
       void scheduleLoad()
     })
   }
 
-  // 参数变化：回第 1 页并重新加载（与页码 watch 的触发由 scheduleLoad 合并）
-  watch(
-    params,
-    () => {
-      if (currentPage.value !== 1) currentPage.value = 1
-      else void scheduleLoad()
-    },
-    { deep: true },
-  )
+  // 参数变化：回第 1 页并重新加载（autoSearch 关闭时跳过）
+  if (options.autoSearch !== false) {
+    watch(
+      params,
+      () => {
+        if (currentPage.value !== 1) currentPage.value = 1
+        else void scheduleLoad()
+      },
+      { deep: true },
+    )
+  }
 
   if (options.loader && options.immediate !== false) {
     void load()
   }
 
-  return pager as unknown as Pager<T>
+  return pager as unknown as Pager<T, P>
 }

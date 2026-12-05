@@ -23,10 +23,6 @@ import {
   shuffle,
   move,
   sortBy,
-  clamp,
-  round,
-  toNumber as toNumberSafe,
-  inRange,
   pick,
   omit,
   get,
@@ -35,6 +31,7 @@ import {
   isEmpty,
   isNil,
 } from '../../../utils'
+import { numx } from '../../../utils'
 
 const registry = new Map<string, PipeTransform>()
 
@@ -263,13 +260,13 @@ export const builtinPipes: Record<string, PipeTransform> = {
   /** 按字段升序排序，sortBy:字段名（空值键排末尾） */
   sortBy: (value, key: string) => (Array.isArray(value) ? sortBy(value, key) : value),
   /** 限制数值区间，clamp:最小值:最大值（默认 0 与 100） */
-  clamp: (value, min = 0, max = 100) => clamp(toNumberSafe(value), min, max),
+  clamp: (value, min = 0, max = 100) => numx.clamp(numx.toNumber(value), min, max),
   /** 四舍五入，round:小数位（默认 0，正负半值对称） */
-  round: (value, digits = 0) => round(toNumberSafe(value), digits),
+  round: (value, digits = 0) => numx.round(numx.toNumber(value), digits),
   /** 安全转数字，toNumber:兜底值（默认 0） */
-  toNumber: (value, fallback = 0) => toNumberSafe(value, fallback),
+  toNumber: (value, fallback = 0) => numx.toNumber(value, fallback),
   /** 判断数值是否在 [start, end) 区间，inRange:起点:终点 */
-  inRange: (value, start = 0, end?: number) => inRange(toNumberSafe(value), start, end),
+  inRange: (value, start = 0, end?: number) => numx.inRange(numx.toNumber(value), start, end),
   /** 挑选对象字段，pick:键1:键2…（也支持单个数组参数） */
   pick: (value, ...keys: any[]) =>
     isObject(value)

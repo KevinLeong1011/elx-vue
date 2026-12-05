@@ -161,13 +161,13 @@ const asyncPager = usePager<MemberRecord>({
     const offset = (params.page - 1) * params.pageSize
     return {
       total: filtered.length,
-      rows: filtered.slice(offset, offset + params.pageSize),
+      data: filtered.slice(offset, offset + params.pageSize),
     }
   },
   // 数据转换：写入 pager.data 前把入职日期格式化为中文
   onSuccess: (result) => ({
     ...result,
-    rows: result.rows?.map((row) => ({
+    data: result.data?.map((row) => ({
       ...row,
       createdAt: row.createdAt.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1年$2月$3日'),
     })),
@@ -199,7 +199,7 @@ const pager = usePager({
   // 数据转换：写入 pager.data 前格式化入职日期
   onSuccess: (result) => ({
     ...result,
-    rows: result.rows?.map((row) => ({
+    data: result.data?.map((row) => ({
       ...row,
       createdAt: row.createdAt.replace(/^(\\d{4})-(\\d{2})-(\\d{2})$/, '$1年$2月$3日'),
     })),
@@ -380,7 +380,16 @@ const pagerRows = [
   { name: 'end', desc: '当前页结束条目序号', type: 'number' },
   { name: 'data', desc: 'loader 加载的当前页数据', type: 'T[]' },
   { name: 'loading', desc: 'loader 是否加载中', type: 'boolean' },
-  { name: 'load', desc: '手动触发 loader 重新加载当前页数据', type: '() => Promise<void>' },
+  {
+    name: 'load',
+    desc: '手动触发 loader 重新加载当前页数据；传入 params 时作为本次请求的临时覆盖参数',
+    type: '(params?: Record<string, any>) => Promise<void>',
+  },
+  {
+    name: 'refresh',
+    desc: '重新加载当前页数据（不回第 1 页），语义上用于增删改成功后刷新列表',
+    type: '() => Promise<void>',
+  },
   {
     name: 'params',
     desc: '当前业务查询参数，可直接修改（变化自动回第 1 页并重新加载）',
@@ -534,7 +543,7 @@ const pagerRows = [
     <ApiTable :columns="pagerColumns" :rows="pagerRows" />
     <p>
       <code>usePager</code> 返回响应式对象，类型
-      <code>Pager</code>、<code>UsePagerOptions</code>、<code>PagerLoadResult</code>
+      <code>Pager</code>、<code>PageOptions</code>、<code>PagerLoadResult</code>
       均已从包入口导出。总页数缩小时当前页码会自动收回有效范围；连续翻页时过期的 loader
       结果会被丢弃。
     </p>

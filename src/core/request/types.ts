@@ -14,20 +14,6 @@ export interface ApiResult<T = unknown> {
 }
 
 /**
- * 分页列表响应模型
- */
-export interface PageResult<T = unknown> {
-  /** 当前页数据 */
-  list: T[]
-  /** 总条数 */
-  total: number
-  /** 当前页码 */
-  page?: number
-  /** 每页条数 */
-  pageSize?: number
-}
-
-/**
  * 业务失败时由响应拦截器抛出的错误
  */
 export class ApiError extends Error {

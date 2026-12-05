@@ -27,7 +27,8 @@ export const http = createRequest({
   config: { withCredentials: true, headers: { 'X-Client': 'web' } },
 })`
 
-const unwrapCode = `import type { PageResult } from 'elx-vue'
+const unwrapCode = `// 分页响应形状由业务自行定义（库不再内置 PageResult）
+interface PageResult<T> { list: T[]; total: number }
 
 // 后端信封 { code: '0', message: 'ok', data: ... } 在拦截器里被拆开，
 // 因此各方法直接 resolve 业务 data，无需再写 response.data.data
@@ -264,11 +265,6 @@ const modelRows = [
     desc: '扩展 AxiosInstance：各方法直接 resolve 业务数据 T，而非 AxiosResponse',
   },
   { name: 'ApiResult', type: '类型', desc: '统一响应信封，code 为 string（后端返回数字会归一化）' },
-  {
-    name: 'PageResult',
-    type: '类型',
-    desc: '分页响应模型 { list, total, page?, pageSize? }，与 usePager 约定一致',
-  },
   { name: 'ApiError', type: '类', desc: '业务失败抛出的错误，含 code / response / request' },
 ]
 
@@ -401,7 +397,7 @@ const errorRows = [
       <a class="request-link" @click="emit('navigate', 'router')">Router 路由核心</a>
       的 <code>onUnauthorized</code> 跳登录依赖本页的路由名约定，
       <a class="request-link" @click="emit('navigate', 'pagination')">Pagination 分页</a>
-      的 <code>usePager</code> 则直接消费 <code>PageResult</code> 结构。
+      的 <code>usePager</code> 负责分页状态与数据加载（分页响应结构由业务定义）。
     </p>
   </div>
 </template>

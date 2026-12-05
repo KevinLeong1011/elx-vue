@@ -255,7 +255,7 @@ const listPager = usePager<Article>({
       (a) => !keyword || a.title.includes(keyword) || a.author.includes(keyword),
     )
     const offset = (params.page - 1) * params.pageSize
-    return { total: filtered.length, rows: filtered.slice(offset, offset + params.pageSize) }
+    return { total: filtered.length, data: filtered.slice(offset, offset + params.pageSize) }
   },
 })
 

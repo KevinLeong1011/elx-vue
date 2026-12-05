@@ -45,3 +45,9 @@ export function toNumber(value: unknown, fallback = 0): number {
   const num = Number(value)
   return Number.isNaN(num) ? fallback : num
 }
+
+/** 保留 n 位小数 */
+export function fixed(value: number, n: number = 3) {
+  if (isNaN(value)) return value
+  return Number(value.toFixed(n))
+}

@@ -18,7 +18,7 @@ const basicForm = useForm({
     name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
     department: [{ required: true, message: '请选择部门', trigger: 'change' }],
   },
-  saver: async (data) => {
+  submit: async (data) => {
     await delay(300)
     basicRecords.value.push(`${data.name}（${data.department}）`)
   },
@@ -49,7 +49,7 @@ const form = useForm({
     name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
     department: [{ required: true, message: '请选择部门', trigger: 'change' }],
   },
-  saver: (data) => api.create(data),  // 底部「保存」按钮自动调用
+  submit: (data) => api.create(data),  // 底部「保存」按钮自动调用
   onSuccess: () => ElMessage.success('提交成功'),
 })
 <\/script>`
@@ -63,7 +63,7 @@ const gridForm = useForm({
     department: [{ required: true, message: '请选择部门', trigger: 'change' }],
     email: [{ required: true, message: '请输入邮箱', trigger: 'blur' }],
   },
-  saver: async () => {
+  submit: async () => {
     await delay(300)
   },
   onSuccess: () => ElMessage.success('提交成功'),
@@ -129,6 +129,7 @@ const members = ref<Member[]>([
 ])
 
 const crudForm = useForm<Member>({
+  modelName: '用户',
   data: { id: 0, name: '', department: '', role: '', createdAt: '' },
   rules: {
     name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
@@ -141,10 +142,10 @@ const crudForm = useForm<Member>({
     await delay(300)
     return members.value.find((m) => m.id === id)!
   },
-  // create / copy 走新增，edit 走更新
-  saver: async (data, mode) => {
+  // 保存器：根据 form.mode 判断新增或更新
+  submit: async (data, form) => {
     await delay(400)
-    if (mode === 'edit') {
+    if (form.mode === 'edit') {
       const index = members.value.findIndex((m) => m.id === data.id)
       members.value[index] = { ...data }
     } else {
@@ -179,8 +180,8 @@ const crudCode = `<template>
     </ElTableColumn>
   </ElTable>
 
-  <!-- visible / title 均由 form 对象承载 -->
-  <ElDialog v-model="form.visible" :title="form.title" width="480px">
+  <!-- modal 对象包含 modelValue / title / width，直接 v-bind 即可 -->
+  <ElDialog v-bind="form.modal">
     <ElxForm :form="form" label-width="80px" v-loading="form.loading">
       <template #default="{ data }">
         <ElFormItem label="姓名" prop="name">
@@ -210,8 +211,8 @@ const form = useForm<Member>({
   },
   copyOmitKeys: ['createdAt'], // 复制新增时除主键外额外剔除的字段
   loader: (id) => api.getMember(id), // 编辑 / 复制 / 查看时加载详情
-  saver: (data, mode) =>
-    mode === 'edit' ? api.update(data) : api.create(data), // copy 也走新增
+  submit: (data, form) =>
+    form.mode === 'edit' ? api.update(data) : api.create(data), // copy 也走新增
   remover: (row) => api.remove(row.id),
   onSuccess: () => { ElMessage.success('操作成功'); reload() },
   onError: () => ElMessage.error('操作失败'),
@@ -309,6 +310,18 @@ const optionsColumns: ApiColumn[] = [
 
 const optionsRows = [
   {
+    name: 'modelName',
+    desc: '模型名称，拼入默认标题（如 "新增用户"）；优先级低于 titles 显式覆盖',
+    type: 'string',
+    default: '—',
+  },
+  {
+    name: 'modal',
+    desc: '外部传入的 Modal 对象（可跨组件共享），缺省自动创建',
+    type: 'Modal',
+    default: '—',
+  },
+  {
     name: 'data',
     desc: '默认表单数据（新增时的初始值），深克隆为 form.data',
     type: 'T',
@@ -329,7 +342,7 @@ const optionsRows = [
   },
   {
     name: 'titles',
-    desc: '各模式标题，用于 form.title',
+    desc: '各模式标题，用于 form.modal.title（优先级高于 modelName 拼接）',
     type: 'Partial<Record<FormMode, string>>',
     default: '新增 / 编辑 / 复制新增 / 查看',
   },
@@ -340,9 +353,21 @@ const optionsRows = [
     default: '—',
   },
   {
-    name: 'saver',
-    desc: '保存器：mode 为 create / copy 时走新增接口，edit 时走更新接口',
-    type: '(data: T, mode: FormMode, form: Form<T>) => any',
+    name: 'create',
+    desc: '新增预操作：form.create() 时调用，可异步拉取默认数据等',
+    type: '(form: Form<T>) => void | Promise<void>',
+    default: '—',
+  },
+  {
+    name: 'edit',
+    desc: '编辑预操作：form.edit(row) 时调用，可异步加载关联数据等',
+    type: '(row: Partial<T>, form: Form<T>) => void | Promise<void>',
+    default: '—',
+  },
+  {
+    name: 'submit',
+    desc: '保存器：根据 form.mode 判断走新增或更新逻辑',
+    type: '(data: T, form: Form<T>) => Promise<any>',
     default: '—',
   },
   {
@@ -365,7 +390,7 @@ const optionsRows = [
   },
   {
     name: 'closeOnSuccess',
-    desc: '保存成功后是否自动关闭（form.visible = false）',
+    desc: '保存成功后是否自动关闭（modal.modelValue = false）',
     type: 'boolean',
     default: 'true',
   },
@@ -378,13 +403,13 @@ const formColumns: ApiColumn[] = [
 ]
 
 const formRows = [
-  { name: 'visible', desc: '显隐状态，配合 ElDialog 的 v-model 使用', type: 'boolean' },
+  { name: 'modal', desc: '对话框属性对象（modelValue / title / width 等），可直接 v-bind 到 ElDialog', type: 'Modal' },
   { name: 'mode', desc: '当前模式，可写', type: "'create' | 'edit' | 'copy' | 'view'" },
-  { name: 'title', desc: '按模式与 titles 配置推导的标题', type: 'string' },
   { name: 'data', desc: '表单数据，可直接绑定各字段', type: 'T' },
+  { name: 'changes', desc: '相对打开时快照的变更字段（仅值不同的键），无变更时为空对象', type: 'Partial<T>' },
   { name: 'rules', desc: '校验规则，可写（整体替换或运行时增删字段规则）', type: 'FormRules' },
   { name: 'loading', desc: 'loader 是否加载中', type: 'boolean' },
-  { name: 'submitting', desc: 'saver 是否提交中（保存按钮自动 loading）', type: 'boolean' },
+  { name: 'submitting', desc: 'submit 是否提交中（保存按钮自动 loading）', type: 'boolean' },
   { name: 'removing', desc: 'remover 是否删除中', type: 'boolean' },
   { name: 'isCreate', desc: '是否新增语义（create / copy）', type: 'boolean' },
   { name: 'isEdit', desc: '是否编辑', type: 'boolean' },
@@ -411,7 +436,7 @@ const formRows = [
   },
   {
     name: 'submit',
-    desc: '校验并调用 saver 提交，成功后触发 onSuccess 并按配置关闭',
+    desc: '校验并调用 submit 保存器，成功后触发 onSuccess 并按配置关闭',
     type: '() => Promise<void>',
   },
   {
@@ -425,7 +450,7 @@ const formRows = [
     type: '() => Promise<boolean>',
   },
   { name: 'reset', desc: '恢复打开时的数据快照并清除校验', type: '() => void' },
-  { name: 'close', desc: '关闭（form.visible = false）', type: '() => void' },
+  { name: 'close', desc: '关闭弹窗（modal.modelValue = false）', type: '() => void' },
 ]
 </script>
 
@@ -507,7 +532,7 @@ const formRows = [
     <h2>CRUD 完整示例</h2>
     <DemoBlock
       title="对话框 + 表格 CRUD"
-      description="典型列表页场景：<code>form.create()</code> 新增、<code>form.edit(row)</code> 编辑、<code>form.copy(row)</code> 复制新增（自动剔除主键与 <code>copyOmitKeys</code> 字段，保存走新增接口）、<code>form.view(row)</code> 只读查看、<code>form.remove(row)</code> 删除。对话框的 <code>v-model</code> 与标题直接绑定 <code>form.visible</code> / <code>form.title</code>；配置 <code>loader</code> 后编辑 / 复制 / 查看会按主键异步加载详情。"
+      description="典型列表页场景：<code>form.create()</code> 新增、<code>form.edit(row)</code> 编辑、<code>form.copy(row)</code> 复制新增（自动剔除主键与 <code>copyOmitKeys</code> 字段，保存走新增接口）、<code>form.view(row)</code> 只读查看、<code>form.remove(row)</code> 删除。对话框直接 <code>v-bind='form.modal'</code> 即可绑定显隐、标题与宽度；配置 <code>loader</code> 后编辑 / 复制 / 查看会按主键异步加载详情。"
       :code="crudCode"
     >
       <div style="margin-bottom: 12px">
@@ -537,10 +562,7 @@ const formRows = [
       </ElTable>
 
       <ElDialog
-        v-model="crudForm.visible"
-        :title="crudForm.title"
-        width="480px"
-        :close-on-click-modal="false"
+        v-bind="crudForm.modal"
       >
         <ElxForm v-loading="crudForm.loading" :form="crudForm" label-width="80px">
           <template #default="{ data }">
