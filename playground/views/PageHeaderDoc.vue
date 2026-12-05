@@ -5,6 +5,7 @@ import DemoBlock from '../components/DemoBlock.vue'
 import ApiTable from '../components/ApiTable.vue'
 import type { ApiColumn } from '../components/ApiTable.vue'
 import { ElxPageHeader } from 'elx-vue'
+import type { PageHeaderTag } from 'elx-vue'
 
 /* ---------- 基础用法 ---------- */
 const basicCode = `<template>
@@ -117,6 +118,31 @@ const autoCode = `<!-- 路由配置示例 -->
 //   - 激活态：当前 route.name
 <\/script>`
 
+/* ---------- Tags 标签展示 ---------- */
+const tagsCode = `<template>
+  <ElxPageHeader
+    title="订单 #2048001"
+    subtitle="2026-12-01 创建"
+    :tags="tags"
+  >
+    <p style="padding: 24px 0">订单内容区域</p>
+  </ElxPageHeader>
+</template>
+
+<script setup lang="ts">
+const tags = [
+  { text: '待发货', type: 'warning' },
+  { text: 'VIP', type: 'danger' },
+  { text: '已支付', type: 'success' },
+]
+<\/script>`
+
+const demoTags: PageHeaderTag[] = [
+  { text: '待发货', type: 'warning' },
+  { text: 'VIP', type: 'danger' },
+  { text: '已支付', type: 'success' },
+]
+
 /* ---------- API ---------- */
 const propsColumns: ApiColumn[] = [
   { key: 'name', label: '属性', width: '160px' },
@@ -127,6 +153,7 @@ const propsColumns: ApiColumn[] = [
 const propsRows = [
   { name: 'title', desc: '页面主标题', type: 'string', default: "''" },
   { name: 'subtitle', desc: '副标题 / 描述文字', type: 'string', default: "''" },
+  { name: 'tags', desc: '标题旁展示的标签列表', type: 'PageHeaderTag[]', default: '[]' },
   { name: 'tabs', desc: '选项卡列表', type: 'PageHeaderTab[]', default: '[]' },
   { name: 'model-value', desc: '当前激活选项卡 name（v-model）', type: 'string', default: "''" },
   { name: 'show-back', desc: '是否显示返回按钮', type: 'boolean', default: 'false' },
@@ -157,6 +184,7 @@ const slotsColumns: ApiColumn[] = [
 ]
 const slotsRows = [
   { name: 'breadcrumb', desc: '面包屑区域，显示在标题上方' },
+  { name: 'tags', desc: '标签区域（若未传 tags prop 可用插槽自定义）' },
   { name: 'extra', desc: '标题右侧操作区（按钮等）' },
   { name: 'default', desc: '选项卡下方的主体内容' },
 ]
@@ -208,6 +236,13 @@ const slotsRows = [
   <DemoBlock title="Card 样式 + 吸顶" :code="cardCode">
     <ElxPageHeader v-model="cardTab" title="数据看板" tab-type="card" :tabs="cardTabs" sticky>
       <div style="min-height: 80px; padding: 16px 0; color: #606266">{{ cardTab }}</div>
+    </ElxPageHeader>
+  </DemoBlock>
+
+  <h2>Tags 标签展示</h2>
+  <DemoBlock title="Tags 标签展示" :code="tagsCode">
+    <ElxPageHeader title="订单 #2048001" subtitle="2026-12-01 创建" :tags="demoTags">
+      <p style="padding: 24px 0; color: #606266">订单内容区域</p>
     </ElxPageHeader>
   </DemoBlock>
 

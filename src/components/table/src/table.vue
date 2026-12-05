@@ -107,6 +107,8 @@ const props = withDefaults(
     exportable?: boolean | TableExportKind
     /** 前端导出的文件名 */
     exportFileName?: string
+    /** 表格整体宽度，原样作为容器 width 样式（支持 '100%'、'600px'、'calc(100% - 120px)' 等） */
+    width?: string
   }>(),
   {
     data: undefined,
@@ -125,6 +127,7 @@ const props = withDefaults(
     templateUrl: undefined,
     exportable: undefined,
     exportFileName: undefined,
+    width: undefined,
   },
 )
 
@@ -185,6 +188,11 @@ defineSlots<{
   /** 其余插槽原样透传 ElTable */
   [name: string]: ((props: any) => any) | undefined
 }>()
+
+// ---------- 整体宽度 ----------
+
+/** width 原样作为容器宽度样式；未传则不覆盖默认宽度 */
+const rootStyle = computed(() => (props.width ? { width: props.width } : undefined))
 
 // ---------- 查询参数 ----------
 
@@ -521,6 +529,7 @@ defineExpose(
   <div
     class="elx-table"
     :class="{ 'has-toolbar': showToolbar, 'is-column-animating': columnAnimating }"
+    :style="rootStyle"
   >
     <TableToolbar
       v-if="showToolbar"

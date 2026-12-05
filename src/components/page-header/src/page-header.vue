@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import { ElTabs, ElTabPane, ElButton, ElIcon, ElBreadcrumb, ElBreadcrumbItem } from 'element-plus'
+import { ElTabs, ElTabPane, ElButton, ElIcon, ElBreadcrumb, ElBreadcrumbItem, ElTag } from 'element-plus'
 import { useBreadcrumbs } from '../../../core/router/breadcrumbs'
 import { buildTabItems } from '../../../core/router/menu'
-import type { PageHeaderTab } from './types'
+import type { PageHeaderTab, PageHeaderTag } from './types'
 
 defineOptions({
   name: 'ElxPageHeader',
@@ -19,6 +19,8 @@ const props = withDefaults(
     subtitle?: string
     /** 手动传入的选项卡列表（auto 模式下忽略） */
     tabs?: PageHeaderTab[]
+    /** 标题旁展示的标签列表 */
+    tags?: PageHeaderTag[]
     /** 当前激活的选项卡 name（auto 模式下忽略） */
     modelValue?: string
     /** 是否显示返回按钮（auto 模式下若未传则 router.back()） */
@@ -33,6 +35,7 @@ const props = withDefaults(
   {
     title: '',
     subtitle: '',
+    tags: () => [],
     tabs: () => [],
     modelValue: '',
     showBack: false,
@@ -137,6 +140,19 @@ function onBack() {
         <div class="elx-page-header__title-wrap">
           <span class="elx-page-header__title">{{ resolvedTitle }}</span>
           <span v-if="subtitle" class="elx-page-header__subtitle">{{ subtitle }}</span>
+          <template v-if="tags.length || $slots.tags">
+            <slot name="tags">
+              <ElTag
+                v-for="(tag, i) in tags"
+                :key="i"
+                :type="tag.type || undefined"
+                :effect="tag.effect || 'light'"
+                size="small"
+              >
+                {{ tag.text }}
+              </ElTag>
+            </slot>
+          </template>
         </div>
       </div>
       <div class="elx-page-header__extra">

@@ -6,4 +6,4 @@ export const ElxPageHeader = withInstall(PageHeader)
 export default ElxPageHeader
 
 export type ElxPageHeaderInstance = InstanceType<typeof PageHeader>
-export type { PageHeaderTab } from './src/types'
+export type { PageHeaderTab, PageHeaderTag } from './src/types'

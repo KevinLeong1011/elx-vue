@@ -6,3 +6,12 @@ export interface PageHeaderTab {
   /** 是否禁用 */
   disabled?: boolean
 }
+
+export interface PageHeaderTag {
+  /** 标签文本 */
+  text: string
+  /** 标签类型，同 ElTag type */
+  type?: '' | 'success' | 'info' | 'warning' | 'danger'
+  /** 标签主题，同 ElTag effect */
+  effect?: 'light' | 'dark' | 'plain'
+}

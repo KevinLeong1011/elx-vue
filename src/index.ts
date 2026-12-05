@@ -12,7 +12,7 @@ export * from './utils'
 export { withInstall } from './utils/with-install'
 export type { SFCWithInstall } from './utils/with-install'
 
-export const version = __VERSION__
+export const version = 'v1.0.0'
 
 /**
  * 全量注册所有扩展组件
