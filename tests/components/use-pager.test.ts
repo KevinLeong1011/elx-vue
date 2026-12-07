@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { usePager } from '../../src/components/pagination/src/use-pager'
-import type { PagerLoadResult } from '../../src/components/pagination/src/use-pager'
+import type { PageResult } from '../../src/components/pagination/src/use-pager'
 
 /** 排空微任务与 nextTick 队列 */
 function settle(): Promise<void> {
@@ -9,9 +9,9 @@ function settle(): Promise<void> {
 
 /** 手动控制的 loader 结果 Promise，用于编排请求完成顺序 */
 function createDeferred() {
-  let resolve!: (result: PagerLoadResult<string>) => void
+  let resolve!: (result: PageResult<string>) => void
   let reject!: (error: unknown) => void
-  const promise = new Promise<PagerLoadResult<string>>((res, rej) => {
+  const promise = new Promise<PageResult<string>>((res, rej) => {
     resolve = res
     reject = rej
   })

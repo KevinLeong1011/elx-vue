@@ -1,15 +1,35 @@
+.elx-radio-list__wrapper {
+  // 外层滚动容器：宽度/最大高度由内联样式控制，超出 maxHeight 时内部滚动
+  width: 100%;
+  overflow: auto;
+  // 外边框与圆角固定在外层，内容滚动时边框不随之滚走
+  border: var(--el-border, 1px solid var(--el-border-color));
+  border-radius: var(--el-border-radius-base, 4px);
+  height: fit-content;
+
+  // 无边框形态：外层边框透明，末行按钮补底边保持分隔
+  &.is-borderless {
+    border-color: transparent;
+
+    .elx-radio-list__item:last-child {
+      .el-radio-button__inner {
+        border-bottom: 1px solid var(--el-border-color);
+      }
+    }
+  }
+}
+
 .elx-radio-list {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   width: 100%;
-  border: var(--el-border, 1px solid var(--el-border-color));
-  border-radius: var(--el-border-radius-base, 4px);
 
   &__item {
     display: flex;
     align-items: center;
     transition: background-color 0.2s;
+    width: 100%;
 
     &:hover {
       background: var(--el-fill-color-light);
@@ -41,19 +61,28 @@
     flex: 1;
     min-width: 0;
 
-    // 竖向连体按钮组：恢复左边框，去掉横向拼接阴影
-    .el-radio-button__inner {
+    // 竖向连体按钮组：去掉横向拼接阴影；左侧固定 3px 指示轨道，
+    // 默认灰色、选中变主题色，宽度不变避免文字位移；
+    // 叠加 .el-radio-button 提升特异性，避免被文件末尾的 border-left: 0 覆盖
+    &.el-radio-button .el-radio-button__inner {
       display: block;
       width: 100%;
       text-align: left;
-      border-left: var(--el-border, 1px solid var(--el-border-color));
+      border-left: 4px solid var(--el-border-color);
       min-height: 41px;
       display: flex;
       align-items: center;
+      padding: 0;
     }
 
-    .el-radio-button__original-radio:checked + .el-radio-button__inner {
+    // 选中态：取消 EP 的主题色实底反白，改为左边框高亮；
+    // 叠加 .el-radio-button 提升特异性，稳压 EP is-active 填充规则
+    &.el-radio-button .el-radio-button__original-radio:not(:disabled):checked + .el-radio-button__inner {
       box-shadow: none;
+      background-color: var(--el-fill-color-blank);
+      color: var(--el-text-color-regular);
+      border-color: var(--el-border-color);
+      border-left-color: var(--el-color-primary);
     }
 
     // 选中项抬升层级，保证蓝色边框完整盖住相邻灰边
@@ -103,17 +132,6 @@
   .elx-radio-list__radio {
     .el-radio-button__inner:not(:first-child) {
       border-top: 1px solid var(--el-border-color);
-    }
-  }
-
-  // 无边框形态：边框透明，取消折叠边框的位移
-  &.is-borderless {
-    border-color: transparent;
-
-    .elx-radio-list__item:last-child {
-      .el-radio-button__inner {
-        border-bottom: 1px solid var(--el-border-color);
-      }
     }
   }
 }

@@ -1,12 +1,27 @@
+.elx-checkbox-list__wrapper {
+  // 外层滚动容器：宽度/最大高度由内联样式控制，超出 maxHeight 时内部滚动
+  width: 100%;
+  overflow: auto;
+  // 外边框与圆角固定在外层，内容滚动时边框不随之滚走；overflow 同时裁剪行 hover 背景
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--el-border-radius-base, 4px);
+
+  // 无边框形态：去掉外框与行分隔线
+  &.is-borderless {
+    border: none;
+    border-radius: 0;
+
+    .elx-checkbox-list__item + .elx-checkbox-list__item {
+      border-top: none;
+    }
+  }
+}
+
 .elx-checkbox-list {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   width: 100%;
-  border: 1px solid var(--el-border-color);
-  border-radius: var(--el-border-radius-base, 4px);
-  // 裁剪行 hover 背景，保证首末行圆角处不溢出
-  overflow: hidden;
 
   // FLIP 位移过渡（TransitionGroup move）：复合选择器提升特异性，
   // 稳压 __item 的 background 过渡，否则 Vue 探测不到 transform 过渡导致 FLIP 不激活
@@ -83,16 +98,6 @@
 
     .elx-checkbox-list__item.is-dragging:hover {
       background: var(--el-fill-color);
-    }
-  }
-
-  // 无边框形态：去掉外框与行分隔线
-  &.is-borderless {
-    border: none;
-    border-radius: 0;
-
-    .elx-checkbox-list__item + .elx-checkbox-list__item {
-      border-top: none;
     }
   }
 }

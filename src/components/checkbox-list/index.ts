@@ -6,4 +6,4 @@ export const ElxCheckboxList = withInstall(CheckboxList)
 export default ElxCheckboxList
 
 export type ElxCheckboxListInstance = InstanceType<typeof CheckboxList>
-export type { CheckboxListOption, CheckboxListSortInfo, CheckboxListValue } from './src/types'
+export type { CheckboxListItem as CheckboxListOption, CheckboxListSortInfo, CheckboxListValue } from './src/types'

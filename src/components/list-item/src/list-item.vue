@@ -60,12 +60,12 @@ const ActionNode = (props: { node: VNode }) => props.node
 <template>
   <div class="elx-list-item" :class="[`is-${layout}`, { 'is-divider': divider }]" v-bind="$attrs">
     <div class="elx-list-item__main">
-      <slot />
-      <ul v-if="$slots.actions" class="elx-list-item__actions">
-        <li v-for="(node, index) in actionNodes()" :key="index">
+      <div><slot /></div>
+      <div v-if="$slots.actions" class="elx-list-item__actions">
+        <template v-for="(node, index) in actionNodes()" :key="index">
           <ActionNode :node="node" />
-        </li>
-      </ul>
+        </template>
+      </div>
     </div>
     <div v-if="$slots.extra" class="elx-list-item__extra">
       <slot name="extra" />

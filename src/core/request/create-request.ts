@@ -67,7 +67,7 @@ export function createRequest(options: CreateRequestOptions = {}): HttpRequest {
     resultKeys = {},
     getToken,
     tokenHeader = 'Authorization',
-    tokenPrefix = 'Bearer ',
+    tokenPrefix = '',
     onUnauthorized,
   } = options
 

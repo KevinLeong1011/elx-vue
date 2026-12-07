@@ -3,7 +3,7 @@ import { ElButton, ElDialog, ElEmpty, ElInput, ElPopover, ElUpload } from 'eleme
 import type { UploadUserFile } from 'element-plus'
 import { computed, ref } from 'vue'
 import { ElxCheckboxList } from '../../checkbox-list'
-import type { CheckboxListOption, CheckboxListValue } from '../../checkbox-list/src/types'
+import type { CheckboxListItem, CheckboxListValue } from '../../checkbox-list/src/types'
 import Icon from '../../icon/src/icon.vue'
 import { useLocale } from '../../../locale'
 import type { PartialLocaleMessages } from '../../../locale'
@@ -32,7 +32,7 @@ const props = withDefaults(
     /** 列配置项（受控） */
     columns: TableColumnSetting[]
     /** 搜索框：true 全字段，数组指定字段 */
-    searchable?: boolean | string[]
+    showSearch?: boolean | string[]
     /** 搜索框占位符 */
     searchPlaceholder?: string
     /** 是否启用列配置 */
@@ -55,7 +55,7 @@ const props = withDefaults(
     locale?: PartialLocaleMessages
   }>(),
   {
-    searchable: false,
+    showSearch: true,
     columnConfig: false,
     savedQueries: undefined,
     data: undefined,
@@ -82,8 +82,10 @@ const emit = defineEmits<{
 const slots = defineSlots<{
   /** 工具栏左侧区域：快捷查询组件（下拉 / 日期区间等）直接摆在这里，经 setQuery 写回 */
   toolbar?(props: { query: TableQueryState; setQuery: (query: TableQueryState) => void }): any
+  /** 工具栏右侧快捷查询插槽（位于搜索框之前） */
+  'quick-query'?(): any
   /** 高级查询弹窗内容：表单完全自定义，经 setQuery 写回查询参数，close 关闭弹窗 */
-  'advanced-search'?(props: {
+  'advanced-query'?(props: {
     query: TableQueryState
     fields: TableQueryField[]
     setQuery: (query: TableQueryState) => void
@@ -120,7 +122,7 @@ function closeAdvanced() {
 
 // ---------- 列配置 ----------
 
-const columnOptions = computed<CheckboxListOption[]>(() =>
+const columnOptions = computed<CheckboxListItem[]>(() =>
   props.columns.map((column) => ({ value: column.key, label: column.label })),
 )
 
@@ -136,7 +138,7 @@ function onVisibleChange(keys: CheckboxListValue[]) {
 }
 
 /** 拖拽排序结果：按新顺序重排配置项 */
-function onColumnReorder(options: CheckboxListOption[]) {
+function onColumnReorder(options: CheckboxListItem[]) {
   const byKey = new Map(props.columns.map((column) => [column.key, column]))
   emit(
     'update:columns',
@@ -266,8 +268,13 @@ function onExport() {
       <slot name="toolbar" :query="query" :set-query="setQuery" />
     </div>
     <div class="elx-table-toolbar__actions">
+
+      <el-form v-if="slots['quick-query']" class="elx-table-toolbar__quick-query">
+        <slot name="quick-query" />
+      </el-form>
+      
       <ElInput
-        v-if="searchable"
+        v-if="showSearch"
         class="elx-table-toolbar__search"
         :model-value="typeof query.keyword === 'string' ? query.keyword : ''"
         :placeholder="searchPlaceholder || tableText.search"
@@ -290,20 +297,20 @@ function onExport() {
         </template>
       </ElInput>
 
-      <ElButton v-if="slots['advanced-search']" plain @click="advancedVisible = true">
+      <ElButton v-if="slots['advanced-query']" plain @click="advancedVisible = true">
         {{ tableText.advancedQuery }}
       </ElButton>
 
       <ElDialog
         v-model="advancedVisible"
         :title="tableText.advancedQuery"
-        width="480"
         append-to-body
+        width="fit-content"
         class="elx-table-advanced-dialog"
       >
         <div class="elx-table-advanced">
           <slot
-            name="advanced-search"
+            name="advanced-query"
             :query="query"
             :fields="fields"
             :set-query="setQuery"
@@ -312,6 +319,7 @@ function onExport() {
         </div>
       </ElDialog>
 
+      <!-- 导出 -->
       <ElButton
         v-if="exportable"
         plain
@@ -334,6 +342,7 @@ function onExport() {
         {{ tableText.export }}
       </ElButton>
 
+      <!-- 上传 -->
       <ElButton
         v-if="uploadable"
         plain
@@ -355,6 +364,7 @@ function onExport() {
         {{ tableText.upload }}
       </ElButton>
 
+      <!-- 上传对话框 -->
       <ElDialog
         v-model="uploadVisible"
         :title="tableText.importTitle"
@@ -418,7 +428,8 @@ function onExport() {
           </ElButton>
         </template>
       </ElDialog>
-
+      
+      <!-- 列配置 --> 
       <ElPopover
         v-if="columnConfig"
         placement="bottom-end"
@@ -446,24 +457,24 @@ function onExport() {
         </template>
         <div class="elx-table-columns">
           <ElxCheckboxList
-            :options="columnOptions"
+            :data="columnOptions"
             :model-value="visibleKeys"
             :border="false"
             draggable
             @update:model-value="onVisibleChange"
-            @update:options="onColumnReorder"
+            @update:data="onColumnReorder"
           >
-            <template #option="{ option }">
-              <span class="elx-table-columns__label">{{ option.label }}</span>
+            <template #renderItem="{ item }">
+              <span class="elx-table-columns__label">{{ item.label }}</span>
               <ElButton
                 link
                 size="small"
-                :type="columns.find((c) => c.key === option.value)?.fixed ? 'primary' : 'info'"
+                :type="columns.find((c) => c.key === item.value)?.fixed ? 'primary' : 'info'"
                 class="elx-table-columns__fixed"
                 :title="tableText.fixedSwitchTip"
-                @click.prevent.stop="cycleFixed(columns.find((c) => c.key === option.value)!)"
+                @click.prevent.stop="cycleFixed(columns.find((c) => c.key === item.value)!)"
               >
-                {{ fixedText[String(columns.find((c) => c.key === option.value)?.fixed ?? false)] }}
+                {{ fixedText[String(columns.find((c) => c.key === item.value)?.fixed ?? false)] }}
               </ElButton>
             </template>
           </ElxCheckboxList>
@@ -476,6 +487,7 @@ function onExport() {
         </div>
       </ElPopover>
 
+      <!-- 保存查询 -->
       <ElPopover
         v-if="savedQueries !== undefined"
         v-model:visible="savedVisible"

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ElButton, ElForm } from 'element-plus'
 import { ElxGrid } from '../../grid'
-import { formValidatorKey } from './use-form'
+import { formValidatorKey, useForm } from './use-form'
 import type { Form, FormMode } from './use-form'
 
 defineOptions({
@@ -12,11 +12,11 @@ defineOptions({
 
 const props = withDefaults(
   defineProps<{
-    /** useForm 返回的响应式表单对象 */
-    form: Form
+    /** useForm 返回的响应式表单对象；缺省时作为普通表单容器（无 CRUD 动作）使用 */
+    form?: Form
     /** 是否禁用（查看模式下自动禁用） */
     disabled?: boolean
-    /** 是否显示底部操作区 */
+    /** 是否显示底部操作区；未显式传入时，有 form 则显示、纯表单容器则隐藏 */
     showFooter?: boolean
     /** 提交按钮文字 */
     submitText?: string
@@ -35,12 +35,17 @@ const props = withDefaults(
   }>(),
   {
     disabled: false,
-    showFooter: true,
     submitText: '保存',
     cancelText: '取消',
     gap: 16,
   },
 )
+
+// form 可选：未传入时创建内部兜底对象，让组件退化为普通表单容器
+const fallbackForm = useForm()
+const resolvedForm = computed(() => props.form ?? fallbackForm)
+// showFooter 未显式传入时：有 form 才渲染默认 CRUD 操作区，纯表单容器不显示无用按钮
+const showFooterVisible = computed(() => props.showFooter ?? !!props.form)
 
 defineSlots<{
   /** 表单字段区，完全由业务自定义 */
@@ -62,14 +67,14 @@ const gridGap = computed(() => {
 
 // 校验能力注入 form 对象，form.submit() / form.validate() 依赖于此
 onMounted(() => {
-  ;(props.form as any)[formValidatorKey] = {
+  ;(resolvedForm.value as any)[formValidatorKey] = {
     validate: () => formRef.value!.validate(),
     clearValidate: () => formRef.value?.clearValidate(),
   }
 })
 
 onBeforeUnmount(() => {
-  ;(props.form as any)[formValidatorKey] = null
+  ;(resolvedForm.value as any)[formValidatorKey] = null
 })
 
 defineExpose({
@@ -79,13 +84,13 @@ defineExpose({
 </script>
 
 <template>
-  <div class="elx-form" :class="{ 'is-view': form.mode === 'view' }">
+  <div class="elx-form" :class="{ 'is-view': resolvedForm.mode === 'view' }">
     <ElForm
       ref="formRef"
-      :rules="form.rules"
+      :rules="resolvedForm.rules"
       v-bind="{ labelWidth: 'auto', ...$attrs }"
-      :model="form.data"
-      :disabled="disabled || form.mode === 'view'"
+      :model="resolvedForm.data"
+      :disabled="disabled || resolvedForm.mode === 'view'"
     >
       <!-- 启用网格布局时用 ElxGrid 包裹默认插槽，字段项通过 ElxFormItem 声明 colSpan -->
       <ElxGrid
@@ -97,21 +102,25 @@ defineExpose({
         :md="md"
         :lg="lg"
       >
-        <slot :data="form.data" :mode="form.mode" />
+        <slot :data="resolvedForm.data" :mode="resolvedForm.mode" />
       </ElxGrid>
-      <slot v-else :data="form.data" :mode="form.mode" />
+      <slot v-else :data="resolvedForm.data" :mode="resolvedForm.mode" />
     </ElForm>
-    <div v-if="showFooter" class="elx-form__footer">
-      <slot name="footer" :form="form">
-        <template v-if="form.mode !== 'view'">
-          <ElButton :disabled="form.submitting" @click="form.close()">
+    <div v-if="showFooterVisible" class="elx-form__footer">
+      <slot name="footer" :form="resolvedForm">
+        <template v-if="resolvedForm.mode !== 'view'">
+          <ElButton :disabled="resolvedForm.submitting" @click="resolvedForm.close()">
             {{ cancelText }}
           </ElButton>
-          <ElButton type="primary" :loading="form.submitting" @click="form.submit()">
+          <ElButton
+            type="primary"
+            :loading="resolvedForm.submitting"
+            @click="resolvedForm.submit()"
+          >
             {{ submitText }}
           </ElButton>
         </template>
-        <ElButton v-else @click="form.close()">关闭</ElButton>
+        <ElButton v-else @click="resolvedForm.close()">关闭</ElButton>
       </slot>
     </div>
   </div>

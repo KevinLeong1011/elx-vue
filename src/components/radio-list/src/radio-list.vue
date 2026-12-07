@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { ElRadioButton, ElRadioGroup } from 'element-plus'
-import type { RadioListOption, RadioListSortInfo, RadioListValue } from './types'
+import type { RadioListItem, RadioListSortInfo, RadioListValue } from './types'
 
 defineOptions({
   name: 'ElxRadioList',
@@ -10,47 +10,69 @@ defineOptions({
 
 const props = withDefaults(
   defineProps<{
-    /** 选项数组，顺序即渲染顺序；支持 v-model:options 接收排序结果 */
-    options: RadioListOption[]
+    /** 数据数组，顺序即渲染顺序；支持 v-model:data 接收排序结果 */
+    data: RadioListItem[]
     /** 当前选中值 */
     modelValue?: RadioListValue
-    /** 当前选中的选项对象，支持 v-model:selectedOption（null 表示未选）；绑定后优先于 modelValue 驱动选中态 */
-    selectedOption?: RadioListOption | null
+    /** 当前选中的选项对象，支持 v-model:selectedItem（null 表示未选）；绑定后优先于 modelValue 驱动选中态 */
+    selectedItem?: RadioListItem | null
+    /** 用作唯一值的字段名，默认 'value' */
+    valueKey?: string
     /** 是否允许拖拽排序 */
     draggable?: boolean
     /** 是否显示外边框 */
     border?: boolean
     /** 是否禁用整组（禁用后不可选择、不可拖拽） */
     disabled?: boolean
+    /** 外层滚动容器最大高度，超出后内部滚动；数字按 px 处理 */
+    maxHeight?: string | number
+    /** 外层滚动容器宽度；数字按 px 处理，缺省撑满父级 */
+    width?: string | number
   }>(),
   {
     modelValue: undefined,
-    selectedOption: undefined,
-    draggable: true,
+    selectedItem: undefined,
+    valueKey: 'value',
+    draggable: false,
     border: true,
     disabled: false,
+    maxHeight: undefined,
+    width: undefined,
   },
 )
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: RadioListValue): void
-  (e: 'update:selectedOption', option: RadioListOption | null): void
+  (e: 'update:selectedItem', item: RadioListItem | null): void
   (e: 'change', value: RadioListValue): void
-  (e: 'update:options', options: RadioListOption[]): void
+  (e: 'update:data', data: RadioListItem[]): void
   (e: 'sort-change', info: RadioListSortInfo): void
 }>()
 
 defineSlots<{
-  /** 自定义选项内容，缺省渲染 option.label ?? option.value */
-  option?(props: { option: RadioListOption; index: number }): any
+  /** 自定义选项内容，缺省渲染 item.label ?? item[valueKey] */
+  renderItem?(props: { item: RadioListItem; index: number }): any
 }>()
 
+/** 数字按 px 处理，字符串原样使用 */
+function toCssSize(value?: string | number) {
+  if (value === undefined) return undefined
+  return typeof value === 'number' ? `${value}px` : value
+}
+
+/** 外层滚动容器的宽度与最大高度 */
+const wrapperStyle = computed(() => ({
+  width: toCssSize(props.width),
+  maxHeight: toCssSize(props.maxHeight),
+}))
+
 /** 内部顺序副本：拖拽过程中实时重排，结束后向外提交 */
-const innerOptions = ref<RadioListOption[]>([])
+const innerItems = ref<RadioListItem[]>([])
 watch(
-  () => props.options,
-  (options) => {
-    innerOptions.value = [...options]
+  () => props.data,
+  (data) => {
+    if (!data) return
+    innerItems.value = [...data]
   },
   { immediate: true },
 )
@@ -67,7 +89,7 @@ function onDragStart(event: DragEvent, index: number) {
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
     // Firefox 需要 setData 才能启动拖拽
-    event.dataTransfer.setData('text/plain', String(innerOptions.value[index].value))
+    event.dataTransfer.setData('text/plain', String(innerItems.value[index][props.valueKey]))
   }
 }
 
@@ -84,10 +106,10 @@ function onItemDragOver(event: DragEvent, index: number) {
   // 向下拖需越过目标中线以下，向上拖需越过中线以上，避免来回抖动
   if ((from < index && !isBelowMid) || (from > index && isBelowMid)) return
 
-  const next = [...innerOptions.value]
+  const next = [...innerItems.value]
   const [moved] = next.splice(from, 1)
   next.splice(index, 0, moved)
-  innerOptions.value = next
+  innerItems.value = next
   dragIndex.value = index
 }
 
@@ -101,20 +123,23 @@ function onDragEnd() {
 
 function commitSort(oldIndex: number, newIndex: number) {
   if (oldIndex === newIndex) return
-  const options = [...innerOptions.value]
-  emit('update:options', options)
-  emit('sort-change', { oldIndex, newIndex, options })
+  const data = [...innerItems.value]
+  emit('update:data', data)
+  emit('sort-change', { oldIndex, newIndex, data })
 }
 
-/** 按 value 找回选项对象；选项被外部移除时退化为仅含 value 的对象，避免选中态丢失 */
-function findOption(value: RadioListValue): RadioListOption {
-  return props.options.find((o) => o.value === value) ?? { value }
+/** 按 valueKey 找回选项对象；选项被外部移除时退化为仅含 valueKey 的对象，避免选中态丢失 */
+function findItem(val: RadioListValue): RadioListItem {
+  return (
+    props.data.find((item) => item[props.valueKey] === val) ??
+    ({ [props.valueKey]: val } as RadioListItem)
+  )
 }
 
-/** 内部以 value 驱动 ElRadioGroup：绑定 selectedOption 时以其为准，否则用 modelValue */
+/** 内部以 valueKey 驱动 ElRadioGroup：绑定 selectedItem 时以其为准，否则用 modelValue */
 const innerValue = computed<RadioListValue | undefined>(() => {
-  if (props.selectedOption !== undefined) {
-    return props.selectedOption?.value
+  if (props.selectedItem !== undefined) {
+    return props.selectedItem?.[props.valueKey]
   }
   return props.modelValue
 })
@@ -122,8 +147,8 @@ const innerValue = computed<RadioListValue | undefined>(() => {
 function onUpdateModelValue(value: RadioListValue | undefined) {
   if (value === undefined) return
   emit('update:modelValue', value)
-  if (props.selectedOption !== undefined) {
-    emit('update:selectedOption', findOption(value))
+  if (props.selectedItem !== undefined) {
+    emit('update:selectedItem', findItem(value))
   }
 }
 
@@ -134,40 +159,43 @@ function onChange(value: RadioListValue | undefined) {
 </script>
 
 <template>
-  <ElRadioGroup
-    class="elx-radio-list"
-    :class="{
-      'is-drag-active': dragIndex !== null,
-      'is-draggable': draggable && !disabled,
-      'is-borderless': !border,
-    }"
-    :model-value="innerValue"
-    :disabled="disabled"
-    v-bind="$attrs"
-    @update:model-value="onUpdateModelValue"
-    @change="onChange"
-    @dragover.prevent
-    @drop.prevent
-  >
-    <div
-      v-for="(option, index) in innerOptions"
-      :key="String(option.value)"
-      class="elx-radio-list__item"
-      :class="{ 'is-dragging': dragIndex === index }"
-      :draggable="draggable && !disabled"
-      @dragstart="onDragStart($event, index)"
-      @dragend="onDragEnd"
-      @dragover="onItemDragOver($event, index)"
+  <div class="elx-radio-list__wrapper" :class="{ 'is-borderless': !border }" :style="wrapperStyle">
+    <ElRadioGroup
+      class="elx-radio-list"
+      :class="{
+        'is-drag-active': dragIndex !== null,
+        'is-draggable': draggable && !disabled,
+      }"
+      :model-value="innerValue"
+      :disabled="disabled"
+      v-bind="$attrs"
+      @update:model-value="onUpdateModelValue"
+      @change="onChange"
+      @dragover.prevent
+      @drop.prevent
     >
-      <ElRadioButton
-        class="elx-radio-list__radio"
-        :value="option.value"
-        :disabled="option.disabled"
+      <div
+        v-for="(item, index) in innerItems"
+        :key="String(item[valueKey])"
+        class="elx-radio-list__item"
+        :class="{ 'is-dragging': dragIndex === index }"
+        :draggable="draggable && !disabled"
+        @dragstart="onDragStart($event, index)"
+        @dragend="onDragEnd"
+        @dragover="onItemDragOver($event, index)"
       >
-        <slot name="option" :option="option" :index="index">
-          {{ option.label ?? option.value }}
-        </slot>
-      </ElRadioButton>
-    </div>
-  </ElRadioGroup>
+        <ElRadioButton
+          class="elx-radio-list__radio"
+          :value="item[valueKey]"
+          :disabled="item.disabled"
+        >
+          <slot name="renderItem" :item="item" :index="index">
+            <elx-list-item>
+              {{ item.label ?? item[valueKey] }}
+            </elx-list-item>
+          </slot>
+        </ElRadioButton>
+      </div>
+    </ElRadioGroup>
+  </div>
 </template>

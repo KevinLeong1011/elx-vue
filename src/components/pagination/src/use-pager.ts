@@ -2,7 +2,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 
 /** loader 返回的数据结果，返回的字段会自动写入 pager */
-export interface PagerLoadResult<T = any> {
+export interface PageResult<T = any> {
   /** 总条数 */
   total?: number
   /** 总页数（与 total 二选一） */
@@ -19,14 +19,17 @@ export interface PagerConfig {
   sizeKey: string
   /** 偏移量字段名，配置后额外注入 offset（从 0 开始） */
   offsetKey?: string
+  /** 默认每页条数，usePager 未显式传 pageSize 时使用，默认 10 */
+  defaultPageSize?: number
 }
 
 const globalPagerConfig: PagerConfig = {
   pageKey: 'page',
   sizeKey: 'pageSize',
+  defaultPageSize: 10,
 }
 
-/** 全局配置分页参数字段名，对所有 usePager 实例生效 */
+/** 全局配置分页参数字段名与默认每页条数，对所有 usePager 实例生效 */
 export function setPagerConfig(config: Partial<PagerConfig>): void {
   Object.assign(globalPagerConfig, config)
 }
@@ -40,11 +43,11 @@ export interface PageOptions<T = any, P extends object = Record<string, any>> {
   /** 初始业务查询参数，克隆为 pager.params；后续用 search / reset 或直接修改 pager.params */
   params?: P
   /** 数据加载器，params 为业务参数 + 分页参数，返回结果写入 pager */
-  loader?: (params: P & Record<string, any>) => PagerLoadResult<T> | Promise<PagerLoadResult<T>>
+  loader?: (params: P & Record<string, any>) => PageResult<T> | Promise<PageResult<T>>
   /** 页码或每页条数变化时触发，常用于重新拉取列表数据 */
   onChange?: (pager: Pager<T, P>) => void
   /** loader 成功后触发，可返回转换后的结果（返回值写入 pager）；无返回值时写入原始结果 */
-  onSuccess?: (result: PagerLoadResult<T>, pager: Pager<T, P>) => PagerLoadResult<T> | void
+  onSuccess?: (result: PageResult<T>, pager: Pager<T, P>) => PageResult<T> | void
   /** loader 失败时触发；未配置时错误继续抛出 */
   onError?: (error: unknown, pager: Pager<T, P>) => void
   /** 分页参数字段配置，覆盖全局 setPagerConfig */
@@ -101,7 +104,13 @@ export interface Pager<T = any, P extends object = Record<string, any>> {
  */
 export function usePager<T = any, P extends object = Record<string, any>>(options: PageOptions<T, P> = {}): Pager<T, P> {
   const currentPage = ref(options.currentPage ?? 1)
-  const pageSize = ref(options.pageSize ?? 10)
+  // 每页条数：显式传值 > 实例 config > 全局 config > 内置 10
+  const pageSize = ref(
+    options.pageSize ??
+      options.config?.defaultPageSize ??
+      globalPagerConfig.defaultPageSize ??
+      10,
+  )
   const total = ref<number | undefined>(undefined)
   const pageCountOption = ref<number | undefined>(undefined)
 

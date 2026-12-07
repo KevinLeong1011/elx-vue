@@ -5,9 +5,8 @@ import type { ConfigNamespaces, PartialGlobalConfig } from '../../src/config'
 
 const tableKeys = [
   'toolbar',
-  'searchable',
+  'showSearch',
   'columnConfig',
-  'remote',
   'uploadable',
   'templateUrl',
   'exportable',
@@ -18,9 +17,8 @@ const tableKeys = [
 /** 接入全局配置前 ElxTable 的内置默认值，必须逐项一致，否则即为回归 */
 const originalDefaults = {
   toolbar: undefined,
-  searchable: false,
+  showSearch: false,
   columnConfig: false,
-  remote: false,
   uploadable: false,
   templateUrl: undefined,
   exportable: false,
@@ -43,7 +41,7 @@ describe('mergeConfig', () => {
   it('命名空间内逐键覆盖，未提供的键保持默认', () => {
     const config = mergeConfig({ table: { exportFileName: 'report' } })
     expect(config.table.exportFileName).toBe('report')
-    expect(config.table.searchable).toBe(false)
+    expect(config.table.showSearch).toBe(false)
   })
 
   it('显式 undefined 的键不会抹掉上层配置', () => {
@@ -59,16 +57,16 @@ describe('mergeConfig', () => {
   })
 
   it('多来源按顺序叠加，后者胜出', () => {
-    const config = mergeConfig({ table: { remote: true } }, { table: { remote: false } })
-    expect(config.table.remote).toBe(false)
+    const config = mergeConfig({ table: { uploadable: true } }, { table: { uploadable: false } })
+    expect(config.table.uploadable).toBe(false)
   })
 
   it('合并结果不影响内置默认值', () => {
     const config = mergeConfig({ table: { exportFileName: 'report' } })
-    config.table.searchable = true
+    config.table.showSearch = true
     expect(defaultConfig.table.exportFileName).toBe('export')
-    expect(defaultConfig.table.searchable).toBe(false)
-    expect(mergeConfig().table.searchable).toBe(false)
+    expect(defaultConfig.table.showSearch).toBe(false)
+    expect(mergeConfig().table.showSearch).toBe(false)
   })
 
   it('未知命名空间原样透传（后续新增组件无需改动合并逻辑）', () => {
@@ -111,15 +109,15 @@ describe('resolveProps', () => {
     expect(resolved.exportFileName).toBe('')
   })
 
-  it('searchable 传数组时原样保留', () => {
-    const resolved = resolveProps('table', { searchable: ['name'] }, mergeConfig(), tableKeys)
-    expect(resolved.searchable).toEqual(['name'])
+  it('showSearch 传数组时原样保留', () => {
+    const resolved = resolveProps('table', { showSearch: ['name'] }, mergeConfig(), tableKeys)
+    expect(resolved.showSearch).toEqual(['name'])
   })
 
   it('不在 keys 列表中的 prop 不参与解析', () => {
-    const config = mergeConfig({ table: { remote: true } })
-    const resolved = resolveProps('table', { remote: undefined }, config, ['searchable'])
-    expect('remote' in resolved).toBe(false)
+    const config = mergeConfig({ table: { toolbar: true } })
+    const resolved = resolveProps('table', { toolbar: undefined }, config, ['showSearch'])
+    expect('toolbar' in resolved).toBe(false)
   })
 
   it('toolbar 无内置默认值，未配置时保持 undefined 以沿用自动推导', () => {

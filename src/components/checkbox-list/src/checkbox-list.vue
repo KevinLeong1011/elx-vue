@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { ElCheckbox, ElCheckboxGroup } from 'element-plus'
-import type { CheckboxListOption, CheckboxListSortInfo, CheckboxListValue } from './types'
+import type { CheckboxListItem, CheckboxListSortInfo, CheckboxListValue } from './types'
 
 defineOptions({
   name: 'ElxCheckboxList',
@@ -10,47 +10,68 @@ defineOptions({
 
 const props = withDefaults(
   defineProps<{
-    /** 选项数组，顺序即渲染顺序；支持 v-model:options 接收排序结果 */
-    options: CheckboxListOption[]
+    /** 数据数组，顺序即渲染顺序；支持 v-model:data 接收排序结果 */
+    data: CheckboxListItem[]
     /** 当前选中值数组 */
     modelValue?: CheckboxListValue[]
-    /** 当前选中的选项对象数组，支持 v-model:selectedOptions；绑定后优先于 modelValue 驱动选中态 */
-    selectedOptions?: CheckboxListOption[]
+    /** 当前选中的选项对象数组，支持 v-model:selectedItems；绑定后优先于 modelValue 驱动选中态 */
+    selectedItems?: CheckboxListItem[]
+    /** 用作唯一值的字段名，默认 'value' */
+    valueKey?: string
     /** 是否允许拖拽排序 */
     draggable?: boolean
     /** 是否显示外边框 */
     border?: boolean
     /** 是否禁用整组（禁用后不可选择、不可拖拽） */
     disabled?: boolean
+    /** 外层滚动容器最大高度，超出后内部滚动；数字按 px 处理 */
+    maxHeight?: string | number
+    /** 外层滚动容器宽度；数字按 px 处理，缺省撑满父级 */
+    width?: string | number
   }>(),
   {
     modelValue: undefined,
-    selectedOptions: undefined,
+    selectedItems: undefined,
+    valueKey: 'value',
     draggable: true,
     border: true,
     disabled: false,
+    maxHeight: undefined,
+    width: undefined,
   },
 )
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: CheckboxListValue[]): void
-  (e: 'update:selectedOptions', options: CheckboxListOption[]): void
+  (e: 'update:selectedItems', items: CheckboxListItem[]): void
   (e: 'change', value: CheckboxListValue[]): void
-  (e: 'update:options', options: CheckboxListOption[]): void
+  (e: 'update:data', data: CheckboxListItem[]): void
   (e: 'sort-change', info: CheckboxListSortInfo): void
 }>()
 
 defineSlots<{
-  /** 自定义选项内容，缺省渲染 option.label ?? option.value */
-  option?(props: { option: CheckboxListOption; index: number }): any
+  /** 自定义选项内容，缺省渲染 item.label ?? item[valueKey] */
+  renderItem?(props: { item: CheckboxListItem; index: number }): any
 }>()
 
+/** 数字按 px 处理，字符串原样使用 */
+function toCssSize(value?: string | number) {
+  if (value === undefined) return undefined
+  return typeof value === 'number' ? `${value}px` : value
+}
+
+/** 外层滚动容器的宽度与最大高度 */
+const wrapperStyle = computed(() => ({
+  width: toCssSize(props.width),
+  maxHeight: toCssSize(props.maxHeight),
+}))
+
 /** 内部顺序副本：拖拽过程中实时重排，结束后向外提交 */
-const innerOptions = ref<CheckboxListOption[]>([])
+const innerItems = ref<CheckboxListItem[]>([])
 watch(
-  () => props.options,
-  (options) => {
-    innerOptions.value = [...options]
+  () => props.data,
+  (data) => {
+    innerItems.value = [...data]
   },
   { immediate: true },
 )
@@ -67,7 +88,7 @@ function onDragStart(event: DragEvent, index: number) {
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
     // Firefox 需要 setData 才能启动拖拽
-    event.dataTransfer.setData('text/plain', String(innerOptions.value[index].value))
+    event.dataTransfer.setData('text/plain', String(innerItems.value[index][props.valueKey]))
   }
 }
 
@@ -84,10 +105,10 @@ function onItemDragOver(event: DragEvent, index: number) {
   // 向下拖需越过目标中线以下，向上拖需越过中线以上，避免来回抖动
   if ((from < index && !isBelowMid) || (from > index && isBelowMid)) return
 
-  const next = [...innerOptions.value]
+  const next = [...innerItems.value]
   const [moved] = next.splice(from, 1)
   next.splice(index, 0, moved)
-  innerOptions.value = next
+  innerItems.value = next
   dragIndex.value = index
 }
 
@@ -101,28 +122,28 @@ function onDragEnd() {
 
 function commitSort(oldIndex: number, newIndex: number) {
   if (oldIndex === newIndex) return
-  const options = [...innerOptions.value]
-  emit('update:options', options)
-  emit('sort-change', { oldIndex, newIndex, options })
+  const data = [...innerItems.value]
+  emit('update:data', data)
+  emit('sort-change', { oldIndex, newIndex, data })
 }
 
-/** 按 value 找回选项对象；选项被外部移除时退化为仅含 value 的对象，避免选中态丢失 */
-function findOption(value: CheckboxListValue): CheckboxListOption {
-  return props.options.find((o) => o.value === value) ?? { value }
+/** 按 valueKey 找回选项对象；选项被外部移除时退化为仅含 valueKey 的对象，避免选中态丢失 */
+function findItem(val: CheckboxListValue): CheckboxListItem {
+  return props.data.find((item) => item[props.valueKey] === val) ?? ({ [props.valueKey]: val } as CheckboxListItem)
 }
 
-/** 内部以 value 驱动 ElCheckboxGroup：绑定 selectedOptions 时以其为准，否则用 modelValue */
+/** 内部以 valueKey 驱动 ElCheckboxGroup：绑定 selectedItems 时以其为准，否则用 modelValue */
 const innerValue = computed<CheckboxListValue[] | undefined>(() => {
-  if (props.selectedOptions !== undefined) {
-    return props.selectedOptions.map((o) => o.value)
+  if (props.selectedItems !== undefined) {
+    return props.selectedItems.map((item) => item[props.valueKey])
   }
   return props.modelValue
 })
 
 function onUpdateModelValue(value: CheckboxListValue[]) {
   emit('update:modelValue', value)
-  if (props.selectedOptions !== undefined) {
-    emit('update:selectedOptions', value.map(findOption))
+  if (props.selectedItems !== undefined) {
+    emit('update:selectedItems', value.map(findItem))
   }
 }
 
@@ -133,43 +154,44 @@ function onChange(value: (CheckboxListValue | boolean)[]) {
 </script>
 
 <template>
-  <ElCheckboxGroup
-    class="elx-checkbox-list"
-    :class="{
-      'is-drag-active': dragIndex !== null,
-      'is-draggable': draggable && !disabled,
-      'is-borderless': !border,
-    }"
-    :model-value="innerValue"
-    :disabled="disabled"
-    v-bind="$attrs"
-    @update:model-value="onUpdateModelValue"
-    @change="onChange"
-    @dragover.prevent
-    @drop.prevent
-  >
-    <!-- FLIP 位移过渡：拖拽换位与排序提交时行平滑滑入新位置（原生拖拽幽灵独立跟手，不受影响） -->
-    <TransitionGroup tag="div" class="elx-checkbox-list__body" move-class="elx-checkbox-list__move">
-      <div
-        v-for="(option, index) in innerOptions"
-        :key="String(option.value)"
-        class="elx-checkbox-list__item"
-        :class="{ 'is-dragging': dragIndex === index }"
-        :draggable="draggable && !disabled"
-        @dragstart="onDragStart($event, index)"
-        @dragend="onDragEnd"
-        @dragover="onItemDragOver($event, index)"
-      >
-        <ElCheckbox
-          class="elx-checkbox-list__checkbox"
-          :value="option.value"
-          :disabled="option.disabled"
+  <div class="elx-checkbox-list__wrapper" :class="{ 'is-borderless': !border }" :style="wrapperStyle">
+    <ElCheckboxGroup
+      class="elx-checkbox-list"
+      :class="{
+        'is-drag-active': dragIndex !== null,
+        'is-draggable': draggable && !disabled,
+      }"
+      :model-value="innerValue"
+      :disabled="disabled"
+      v-bind="$attrs"
+      @update:model-value="onUpdateModelValue"
+      @change="onChange"
+      @dragover.prevent
+      @drop.prevent
+    >
+      <!-- FLIP 位移过渡：拖拽换位与排序提交时行平滑滑入新位置（原生拖拽幽灵独立跟手，不受影响） -->
+      <TransitionGroup tag="div" class="elx-checkbox-list__body" move-class="elx-checkbox-list__move">
+        <div
+          v-for="(item, index) in innerItems"
+          :key="String(item[valueKey])"
+          class="elx-checkbox-list__item"
+          :class="{ 'is-dragging': dragIndex === index }"
+          :draggable="draggable && !disabled"
+          @dragstart="onDragStart($event, index)"
+          @dragend="onDragEnd"
+          @dragover="onItemDragOver($event, index)"
         >
-          <slot name="option" :option="option" :index="index">
-            {{ option.label ?? option.value }}
-          </slot>
-        </ElCheckbox>
-      </div>
-    </TransitionGroup>
-  </ElCheckboxGroup>
+          <ElCheckbox
+            class="elx-checkbox-list__checkbox"
+            :value="item[valueKey]"
+            :disabled="item.disabled"
+          >
+            <slot name="renderItem" :item="item" :index="index">
+              {{ item.label ?? item[valueKey] }}
+            </slot>
+          </ElCheckbox>
+        </div>
+      </TransitionGroup>
+    </ElCheckboxGroup>
+  </div>
 </template>

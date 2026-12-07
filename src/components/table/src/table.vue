@@ -77,21 +77,19 @@ defineOptions({
 
 const props = withDefaults(
   defineProps<{
-    /** 表格数据；前端模式下内部按查询参数过滤后传给 ElTable */
+    /** 表格数据：优先作为数据源，表格自行过滤与分页；不传则取 pager.data */
     data?: any[]
     /** 工具栏显隐；缺省时任一工具功能启用或存在 toolbar 插槽即显示 */
     toolbar?: boolean
     /** 搜索框：true 搜索全部字段，字符串数组指定字段 */
-    searchable?: boolean | string[]
+    showSearch?: boolean | string[]
     /** 是否启用列配置（显隐 / 拖拽排序 / 固定） */
     columnConfig?: boolean
-    /** 服务端模式：不再本地过滤，查询变化经 query 事件抛出 */
-    remote?: boolean
     /** 查询参数，支持 v-model；本地按 keyword / logic / `字段__操作符` 过滤 */
     query?: TableQueryState
     /** 保存的查询列表，支持 v-model；传入即显示查询收藏入口 */
     savedQueries?: TableSavedQuery[]
-    /** 分页对象（usePager 返回），传入即自动渲染 ElxPagination */
+    /** 分页对象（usePager 返回），传入即自动渲染 ElxPagination；自持 data 时接管翻页，否则承接查询与 total */
     pager?: Pager
     /** 透传给 ElPagination 的属性（layout / background / page-sizes 等） */
     paginationProps?: Record<string, any>
@@ -114,9 +112,8 @@ const props = withDefaults(
     data: undefined,
     toolbar: undefined,
     // 以下默认值挪到了 src/config/defaults.ts：保持 undefined，全局默认值才能覆盖
-    searchable: undefined,
+    showSearch: true,
     columnConfig: undefined,
-    remote: undefined,
     query: undefined,
     savedQueries: undefined,
     pager: undefined,
@@ -134,9 +131,8 @@ const props = withDefaults(
 /** 可全局配置的 prop：显式传值 > provideConfig 下发的默认值 > 内置默认值 */
 const cfg = useConfiguredProps('table', props, [
   'toolbar',
-  'searchable',
+  'showSearch',
   'columnConfig',
-  'remote',
   'uploadable',
   'templateUrl',
   'exportable',
@@ -174,8 +170,10 @@ defineSlots<{
   empty?(): any
   /** 工具栏左侧区域：快捷查询组件（下拉 / 日期区间等）直接摆在这里，经 setQuery 写回 */
   toolbar?(props: { query: TableQueryState; setQuery: (query: TableQueryState) => void }): any
+  /** 工具栏右侧快捷查询插槽（位于搜索框之前） */
+  'quick-query'?(): any
   /** 高级查询弹窗内容：表单完全自定义，经 setQuery 写回查询参数，close 关闭弹窗 */
-  'advanced-search'?(props: {
+  'advanced-query'?(props: {
     query: TableQueryState
     fields: TableQueryField[]
     setQuery: (query: TableQueryState) => void
@@ -208,11 +206,35 @@ watch(
 
 let queryTimer: ReturnType<typeof setTimeout> | undefined
 
+/** 上一次随查询写入 pager.params 的键，query 为整体快照语义，旧键需先删除避免残留 */
+let syncedQueryKeys: string[] = []
+
+/** 数据由 pager 供给时：查询变化直接联动 pager 取数，无需业务手写 @query 监听 */
+function syncQueryToPager() {
+  const pager = props.pager
+  if (!pager) return
+  const query = innerQuery.value
+  // pager 是调用方传入的响应式对象，回写其字段是本组件与 usePager 的既定契约
+  for (const key of syncedQueryKeys) {
+    if (!(key in query)) delete pager.params[key]
+  }
+  Object.assign(pager.params, query)
+  syncedQueryKeys = Object.keys(query)
+  void pager.search()
+}
+
 function onQueryChange(query: TableQueryState) {
   innerQuery.value = query
   emit('update:query', query)
   clearTimeout(queryTimer)
-  queryTimer = setTimeout(() => emit('query', cloneQuery(innerQuery.value)), 300)
+  queryTimer = setTimeout(() => {
+    emit('query', cloneQuery(innerQuery.value))
+    const pager = props.pager
+    if (!pager) return
+    // 自持数据：只需回到第 1 页；数据由 pager 供给：把查询条件交给 pager 重新取数
+    if (ownData.value) pager.currentPage = 1
+    else syncQueryToPager()
+  }, 300)
 }
 
 function resetQuery() {
@@ -325,7 +347,10 @@ watch(columnEpoch, () => {
   clearTimeout(columnAnimTimer)
   columnAnimTimer = setTimeout(() => (columnAnimating.value = false), 320)
 })
-onBeforeUnmount(() => clearTimeout(columnAnimTimer))
+onBeforeUnmount(() => {
+  clearTimeout(columnAnimTimer)
+  clearTimeout(queryTimer)
+})
 
 function onResetColumns() {
   columnSettings.value = extractColumns().map((column) => ({
@@ -413,15 +438,50 @@ const exportColumns = computed<TableExportColumn[]>(() => {
 })
 
 const searchFields = computed(() =>
-  Array.isArray(cfg.value.searchable)
-    ? cfg.value.searchable
+  Array.isArray(cfg.value.showSearch)
+    ? cfg.value.showSearch
     : queryFields.value.map((field) => field.prop),
 )
 
+/** 数据源：优先 props.data，未传时取 pager.data */
+const sourceData = computed(() => props.data ?? props.pager?.data ?? [])
+
+/**
+ * 表格是否自持数据：传了 data 且 data 不是 pager.data 本身
+ * 自持时过滤与翻页都是表格自己的事；否则数据与 total 均由 pager 供给，照单展示
+ */
+const ownData = computed(() => props.data !== undefined && props.data !== props.pager?.data)
+
 const filteredData = computed(() =>
-  cfg.value.remote
-    ? props.data
-    : filterRows(props.data ?? [], innerQuery.value, searchFields.value),
+  ownData.value
+    ? filterRows(sourceData.value, innerQuery.value, searchFields.value)
+    : sourceData.value,
+)
+
+// ---------- 本地分页 ----------
+
+/** 自持数据且传了 pager 时，分页由表格接管 */
+const tableManagedPaging = computed(() => !!props.pager && ownData.value)
+
+/** 接管模式下按当前页切片 filteredData */
+const pagedData = computed(() => {
+  const pager = props.pager
+  if (!pager) return filteredData.value
+  const offset = Math.max(0, Math.floor(pager.offset))
+  return filteredData.value.slice(offset, offset + Math.max(1, pager.pageSize))
+})
+
+/** 接管模式下把过滤后条数同步给 pager；total 大于当前页条数即是还有下一页 */
+watchEffect(() => {
+  const pager = props.pager
+  if (!pager || !tableManagedPaging.value) return
+  // 同上：回写 pager.total 是表格接管分页的既定契约
+  pager.total = filteredData.value.length
+})
+
+/** 传给 ElTable 的渲染数据 */
+const displayData = computed(() =>
+  tableManagedPaging.value ? pagedData.value : filteredData.value,
 )
 
 // ---------- 工具栏与插槽 ----------
@@ -429,13 +489,14 @@ const filteredData = computed(() =>
 const showToolbar = computed<boolean>(
   () =>
     cfg.value.toolbar ??
-    (!!cfg.value.searchable ||
+    (!!cfg.value.showSearch ||
       cfg.value.columnConfig ||
       cfg.value.uploadable ||
       !!cfg.value.exportable ||
       props.savedQueries !== undefined ||
       !!slots.toolbar ||
-      !!slots['advanced-search']),
+      !!slots['quick-query'] ||
+      !!slots['advanced-query']),
 )
 
 /** 透传给 ElTable 的插槽（排除工具栏、分页与 default 插槽；default 统一走受控渲染） */
@@ -445,7 +506,8 @@ const tableSlots = computed(() => {
     if (
       name === 'default' ||
       name === 'toolbar' ||
-      name === 'advanced-search' ||
+      name === 'quick-query' ||
+      name === 'advanced-query' ||
       name === 'upload' ||
       name === 'pagination-data'
     )
@@ -536,9 +598,9 @@ defineExpose(
       :query="innerQuery"
       :fields="queryFields"
       :columns="columnSettings"
-      :data="filteredData"
+      :data="displayData"
       :export-columns="exportColumns"
-      :searchable="cfg.searchable"
+      :show-search="cfg.showSearch"
       :column-config="cfg.columnConfig"
       :saved-queries="savedQueries"
       :uploadable="cfg.uploadable"
@@ -556,9 +618,12 @@ defineExpose(
       <template #toolbar="{ query, setQuery }">
         <slot name="toolbar" :query="query" :set-query="setQuery" />
       </template>
-      <template #advanced-search="{ query, fields, setQuery, close }">
+      <template v-if="$slots['quick-query']" #quick-query>
+        <slot name="quick-query" />
+      </template>
+      <template #advanced-query="{ query, fields, setQuery, close }">
         <slot
-          name="advanced-search"
+          name="advanced-query"
           :query="query"
           :fields="fields"
           :set-query="setQuery"
@@ -571,7 +636,7 @@ defineExpose(
     </TableToolbar>
     <ElTable
       ref="tableRef"
-      :data="filteredData"
+      :data="displayData"
       v-bind="$attrs"
       @selection-change="onTableSelectionChange"
     >

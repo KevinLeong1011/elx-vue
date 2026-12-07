@@ -190,7 +190,7 @@ export const builtinPipes: Record<string, PipeTransform> = {
   /** 保留小数位，fixed:位数（默认 2） */
   fixed: (value, digits = 2) => {
     const num = toNumber(value)
-    return num == null ? String(value ?? '') : num.toFixed(digits)
+    return num == null ? String(value ?? '') : Number(num.toFixed(digits))
   },
   /** 货币格式，currency:符号:小数位（默认 ¥ 与 2） */
   currency: (value, symbol = '¥', digits = 2) => {

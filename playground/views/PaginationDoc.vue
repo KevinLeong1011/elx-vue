@@ -237,6 +237,31 @@ const countPager = usePager({ currentPage: 2 })
 countPager.pageCount = 7
 <\/script>`
 
+/* ---------- 形态预设 ---------- */
+
+const typePager = usePager()
+typePager.total = 186
+const typeFullPager = usePager()
+typeFullPager.total = 186
+
+const typeCode = `<template>
+  <!-- simple：仅 prev / pager / next -->
+  <ElxPagination :pager="pager" type="simple" />
+
+  <!-- standard：prev / pager / next / jumper -->
+  <ElxPagination :pager="pager" type="standard" />
+
+  <!-- full：total / sizes / prev / pager / next / jumper -->
+  <ElxPagination :pager="pager" type="full" :page-sizes="[10, 20, 50]" />
+</template>
+
+<script setup lang="ts">
+import { usePager } from 'elx-vue'
+
+const pager = usePager()
+pager.total = 186
+<\/script>`
+
 /* ---------- API 表格 ---------- */
 
 const attrColumns: ApiColumn[] = [
@@ -248,6 +273,12 @@ const attrColumns: ApiColumn[] = [
 
 const attrRows = [
   { name: 'pager', desc: 'usePager 返回的响应式分页对象（必填）', type: 'Pager', default: '—' },
+  {
+    name: 'type',
+    desc: '分页形态预设，决定默认 <code>layout</code>；显式传入 <code>layout</code> 时以 <code>layout</code> 为准',
+    type: "'simple' | 'standard' | 'full'",
+    default: "'simple'",
+  },
 ]
 
 const slotColumns: ApiColumn[] = [
@@ -308,7 +339,7 @@ const optionsRows = [
   },
   {
     name: 'config',
-    desc: '分页参数字段配置，覆盖全局 setPagerConfig',
+    desc: '分页参数配置（字段名与默认每页条数），覆盖全局 setPagerConfig',
     type: 'Partial<PagerConfig>',
     default: '—',
   },
@@ -342,15 +373,21 @@ const configRows = [
     type: 'string',
     default: '—',
   },
+  {
+    name: 'defaultPageSize',
+    desc: '默认每页条数，usePager 未显式传 pageSize 时使用',
+    type: 'number',
+    default: '10',
+  },
 ]
 
 const configCode = `import { setPagerConfig } from 'elx-vue'
 
-// 全局配置一次：所有 usePager 实例都按这些字段名注入分页参数
-setPagerConfig({ pageKey: 'pageNum', sizeKey: 'pageSize', offsetKey: 'offset' })
+// 全局配置一次：所有 usePager 实例都按这些字段名注入分页参数，并统一默认每页条数
+setPagerConfig({ pageKey: 'pageNum', sizeKey: 'pageSize', offsetKey: 'offset', defaultPageSize: 20 })
 
 // 也可按实例覆盖
-const pager = usePager({ config: { pageKey: 'current' }, loader: ... })`
+const pager = usePager({ config: { pageKey: 'current', defaultPageSize: 50 }, loader: ... })`
 
 const pagerColumns: ApiColumn[] = [
   { key: 'name', label: '字段', width: '210px' },
@@ -412,7 +449,8 @@ const pagerRows = [
       直接输出当前页条目区间、总条数、总页数等分页数据，无需在业务侧重复计算。 分页状态由
       <code>usePager</code> 统一承载，组件只需接收一个 <code>pager</code> 对象，不再暴露
       <code>current-page</code>、<code>page-size</code>、<code>total</code>
-      等一堆参数；其余展示属性（如 <code>layout</code>、<code>page-sizes</code>、
+      等一堆参数；通过 <code>type</code>（<code>simple</code> / <code>standard</code> /
+      <code>full</code>）可快速选择常用分页形态，其余展示属性（如 <code>layout</code>、<code>page-sizes</code>、
       <code>background</code>、<code>small</code>、<code>disabled</code> 等）透传给 ElPagination。
     </p>
 
@@ -502,6 +540,23 @@ const pagerRows = [
             <span class="demo-pagination-data">第 {{ currentPage }} / {{ pageCount }} 页</span>
           </template>
         </ElxPagination>
+      </div>
+    </DemoBlock>
+
+    <h2>形态预设</h2>
+    <DemoBlock
+      title="形态预设"
+      description="用 <code>type</code> 快速切换常用分页形态：<code>simple</code>（仅页码）、<code>standard</code>（加跳页）、<code>full</code>（总条数 + 每页条数 + 跳页）。默认 <code>simple</code>；若显式传入 <code>layout</code>，则以 <code>layout</code> 为准。"
+      :code="typeCode"
+    >
+      <div class="demo-row" style="margin-bottom: 18px">
+        <ElxPagination :pager="typePager" type="simple" />
+      </div>
+      <div class="demo-row" style="margin-bottom: 18px">
+        <ElxPagination :pager="typePager" type="standard" />
+      </div>
+      <div class="demo-row">
+        <ElxPagination :pager="typeFullPager" type="full" :page-sizes="[10, 20, 50]" />
       </div>
     </DemoBlock>
 

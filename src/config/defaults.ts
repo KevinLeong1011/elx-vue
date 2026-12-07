@@ -11,9 +11,8 @@ export const defaultConfig: ElxGlobalConfig = {
   table: {
     // 保持 undefined，沿用「任一工具功能启用即自动显示工具栏」的推导
     toolbar: undefined,
-    searchable: false,
+    showSearch: false,
     columnConfig: false,
-    remote: false,
     uploadable: false,
     templateUrl: undefined,
     exportable: false,

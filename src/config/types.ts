@@ -13,11 +13,9 @@ export interface TableConfig {
   /** 工具栏显隐；保持 undefined 即沿用「任一工具功能启用则自动显示」的推导 */
   toolbar?: boolean
   /** 搜索框：true 搜索全部字段，字符串数组指定字段 */
-  searchable?: boolean | string[]
+  showSearch?: boolean | string[]
   /** 是否启用列配置（显隐 / 拖拽排序 / 固定） */
   columnConfig?: boolean
-  /** 服务端模式：不再本地过滤，查询变化经 query 事件抛出 */
-  remote?: boolean
   /** 上传入口 */
   uploadable?: boolean
   /** 模板下载地址 */

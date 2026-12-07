@@ -102,6 +102,40 @@ const form = useForm({
 })
 <\/script>`
 
+/* ---------- 纯表单 / 布局容器（不传 form） ---------- */
+
+const plainInfo = ref({ city: '', postcode: '', street: '' })
+
+const submitPlain = () => {
+  const { city, street } = plainInfo.value
+  ElMessage.success(`已保存：${city || '（城市为空）'} ${street || ''}`)
+}
+
+const plainCode = `<template>
+  <!-- 不传 form 时，ElxForm 退化为普通表单容器：无 CRUD 动作、footer 默认隐藏 -->
+  <!-- cols / label-position 等属性依旧透传，字段直接绑定业务自己的响应式数据 -->
+  <ElxForm :cols="12" :gap="16" label-position="top">
+    <ElxFormItem label="城市" :col-span="6" :sm="12" :md="6">
+      <ElInput v-model="info.city" placeholder="请输入城市" />
+    </ElxFormItem>
+    <ElxFormItem label="邮编" :col-span="6" :sm="12" :md="6">
+      <ElInput v-model="info.postcode" placeholder="请输入邮编" />
+    </ElxFormItem>
+    <ElxFormItem label="详细地址" :col-span="12">
+      <ElInput v-model="info.street" type="textarea" :rows="2" placeholder="请输入详细地址" />
+    </ElxFormItem>
+  </ElxForm>
+  <!-- 提交动作由业务自行接管，组件不注入保存 / 取消按钮 -->
+  <ElButton type="primary" @click="submit">保存</ElButton>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const info = ref({ city: '', postcode: '', street: '' })
+const submit = () => api.save(info.value)
+<\/script>`
+
 /* ---------- CRUD 完整示例 ---------- */
 
 interface Member {
@@ -229,9 +263,19 @@ const attrColumns: ApiColumn[] = [
 ]
 
 const attrRows = [
-  { name: 'form', desc: 'useForm 返回的响应式表单对象（必填）', type: 'Form', default: '—' },
+  {
+    name: 'form',
+    desc: 'useForm 返回的响应式表单对象；未传入时作为普通表单容器使用（无 CRUD 动作、footer 默认隐藏）',
+    type: 'Form',
+    default: '—',
+  },
   { name: 'disabled', desc: '是否禁用（查看模式下自动禁用）', type: 'boolean', default: 'false' },
-  { name: 'show-footer', desc: '是否显示底部操作区', type: 'boolean', default: 'true' },
+  {
+    name: 'show-footer',
+    desc: '是否显示底部操作区；未显式传入时，有 form 默认显示、不传 form 默认隐藏',
+    type: 'boolean',
+    default: '有 form 时 true',
+  },
   { name: 'submit-text', desc: '提交按钮文字', type: 'string', default: "'保存'" },
   { name: 'cancel-text', desc: '取消按钮文字', type: 'string', default: "'取消'" },
   {
@@ -527,6 +571,28 @@ const formRows = [
           <ElInput v-model="gridForm.data.address" type="textarea" :rows="2" placeholder="可留空" />
         </ElxFormItem>
       </ElxForm>
+    </DemoBlock>
+
+    <h2>纯表单 / 布局容器</h2>
+    <DemoBlock
+      title="不传 form 的普通用法"
+      description="<code>form</code> 为可选属性。不传时组件内部会创建一个兜底表单对象，使其退化为普通表单 / 布局容器：无新增、编辑、提交等 CRUD 动作，底部操作区（footer）默认隐藏；<code>cols</code>、<code>label-width</code> 等属性仍正常生效，字段直接绑定业务自己的响应式数据，提交动作由页面自行接管。如需手动开启 footer，显式传 <code>show-footer</code> 即可。"
+      :code="plainCode"
+    >
+      <ElxForm :cols="12" :gap="16" label-position="top">
+        <ElxFormItem label="城市" :col-span="6" :sm="12" :md="6">
+          <ElInput v-model="plainInfo.city" placeholder="请输入城市" />
+        </ElxFormItem>
+        <ElxFormItem label="邮编" :col-span="6" :sm="12" :md="6">
+          <ElInput v-model="plainInfo.postcode" placeholder="请输入邮编" />
+        </ElxFormItem>
+        <ElxFormItem label="详细地址" :col-span="12">
+          <ElInput v-model="plainInfo.street" type="textarea" :rows="2" placeholder="请输入详细地址" />
+        </ElxFormItem>
+      </ElxForm>
+      <div style="margin-top: 12px">
+        <ElButton type="primary" @click="submitPlain">保存</ElButton>
+      </div>
     </DemoBlock>
 
     <h2>CRUD 完整示例</h2>

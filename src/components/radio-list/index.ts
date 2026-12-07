@@ -6,4 +6,4 @@ export const ElxRadioList = withInstall(RadioList)
 export default ElxRadioList
 
 export type ElxRadioListInstance = InstanceType<typeof RadioList>
-export type { RadioListOption, RadioListSortInfo, RadioListValue } from './src/types'
+export type { RadioListItem as RadioListOption, RadioListSortInfo, RadioListValue } from './src/types'

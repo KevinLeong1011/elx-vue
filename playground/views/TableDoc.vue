@@ -173,25 +173,11 @@ const savedQueries = ref<TableSavedQuery[]>([
   },
 ])
 
-// 分页集成演示：本地分页 staff 数据
-const pager = usePager({
-  pageSize: 3,
-  loader: (params) => {
-    const { page, pageSize } = params
-    const start = (page - 1) * pageSize
-    return { total: staff.length, data: staff.slice(start, start + pageSize) }
-  },
-})
+// 分页集成演示：传了 data 即由表格接管过滤与翻页，pager 只需 pageSize，无需 loader（单独建实例避免与其他演示互干扰）
+const localPager = usePager({ pageSize: 3 })
 
-// 上传导出演示：前端导出只拿当前页，故单独建一个分页实例避免与其他演示互干扰
-const ioPager = usePager({
-  pageSize: 4,
-  loader: (params) => {
-    const { page, pageSize } = params
-    const start = (page - 1) * pageSize
-    return { total: staff.length, data: staff.slice(start, start + pageSize) }
-  },
-})
+// 上传导出演示：前端导出只拿当前页，故单独建一个分页实例避免与其他演示互干扰（传了 data，翻页由表格接管）
+const ioPager = usePager({ pageSize: 4 })
 const uploadLog = ref('')
 
 function onIoUpload(files: File[], close: () => void) {
@@ -251,19 +237,16 @@ function applyFullAdvanced(
   close()
 }
 
-// 服务端模式演示：remote 下不再本地过滤，query 事件驱动请求
-const remoteData = ref([...staff])
-const remoteLoading = ref(false)
-let remoteTimer: ReturnType<typeof setTimeout> | undefined
-function onRemoteQuery(query: TableQueryState) {
-  remoteLoading.value = true
-  clearTimeout(remoteTimer)
-  remoteTimer = setTimeout(() => {
-    // 模拟服务端过滤
-    remoteData.value = filterRows(staff, query, ['name', 'dept', 'city', 'phone'])
-    remoteLoading.value = false
-  }, 400)
-}
+// 分页供数演示：不传 data 时数据源为 pager.data，表格照单展示，total 也由 pager 给
+const serverPager = usePager<Record<string, any>>({
+  pageSize: 3,
+  loader: async (params) => {
+    await new Promise((resolve) => setTimeout(resolve, 400)) // 模拟服务端延迟
+    const filtered = filterRows(staff, params, ['name', 'dept', 'city', 'phone'])
+    const start = (params.page - 1) * params.pageSize
+    return { total: filtered.length, data: filtered.slice(start, start + params.pageSize) }
+  },
+})
 
 // 选中行 v-model 演示：selectedKeys 与 selectedRows 同时绑定，两者保持同步
 const staffWithId = staff.map((item, index) => ({ id: index + 1, ...item }))
@@ -405,7 +388,7 @@ function selectFirstTwo() {
   <p>选中行姓名：{{ selectedRows.map((r) => r.name).join('、') || '无' }}</p>
 </template>`
 
-const toolbarCode = `<ElxTable :data="staff" searchable>
+const toolbarCode = `<ElxTable :data="staff" showSearch>
   <template #toolbar="{ query, setQuery }">
     <ElButton type="primary" size="small">新增</ElButton>
     <!-- 快捷查询：查询组件直接摆在 toolbar -->
@@ -441,9 +424,9 @@ function search(query: TableQueryState, setQuery: (q: TableQueryState) => void, 
 <\/script>
 
 <template>
-  <ElxTable :data="staff" searchable>
+  <ElxTable :data="staff" showSearch>
     <!-- 插槽内容渲染在「高级查询」按钮弹出的 ElDialog 内 -->
-    <template #advanced-search="{ query, setQuery, close }">
+    <template #advanced-query="{ query, setQuery, close }">
       <ElSelect v-model="dept" placeholder="部门" clearable size="small" style="width: 120px">
         <ElOption value="研发部" label="研发部" />
         <ElOption value="测试部" label="测试部" />
@@ -498,7 +481,7 @@ const savedQueries = ref<TableSavedQuery[]>([
 <\/script>
 
 <template>
-  <ElxTable :data="staff" searchable v-model:saved-queries="savedQueries">
+  <ElxTable :data="staff" showSearch v-model:saved-queries="savedQueries">
     <ElxTableColumn prop="name" label="姓名" />
     <ElxTableColumn prop="city" label="城市" pipe="default:—" />
     <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
@@ -508,20 +491,15 @@ const savedQueries = ref<TableSavedQuery[]>([
 const paginationCode = `<script setup lang="ts">
 import { usePager } from 'elx-vue'
 
-const pager = usePager({
-  pageSize: 3,
-  loader: async (params) => {
-    // params 自动包含 page / pageSize 及业务参数
-    const res = await api.getStaff(params)
-    return { total: res.total, data: res.list }
-  },
-})
+// 本地分页：data 给全量即可，过滤、按页切片与 total 回填全部由表格自己包办
+const pager = usePager({ pageSize: 3 })
 <\/script>
 
 <template>
   <ElxTable
-    :data="pager.data"
+    :data="staff"
     :pager="pager"
+    showSearch
     :pagination-props="{ layout: 'total, sizes, prev, pager, next', background: true, pageSizes: [3, 5, 10] }"
   >
     <ElxTableColumn prop="name" label="姓名" />
@@ -567,9 +545,9 @@ function onDownloadTemplate() {
 <template>
   <!-- exportable 缺省即前端导出：只拿当前页可见列直接下载 CSV -->
   <ElxTable
-    :data="pager.data"
+    :data="staff"
     :pager="pager"
-    searchable
+    showSearch
     column-config
     uploadable
     exportable
@@ -589,7 +567,7 @@ function onDownloadTemplate() {
   </ElxTable>
 
   <!-- 弹窗内容场景差异大时可用 upload 插槽自行放控件（此时无底部确定按钮） -->
-  <ElxTable :data="pager.data" uploadable>
+  <ElxTable :data="staff" uploadable>
     <template #upload="{ close }">
       <ElButton @click="close">自定义内容</ElButton>
     </template>
@@ -603,10 +581,6 @@ import type { TableQueryState, TableSavedQuery } from 'elx-vue'
 
 const fullPager = usePager({
   pageSize: 4,
-  loader: async (params) => {
-    const res = await api.getStaff(params)
-    return { total: res.total, data: res.list }
-  },
 })
 const fullSavedQueries = ref<TableSavedQuery[]>([
   { name: '研发高薪', query: { dept__eq: '研发部', salary__ge: 12000 } },
@@ -642,9 +616,9 @@ function applyAdvanced(query: TableQueryState, setQuery: (q: TableQueryState) =>
 
 <template>
   <ElxTable
-    :data="fullPager.data"
+    :data="staff"
     :pager="fullPager"
-    searchable
+    showSearch
     column-config
     border
     uploadable
@@ -663,7 +637,7 @@ function applyAdvanced(query: TableQueryState, setQuery: (q: TableQueryState) =>
         <ElOption value="产品部" label="产品部" />
       </ElSelect>
     </template>
-    <template #advanced-search="{ query, setQuery, close }">
+    <template #advanced-query="{ query, setQuery, close }">
       <ElSelect v-model="advDept" placeholder="部门" clearable size="small" style="width: 120px">
         <ElOption value="研发部" label="研发部" />
         <ElOption value="测试部" label="测试部" />
@@ -685,23 +659,22 @@ function applyAdvanced(query: TableQueryState, setQuery: (q: TableQueryState) =>
   </ElxTable>
 </template>`
 
-const remoteCode = `<script setup lang="ts">
-import { ref } from 'vue'
-import type { TableQueryState } from 'elx-vue'
+const serverCode = `<script setup lang="ts">
+import { usePager } from 'elx-vue'
 
-const data = ref([])
-const loading = ref(false)
-
-// remote 下表格不再本地过滤，查询变化经 query 事件抛出（300ms 防抖）
-async function onQuery(query: TableQueryState) {
-  loading.value = true
-  data.value = await api.fetchStaff(query) // 例如 { keyword, dept__eq, salary__ge }
-  loading.value = false
-}
+// 不传 data：数据源为 pager.data，表格照单展示；查询变化自动 pager.search() 重新取数
+// params 已合入查询条件并附带 page / pageSize，回第 1 页重载无需手写 @query 监听
+const pager = usePager({
+  pageSize: 3,
+  loader: async (params) => {
+    const res = await api.fetchStaff(params) // 例如 { keyword, dept__eq, salary__ge, page, pageSize }
+    return { total: res.total, data: res.list }
+  },
+})
 <\/script>
 
 <template>
-  <ElxTable :data="data" v-loading="loading" remote searchable @query="onQuery">
+  <ElxTable v-loading="pager.loading" showSearch :pager="pager">
     <ElxTableColumn prop="name" label="姓名" />
     <ElxTableColumn prop="dept" label="部门" />
     <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
@@ -767,7 +740,7 @@ const methodRows = [
 const tableAttrRows = [
   {
     name: 'data',
-    desc: '表格数据；前端模式下内部按查询参数过滤后传给 ElTable',
+    desc: '表格数据：优先作为数据源，表格自行过滤与分页；不传则取 pager.data（此时表格照单展示，total 也由 pager 给）',
     type: 'any[]',
     default: '—',
   },
@@ -778,7 +751,7 @@ const tableAttrRows = [
     default: '自动',
   },
   {
-    name: 'searchable',
+    name: 'showSearch',
     desc: '搜索框：true 搜索全部列字段，字符串数组指定字段',
     type: 'boolean / string[]',
     default: 'false',
@@ -786,12 +759,6 @@ const tableAttrRows = [
   {
     name: 'column-config',
     desc: '启用列配置（显隐 / 拖拽排序 / 固定）',
-    type: 'boolean',
-    default: 'false',
-  },
-  {
-    name: 'remote',
-    desc: '服务端模式：不再本地过滤，查询变化经 query 事件抛出',
     type: 'boolean',
     default: 'false',
   },
@@ -809,7 +776,7 @@ const tableAttrRows = [
   },
   {
     name: 'pager',
-    desc: '分页对象（usePager 返回），传入即自动在表格底部渲染 ElxPagination',
+    desc: '分页对象（usePager 返回），传入即自动在表格底部渲染 ElxPagination；传了 data 时翻页由表格接管（按页切片并回填 pager.total）；未传 data 时数据与 total 都取 pager',
     type: 'Pager',
     default: '—',
   },
@@ -855,12 +822,18 @@ const tableAttrRows = [
     type: 'string',
     default: "'export'",
   },
+  {
+    name: 'width',
+    desc: '表格整体宽度，原样作为容器 width 样式，支持 calc() / 百分比 / px 等任意合法宽度值',
+    type: 'string',
+    default: '—',
+  },
 ]
 
 const tableEventRows = [
   {
     name: 'query',
-    desc: '查询参数变化（300ms 防抖），服务端模式下据此请求数据',
+    desc: '查询参数变化（300ms 防抖）；传了 data 时表格已本地过滤并回到第 1 页，未传 data 时自动 pager.search() 重新取数，通常无需监听',
     params: '(query: TableQueryState)',
   },
   {
@@ -899,7 +872,7 @@ const tableSlotRows = [
     params: '{ query, setQuery }',
   },
   {
-    name: 'advanced-search',
+    name: 'advanced-query',
     desc: '高级查询弹窗内容：点「高级查询」按钮弹出 ElDialog 承载自定义表单；提供插槽即显示按钮与工具栏',
     params: '{ query, fields, setQuery, close }',
   },
@@ -940,6 +913,31 @@ const typeRows = [
     desc: '{ prop: string, label: string, pipe?: PipeInput }；前端导出使用的可见列描述',
   },
 ]
+
+// 宽度控制演示：width 原样作为容器 width 样式，支持 calc / 百分比 / px
+const demoWidth = ref('calc(100% - 120px)')
+
+const widthCode = `<script setup lang="ts">
+import { ref } from 'vue'
+
+const width = ref('calc(100% - 120px)')
+<\/script>
+
+<template>
+  <!-- width 原样作为表格容器的 CSS width，支持 calc / 百分比 / px 等任意合法宽度值 -->
+  <ElRadioGroup v-model="width" size="small">
+    <ElRadioButton value="calc(100% - 120px)">calc(100% - 120px)</ElRadioButton>
+    <ElRadioButton value="600px">600px</ElRadioButton>
+    <ElRadioButton value="100%">100%</ElRadioButton>
+  </ElRadioGroup>
+
+  <ElxTable :data="rows" :width="width">
+    <ElxTableColumn prop="name" label="姓名" />
+    <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+    <ElxTableColumn prop="ratio" label="完成度" pipe="percent:1" />
+    <ElxTableColumn prop="city" label="城市" pipe="default:—" />
+  </ElxTable>
+</template>`
 </script>
 
 <template>
@@ -952,7 +950,7 @@ const typeRows = [
       <code>ElxPipe</code> 同款的管道注册表，把日期、货币、百分比、脱敏等格式化写成一个属性，
       不再为每列手写 formatter 或模板插槽。内置工具栏提供关键词搜索、列配置（显隐 / 拖拽排序 /
       固定） 与查询收藏，快捷查询组件经 <code>toolbar</code> 插槽直接摆在工具栏，高级查询以
-      <code>advanced-search</code>
+      <code>advanced-query</code>
       插槽在弹窗中开放自定义表单，支持前端过滤与服务端事件驱动双模式。工具栏右侧还可开启
       <code>uploadable</code>（含模板下载的导入对话框）与 <code>exportable</code>（当前页前端导出或
       全量后端导出，由属性二选一）。
@@ -1083,10 +1081,10 @@ const typeRows = [
     <h2>工具栏、搜索与快捷查询</h2>
     <DemoBlock
       title="工具栏、搜索与快捷查询"
-      description="<code>searchable</code> 启用关键词搜索框（默认搜全部列字段，可传数组指定）；<code>toolbar</code> 插槽是快捷查询位，下拉、日期区间等查询组件直接摆在工具栏上，经 <code>setQuery</code> 写回后照常走前端过滤。"
+      description="<code>showSearch</code> 启用关键词搜索框（默认搜全部列字段，可传数组指定）；<code>toolbar</code> 插槽是快捷查询位，下拉、日期区间等查询组件直接摆在工具栏上，经 <code>setQuery</code> 写回后照常走前端过滤。"
       :code="toolbarCode"
     >
-      <ElxTable :data="staff" searchable>
+      <ElxTable :data="staff" showSearch>
         <template #toolbar="{ query, setQuery }">
           <ElButton type="primary" size="small" @click="ElMessage.info('演示按钮')">新增</ElButton>
           <ElSelect
@@ -1114,11 +1112,11 @@ const typeRows = [
     <h2>高级查询</h2>
     <DemoBlock
       title="高级查询"
-      description="提供 <code>advanced-search</code> 插槽后工具栏出现「高级查询」按钮，点击弹出 <code>ElDialog</code> 承载自定义表单；插槽提供 <code>query</code> / <code>fields</code> / <code>setQuery</code> / <code>close</code>，自由组合下拉、日期区间等控件，经 setQuery 写回后照常复用前端过滤、收藏与 remote 事件，close 用于查询后收起弹窗。本例为部门 + 最低薪资。"
+      description="提供 <code>advanced-query</code> 插槽后工具栏出现「高级查询」按钮，点击弹出 <code>ElDialog</code> 承载自定义表单；插槽提供 <code>query</code> / <code>fields</code> / <code>setQuery</code> / <code>close</code>，自由组合下拉、日期区间等控件，经 setQuery 写回后照常复用前端过滤、收藏与服务端联动，close 用于查询后收起弹窗。本例为部门 + 最低薪资。"
       :code="advancedCode"
     >
-      <ElxTable :data="staff" searchable>
-        <template #advanced-search="{ query, setQuery, close }">
+      <ElxTable :data="staff" showSearch>
+        <template #advanced-query="{ query, setQuery, close }">
           <ElSelect
             v-model="advDept"
             placeholder="部门"
@@ -1166,7 +1164,7 @@ const typeRows = [
       description="传入 <code>v-model:saved-queries</code> 即显示收藏入口：命名保存当前查询（同名覆盖）、点击应用、删除；列表完全外部受控，持久化由使用方负责。先试试应用预置的「杭州高薪」。"
       :code="savedCode"
     >
-      <ElxTable v-model:saved-queries="savedQueries" :data="staff" searchable>
+      <ElxTable v-model:saved-queries="savedQueries" :data="staff" showSearch>
         <ElxTableColumn prop="name" label="姓名" />
         <ElxTableColumn prop="dept" label="部门" />
         <ElxTableColumn prop="city" label="城市" pipe="default:—" />
@@ -1181,9 +1179,9 @@ const typeRows = [
       :code="uploadExportCode"
     >
       <ElxTable
-        :data="ioPager.data"
+        :data="staff"
         :pager="ioPager"
-        searchable
+        showSearch
         column-config
         uploadable
         exportable
@@ -1211,12 +1209,13 @@ const typeRows = [
     <h2>内嵌分页</h2>
     <DemoBlock
       title="内嵌分页"
-      description="传入 <code>:pager</code>（由 <code>usePager</code> 创建）即可在表格底部自动渲染分页器；<code>:pagination-props</code> 透传 ElPagination 属性（layout / background / page-sizes 等）；<code>pagination-data</code> 插槽展示当前页条目范围。"
+      description="传入 <code>:pager</code>（由 <code>usePager</code> 创建）即可在表格底部自动渲染分页器；拿了 <code>data</code> 就给表格自己的事：按 <code>currentPage / pageSize</code> 切片并回填 <code>pager.total</code>，无需给 pager 配 loader。<code>:pagination-props</code> 透传 ElPagination 属性；<code>pagination-data</code> 插槽展示当前页条目范围。试试搜索关键词——过滤是跨页的。"
       :code="paginationCode"
     >
       <ElxTable
-        :data="pager.data"
-        :pager="pager"
+        :data="staff"
+        :pager="localPager"
+        showSearch
         :pagination-props="{
           layout: 'total, sizes, prev, pager, next',
           background: true,
@@ -1236,13 +1235,13 @@ const typeRows = [
     <h2>完整工具栏示例</h2>
     <DemoBlock
       title="完整工具栏示例"
-      description="将 <code>searchable</code> / <code>column-config</code> / <code>toolbar</code> 插槽（快捷查询）/ <code>advanced-search</code> 插槽（高级查询弹窗）/ <code>v-model:saved-queries</code>（查询收藏）/ <code>uploadable</code>（导入）/ <code>exportable</code>（导出）/ <code>:pager</code>（内嵌分页）全部组合在同一张表格上，还原真实业务页面的典型用法。"
+      description="将 <code>showSearch</code> / <code>column-config</code> / <code>toolbar</code> 插槽（快捷查询）/ <code>advanced-query</code> 插槽（高级查询弹窗）/ <code>v-model:saved-queries</code>（查询收藏）/ <code>uploadable</code>（导入）/ <code>exportable</code>（导出）/ <code>:pager</code>（表格接管翻页）全部组合在同一张表格上，还原真实业务页面的典型用法。"
       :code="fullCode"
     >
       <ElxTable
-        :data="fullPager.data"
+        :data="staff"
         :pager="fullPager"
-        searchable
+        showSearch
         column-config
         border
         uploadable
@@ -1271,7 +1270,7 @@ const typeRows = [
             <ElOption value="产品部" label="产品部" />
           </ElSelect>
         </template>
-        <template #advanced-search="{ query, setQuery, close }">
+        <template #advanced-query="{ query, setQuery, close }">
           <ElSelect
             v-model="fullAdvDept"
             placeholder="部门"
@@ -1306,23 +1305,39 @@ const typeRows = [
       </ElxTable>
     </DemoBlock>
 
-    <h2>服务端模式</h2>
+    <h2>数据由 pager 供给</h2>
     <DemoBlock
-      title="服务端模式"
-      description="<code>remote</code> 下表格不再本地过滤，查询变化经 <code>query</code> 事件抛出（300ms 防抖），由父级请求数据，可与 <code>usePager</code> 服务端分页衔接。本例以延时模拟服务端过滤。"
-      :code="remoteCode"
+      title="数据由 pager 供给"
+      description="不传 <code>data</code> 时数据源就是 <code>pager.data</code>，表格照单展示，<code>total</code> 也由 pager 给；查询变化自动 <code>pager.search()</code>，参数合入 <code>pager.params</code> 交给 loader 并回到第 1 页，无需手写 <code>@query</code> 监听（本例以延时模拟接口过滤 + 分页）；<code>query</code> 事件仍会抛出，供埋点等额外场景使用。"
+      :code="serverCode"
     >
-      <ElxTable
-        v-loading="remoteLoading"
-        :data="remoteData"
-        remote
-        searchable
-        @query="onRemoteQuery"
-      >
+      <ElxTable v-loading="serverPager.loading" showSearch :pager="serverPager">
         <ElxTableColumn prop="name" label="姓名" />
         <ElxTableColumn prop="dept" label="部门" />
         <ElxTableColumn prop="city" label="城市" pipe="default:—" />
         <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+      </ElxTable>
+    </DemoBlock>
+
+    <h2>宽度控制</h2>
+    <DemoBlock
+      title="宽度控制"
+      description="<code>width</code> 属性原样作为表格容器的 CSS <code>width</code>，支持 <code>calc()</code> / 百分比 / <code>px</code> 等任意合法宽度值（不做数字与单位转换），便于表格适配侧边栏、分栏等动态布局。切换下方单选可实时观察宽度变化。"
+      :code="widthCode"
+    >
+      <div class="table-demo-actions">
+        <ElRadioGroup v-model="demoWidth" size="small">
+          <ElRadioButton value="calc(100% - 120px)">calc(100% - 120px)</ElRadioButton>
+          <ElRadioButton value="600px">600px</ElRadioButton>
+          <ElRadioButton value="100%">100%</ElRadioButton>
+        </ElRadioGroup>
+        <span class="table-demo-tip">当前宽度：{{ demoWidth }}</span>
+      </div>
+      <ElxTable :data="rows" :width="demoWidth">
+        <ElxTableColumn prop="name" label="姓名" />
+        <ElxTableColumn prop="salary" label="薪资" pipe="currency" />
+        <ElxTableColumn prop="ratio" label="完成度" pipe="percent:1" />
+        <ElxTableColumn prop="city" label="城市" pipe="default:—" />
       </ElxTable>
     </DemoBlock>
 
