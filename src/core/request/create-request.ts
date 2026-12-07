@@ -69,6 +69,7 @@ export function createRequest(options: CreateRequestOptions = {}): HttpRequest {
     tokenHeader = 'Authorization',
     tokenPrefix = '',
     onUnauthorized,
+    injectHeaders,
   } = options
 
   const keys = { code: 'code', message: 'message', data: 'data', ...resultKeys }
@@ -81,12 +82,18 @@ export function createRequest(options: CreateRequestOptions = {}): HttpRequest {
     ...(timeout !== undefined ? { timeout } : {}),
   }) as unknown as HttpRequest
 
-  // 请求拦截器：注入 token
+  // 请求拦截器：注入 token 与额外请求头
   instance.interceptors.request.use(async (reqConfig) => {
     if (getToken) {
       const token = await getToken()
       if (token) {
         reqConfig.headers.set(tokenHeader, `${tokenPrefix}${token}`)
+      }
+    }
+    if (injectHeaders) {
+      const headers = typeof injectHeaders === 'function' ? await injectHeaders() : injectHeaders
+      for (const [key, value] of Object.entries(headers)) {
+        reqConfig.headers.set(key, value)
       }
     }
     return reqConfig

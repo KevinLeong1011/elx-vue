@@ -11,6 +11,9 @@ export interface ApiResult<T = unknown> {
   message: string
   /** 业务数据 */
   data: T
+  /** 总数 */
+  total?: number
+  [key: string]: any
 }
 
 /**
@@ -62,4 +65,11 @@ export interface CreateRequestOptions {
   tokenPrefix?: string
   /** 401 未授权回调（如跳转登录页） */
   onUnauthorized?: () => void
+  /**
+   * 每次请求自动注入的额外请求头
+   * 支持静态对象或返回对象的（异步）函数，便于动态读取租户 ID、traceId 等
+   */
+  injectHeaders?:
+    | Record<string, string>
+    | (() => Record<string, string> | Promise<Record<string, string>>)
 }
